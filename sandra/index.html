@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SANDRA | WallyCAD /sandra</title>
+  <title>SANDRA FIGUEROA | WallyCAD /sandra</title>
   <style>
     :root {
       --bg: #f4f4f1;
@@ -12,8 +12,8 @@
       --muted: #57606a;
       --rule: #d0d7de;
       --bar: #161b22;
-      --accent: #b45309;
-      --accent-soft: #fef3c7;
+      --accent: #0f766e;
+      --accent-warm: #b45309;
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
@@ -28,7 +28,7 @@
       background: var(--bg);
       color: var(--ink);
       font-family: var(--sans);
-      line-height: 1.55;
+      line-height: 1.58;
       padding-bottom: 3rem;
     }
 
@@ -52,18 +52,18 @@
 
     .masthead h1 {
       font-family: var(--mono);
-      font-size: 1.35rem;
-      letter-spacing: 0.06em;
+      font-size: 1.3rem;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
     }
 
     .masthead .route-tag {
       font-family: var(--mono);
       font-size: 0.85rem;
-      color: #fbbf24;
+      color: #5eead4;
     }
 
-    /* Metadata / Quick-Index Strip */
+    /* Metadata Strip */
     .meta-strip {
       background: #e9ecef;
       border-bottom: 1px solid var(--rule);
@@ -82,14 +82,14 @@
       gap: 0.5rem 1.25rem;
     }
 
-    /* Container */
+    /* Main Wrap */
     .wrap {
       max-width: 820px;
       margin: 1.25rem auto 0;
       padding: 0 1rem;
     }
 
-    /* Filter / Section Bar */
+    /* Filter Navigation */
     .nav-bar {
       display: flex;
       flex-wrap: wrap;
@@ -114,18 +114,19 @@
       border-color: var(--bar);
     }
 
-    /* Dispatch / Profile Blocks */
+    /* Dispatch Blocks */
     .block {
       background: var(--paper);
       border: 1px solid var(--rule);
-      border-left: 4px solid var(--bar);
+      border-left: 4px solid var(--accent);
       border-radius: 4px;
       padding: 1.15rem 1.25rem;
       margin-bottom: 1rem;
     }
 
-    .block.highlight {
-      border-left-color: var(--accent);
+    .block.epilogue {
+      border-left-color: var(--accent-warm);
+      background: #fffdf9;
     }
 
     .block-head {
@@ -153,114 +154,33 @@
       color: var(--muted);
     }
 
-    /* Profile Grid */
-    .spec-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 0.65rem 1rem;
-      font-size: 0.92rem;
-    }
-
-    .spec-item strong {
-      display: block;
-      font-family: var(--mono);
-      font-size: 0.74rem;
-      text-transform: uppercase;
-      color: var(--muted);
-    }
-
-    /* Dispatch Log Entries */
-    .entry-list {
-      list-style: none;
-      display: grid;
-      gap: 0.75rem;
-    }
-
-    .entry-list li {
-      padding-left: 0.75rem;
-      border-left: 2px solid var(--rule);
-    }
-
-    .entry-date {
-      font-family: var(--mono);
-      font-size: 0.78rem;
-      color: var(--accent);
-      font-weight: 600;
-    }
-
-    /* Media / Reference Link Box */
-    .ref-box {
+    .block p + p {
       margin-top: 0.75rem;
-      padding: 0.75rem 0.9rem;
-      background: #f8fafc;
-      border: 1px solid var(--rule);
-      border-radius: 4px;
-      font-size: 0.9rem;
     }
 
-    .ref-box a {
-      font-family: var(--mono);
-      font-size: 0.82rem;
-      color: var(--accent);
-      text-decoration: none;
-      font-weight: 600;
+    .ledger-quote {
+      font-family: Georgia, serif;
+      font-size: 1.12rem;
+      font-style: italic;
+      color: var(--ink);
+      border-left: 3px solid var(--accent-warm);
+      padding-left: 0.85rem;
+      margin: 0.35rem 0 0.85rem;
     }
 
-    .ref-box a:hover {
-      text-decoration: underline;
-    }
-
-    /* Timestamp Cue Chips */
-    .ts-row {
-      margin-top: 0.55rem;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.4rem;
-    }
-
-    .ts-label {
-      font-family: var(--mono);
-      font-size: 0.74rem;
-      color: var(--muted);
-      text-transform: uppercase;
-    }
-
-    .ts-chip {
-      display: inline-block;
-      font-family: var(--mono);
-      font-size: 0.76rem;
-      padding: 0.18rem 0.5rem;
-      background: var(--accent-soft);
-      color: var(--accent);
-      border: 1px solid #f59e0b;
-      border-radius: 3px;
-      text-decoration: none;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .ts-chip:hover,
-    .ts-chip.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #ffffff;
-      text-decoration: none;
-    }
-
-    /* Responsive Bounded Clip Embed (02:45 - 03:12) */
-    .clip-embed {
-      margin-top: 0.65rem;
+    /* Video & Cue Chips */
+    .video-shell {
       position: relative;
       width: 100%;
       aspect-ratio: 16 / 9;
       background: #000000;
+      border: 1px solid var(--rule);
       border-radius: 4px;
       overflow: hidden;
-      border: 1px solid var(--rule);
+      margin: 0.75rem 0;
     }
 
-    .clip-embed iframe {
+    .video-shell iframe {
       position: absolute;
       inset: 0;
       width: 100%;
@@ -268,68 +188,72 @@
       border: 0;
     }
 
-    /* One-Click Replay Control Bar */
     .clip-controls {
-      margin-top: 0.5rem;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 0.5rem;
+      margin-top: 0.6rem;
     }
 
-    .replay-btn {
+    .cue-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .cue-btn {
       font-family: var(--mono);
       font-size: 0.78rem;
-      font-weight: 700;
-      padding: 0.35rem 0.75rem;
-      background: var(--bar);
-      color: #ffffff;
-      border: 1px solid var(--bar);
+      padding: 0.3rem 0.6rem;
+      background: #f8fafc;
+      border: 1px solid var(--rule);
       border-radius: 4px;
+      color: var(--ink);
       cursor: pointer;
-      letter-spacing: 0.02em;
+      font-weight: 600;
     }
 
-    .replay-btn:hover {
+    .cue-btn:hover {
+      background: var(--bar);
+      color: #ffffff;
+      border-color: var(--bar);
+    }
+
+    .cue-btn.replay {
       background: var(--accent);
+      color: #ffffff;
       border-color: var(--accent);
     }
 
-    .clip-caption {
-      font-family: var(--mono);
-      font-size: 0.74rem;
-      color: var(--muted);
+    .cue-btn.replay:hover {
+      background: #0d5e58;
     }
 
-    /* Bottom Portrait Frame (Full Uncropped Aspect Ratio) */
-    .portrait-frame {
-      margin: 0;
+    /* Portrait Block */
+    .portrait-wrap {
+      margin-top: 0.5rem;
       text-align: center;
     }
 
-    .portrait-frame img {
+    .portrait-wrap img {
       display: block;
       max-width: 100%;
-      width: auto;
       height: auto;
       margin: 0 auto;
-      border-radius: 4px;
       border: 1px solid var(--rule);
+      border-radius: 4px;
     }
 
-    .portrait-frame figcaption {
-      margin-top: 0.55rem;
+    .portrait-caption {
       font-family: var(--mono);
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 0.4rem;
-      text-align: left;
+      margin-top: 0.5rem;
     }
 
+    /* Footer */
     footer {
       max-width: 820px;
       margin: 1.5rem auto 0;
@@ -353,218 +277,147 @@
 
   <header class="masthead">
     <div class="masthead-inner">
-      <h1>SANDRA // PROFILE &amp; DISPATCH</h1>
-      <span class="route-tag">wallycad.com/sandra</span>
+      <h1>SANDRA FIGUEROA</h1>
+      <span class="route-tag">WALLYCAD.COM/SANDRA // ROUTE 2</span>
     </div>
   </header>
 
   <div class="meta-strip">
     <div class="meta-inner">
-      <span>NODE: PORTLAND, OR</span>
-      <span>FORMAT: SINGLE-FILE HTML5</span>
-      <span>SERIES: ROUTE 2 / LKA</span>
+      <span>PORTLAND, OREGON</span>
+      <span>PDX AIRPORT CORRIDOR &bull; HIE ALUMNI</span>
+      <span>LKA ARCHIVE</span>
     </div>
   </div>
 
   <main class="wrap">
-    <!-- Filter Tabs -->
+    <!-- Section Filter Bar -->
     <nav class="nav-bar" aria-label="Section filter">
-      <button class="nav-btn active" data-filter="all">ALL BLOCKS</button>
-      <button class="nav-btn" data-filter="bio">PROFILE</button>
-      <button class="nav-btn" data-filter="dispatch">DISPATCHES</button>
-      <button class="nav-btn" data-filter="clips">CLIPS &amp; NOTES</button>
+      <button class="nav-btn active" data-filter="all">ALL</button>
+      <button class="nav-btn" data-filter="profile">PROFILE</button>
+      <button class="nav-btn" data-filter="dispatches">DISPATCHES</button>
+      <button class="nav-btn" data-filter="clip">KGW CLIP (02:45–03:12)</button>
+      <button class="nav-btn" data-filter="ledger">EPILOGUE</button>
     </nav>
 
-    <!-- Block 01: Core Profile -->
-    <section class="block highlight" data-cat="bio">
+    <!-- 01 // PROFILE -->
+    <section class="block" data-section="profile">
       <div class="block-head">
-        <span class="block-title">01 // Profile Sheet</span>
-        <span class="block-stamp">PORTLAND METRO</span>
-      </div>
-      <div class="spec-grid">
-        <div class="spec-item">
-          <strong>Name</strong>
-          Sandra Figueroa
-        </div>
-        <div class="spec-item">
-          <strong>Base</strong>
-          Portland, Oregon
-        </div>
-        <div class="spec-item">
-          <strong>Connection</strong>
-          PDX Airport Corridor / HIE Alumni
-        </div>
-        <div class="spec-item">
-          <strong>Focus</strong>
-          Community Notes, Local News &amp; Correspondence
-        </div>
-      </div>
-    </section>
-
-    <!-- Block 02: Bio / Summary Note -->
-    <section class="block" data-cat="bio">
-      <div class="block-head">
-        <span class="block-title">02 // Overview</span>
-        <span class="block-stamp">NOTES</span>
+        <span class="block-title">01 // Profile &amp; PDX Corridor</span>
+        <span class="block-stamp">HOLIDAY INN EXPRESS PDX</span>
       </div>
       <p>
-        Dedicated profile and dispatch page in the Route 2 network—built for sharing Portland updates, local news clips, and direct correspondence without heavy scripts or external dependencies.
+        Sandra Figueroa—former coworker from the Holiday Inn Express near Portland International Airport (PDX) and long-running correspondent across the Route 2 / Last Known Address (LKA) ledger.
+      </p>
+      <p>
+        Anchored in Portland, Oregon, her notes and field dispatches track daily life along the airport corridor, Eastside neighborhoods, and community outreach across the metro area.
       </p>
     </section>
 
-    <!-- Block 03: Dispatch Log -->
-    <section class="block" data-cat="dispatch">
+    <!-- 02 // COMMUNITY DISPATCH -->
+    <section class="block" data-section="dispatches">
       <div class="block-head">
-        <span class="block-title">03 // Dispatch Log</span>
-        <span class="block-stamp">CHRONOLOGICAL</span>
+        <span class="block-title">02 // Field Dispatch — PDX Saints Love &amp; The Oasis</span>
+        <span class="block-stamp">AUG 6, 2025 &bull; SE 82ND &amp; OLD TOWN</span>
       </div>
-      <ul class="entry-list">
-        <li>
-          <div class="entry-date">DISPATCH 01 &bull; PORTLAND DAY CENTER REPORT</div>
-          <p>
-            KGW News coverage on <strong>PDX Saints Love</strong> off SE 82nd Avenue—serving 2,000+ unhoused residents and families while working to raise $50,000 to stay open through December after missing out on the city's $3.7M day-center procurement round, alongside plans for the new Old Town outdoor center ("The Oasis") at 6th &amp; NW Glisan.
-          </p>
-          <div class="ref-box">
-            SOURCE CLIP: <a href="https://www.youtube.com/watch?v=iaFgg84r8PQ&t=165s" target="_blank" rel="noopener noreferrer">KGW News — Featured Excerpt [02:45 &ndash; 03:12]</a>
-            <!-- Bounded YouTube Embed (02:45 = 165s to 03:12 = 192s) -->
-            <div class="clip-embed">
-              <iframe
-                id="kgw-clip"
-                src="https://www.youtube.com/embed/iaFgg84r8PQ?start=165&end=192"
-                title="KGW News clip 02:45 to 03:12"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowfullscreen>
-              </iframe>
-            </div>
-            <!-- One-Click Replay Control -->
-            <div class="clip-controls">
-              <button type="button" class="replay-btn" id="replay-clip-btn">&#8635; REPLAY 02:45&ndash;03:12</button>
-              <span class="clip-caption" id="clip-status">BOUNDED EXCERPT: 165s &rarr; 192s (27 SEC)</span>
-            </div>
-            <!-- Inline Player Cue Chips (loads directly into #kgw-clip) -->
-            <div class="ts-row" id="embed-cue-bar">
-              <span class="ts-label">Jump (Player):</span>
-              <a class="ts-chip" href="https://www.youtube.com/watch?v=iaFgg84r8PQ&t=0s" data-start="0" data-label="0:00 INTRO (UNBOUNDED)">0:00 Intro</a>
-              <a class="ts-chip" href="https://www.youtube.com/watch?v=iaFgg84r8PQ&t=45s" data-start="45" data-label="0:45 SE 82ND / $50K GOAL">0:45 SE 82nd / $50k Goal</a>
-              <a class="ts-chip" href="https://www.youtube.com/watch?v=iaFgg84r8PQ&t=1m30s" data-start="90" data-label="1:30 OLD TOWN / OASIS">1:30 Old Town / Oasis</a>
-              <a class="ts-chip active" href="https://www.youtube.com/watch?v=iaFgg84r8PQ&t=165s" data-start="165" data-end="192" data-label="BOUNDED EXCERPT: 165s → 192s (27 SEC)">2:45&ndash;3:12 Excerpt</a>
-            </div>
-          </div>
-        </li>
-        <li>
-          <div class="entry-date">DISPATCH 02 &bull; OPEN SLOT</div>
-          <p>
-            Additional updates, photos, or neighborhood notes can be appended directly as new <code>&lt;li&gt;</code> blocks here.
-          </p>
-        </li>
-      </ul>
+      <p>
+        KGW News coverage highlighting street-level outreach at <strong>PDX Saints Love</strong> off SE 82nd Avenue and <strong>The Oasis</strong> day center at 6th &amp; NW Glisan in Old Town—documenting funding milestones, day-center operations, and neighborhood conditions on the ground.
+      </p>
     </section>
 
-    <!-- Block 04: Links / Clips -->
-    <section class="block" data-cat="clips">
+    <!-- 03 // BOUNDED KGW NEWS CLIP (02:45 - 03:12) -->
+    <section class="block" data-section="clip">
       <div class="block-head">
-        <span class="block-title">04 // Saved Clips &amp; Links</span>
-        <span class="block-stamp">ARCHIVE</span>
+        <span class="block-title">03 // KGW News Segment (Clip Window 02:45–03:12)</span>
+        <span class="block-stamp">ID: iaFgg84r8PQ &bull; 27s WINDOW</span>
       </div>
-      <ul class="entry-list">
-        <li>
-          <div class="entry-date">VIDEO // KGW NEWS (AUG 6, 2025) &bull; CLIP [02:45&ndash;03:12]</div>
-          <p>
-            <a href="https://www.youtube.com/embed/iaFgg84r8PQ?start=165&end=192" target="_blank" rel="noopener noreferrer">https://www.youtube.com/embed/iaFgg84r8PQ?start=165&amp;end=192</a> — Direct bounded clip (`165s` to `192s`) from the KGW News PDX Saints Love report.
-          </p>
-          <div class="ts-row">
-            <span class="ts-label">Direct Links:</span>
-            <a class="ts-chip" href="https://youtu.be/iaFgg84r8PQ?t=165" target="_blank" rel="noopener noreferrer">youtu.be/iaFgg84r8PQ?t=165 (2:45)</a>
-            <a class="ts-chip" href="https://www.youtube.com/watch?v=iaFgg84r8PQ&t=2m45s" target="_blank" rel="noopener noreferrer">watch?v=...&amp;t=2m45s</a>
-          </div>
-        </li>
-      </ul>
+
+      <div class="video-shell">
+        <iframe
+          id="kgw-clip"
+          src="https://www.youtube.com/embed/iaFgg84r8PQ?start=165&end=192&rel=0&modestbranding=1"
+          title="KGW News — PDX Saints Love & The Oasis"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen>
+        </iframe>
+      </div>
+
+      <div class="clip-controls">
+        <div class="cue-row">
+          <button class="cue-btn" data-start="165" data-end="192">02:45 Segment Start</button>
+          <button class="cue-btn" data-start="174" data-end="192">02:54 Mid-Cue</button>
+          <button class="cue-btn" data-start="183" data-end="192">03:03 Closing Beat</button>
+        </div>
+        <button class="cue-btn replay" id="replayClipBtn">&#8635; REPLAY 02:45–03:12</button>
+      </div>
     </section>
 
-    <!-- Block 05: Portrait -->
-    <section class="block highlight" data-cat="bio">
+    <!-- 04 // EPILOGUE: PORTLAND CORRIDOR LEDGER -->
+    <section class="block epilogue" data-section="ledger">
       <div class="block-head">
-        <span class="block-title">05 // Portrait</span>
-        <span class="block-stamp">PORTLAND, OR</span>
+        <span class="block-title">04 // Epilogue — Portland Corridor Ledger</span>
+        <span class="block-stamp">PDX &bull; 2015&ndash;2026</span>
       </div>
-      <figure class="portrait-frame">
-        <img src="https://wallycad.com/Sandra33~3.png" alt="Sandra Figueroa in Portland, Oregon" />
-        <figcaption>
-          <span>SANDRA FIGUEROA</span>
-          <span>PORTLAND CORRIDOR // ARCHIVE PHOTO</span>
-        </figcaption>
-      </figure>
+      <blockquote class="ledger-quote">
+        “We took advantage of each other, and ended apart.”
+      </blockquote>
+      <p>
+        Across the graveyard shifts at Holiday Inn Express near PDX, the transit runs, and the long stretches navigating Portland without a car, two people leaned on what each had to offer until the roads diverged—leaving behind a clear record of the miles shared and the distance that followed.
+      </p>
+    </section>
+
+    <!-- 05 // PORTRAIT PLATE -->
+    <section class="block" data-section="profile">
+      <div class="block-head">
+        <span class="block-title">05 // Archive Plate</span>
+        <span class="block-stamp">SANDRA33~3.PNG</span>
+      </div>
+      <div class="portrait-wrap">
+        <img src="https://wallycad.com/Sandra33~3.png" alt="Sandra Figueroa — Portland, Oregon" />
+        <div class="portrait-caption">PLATE // WALLYCAD.COM/SANDRA33~3.PNG &bull; PORTLAND, OREGON</div>
+      </div>
     </section>
   </main>
 
   <footer>
-    <span>WALLYCAD // /SANDRA</span>
-    <span><a href="/routetwo">&larr; ROUTE 2 INDEX</a></span>
+    <span>WALLYCAD // LKA ARCHIVE</span>
+    <span><a href="/rtwo">&larr; ROUTE 2 BROADSHEET</a></span>
   </footer>
 
   <script>
     (function () {
-      const buttons = document.querySelectorAll('.nav-btn');
-      const blocks = document.querySelectorAll('.block');
+      const navBtns = document.querySelectorAll('.nav-btn');
+      const sections = document.querySelectorAll('[data-section]');
+      const iframe = document.getElementById('kgw-clip');
+      const baseEmbed = 'https://www.youtube.com/embed/iaFgg84r8PQ';
 
-      buttons.forEach((btn) => {
+      navBtns.forEach((btn) => {
         btn.addEventListener('click', () => {
-          buttons.forEach((b) => b.classList.remove('active'));
+          navBtns.forEach((b) => b.classList.remove('active'));
           btn.classList.add('active');
-
           const filter = btn.getAttribute('data-filter');
-          blocks.forEach((block) => {
-            if (filter === 'all' || block.getAttribute('data-cat') === filter) {
-              block.style.display = 'block';
-            } else {
-              block.style.display = 'none';
-            }
+          sections.forEach((sec) => {
+            sec.style.display = (filter === 'all' || sec.getAttribute('data-section') === filter) ? '' : 'none';
           });
         });
       });
 
-      const clipFrame = document.getElementById('kgw-clip');
-      const clipStatus = document.getElementById('clip-status');
-      const replayBtn = document.getElementById('replay-clip-btn');
-      const cueChips = document.querySelectorAll('#embed-cue-bar .ts-chip');
-
-      function loadClip(startSec, endSec, statusText, activeChip) {
-        if (!clipFrame) return;
-        let url = 'https://www.youtube.com/embed/iaFgg84r8PQ?start=' + startSec;
-        if (endSec) {
-          url += '&end=' + endSec;
-        }
-        url += '&autoplay=1&r=' + Date.now();
-        clipFrame.src = url;
-
-        if (clipStatus && statusText) {
-          clipStatus.textContent = statusText;
-        }
-
-        cueChips.forEach((c) => c.classList.remove('active'));
-        if (activeChip) {
-          activeChip.classList.add('active');
-        }
+      function loadClip(startSec, endSec, autoplay) {
+        const auto = autoplay ? '&autoplay=1' : '';
+        iframe.src = `${baseEmbed}?start=${startSec}&end=${endSec}${auto}&rel=0&modestbranding=1`;
       }
 
-      cueChips.forEach((chip) => {
-        chip.addEventListener('click', (e) => {
-          // Allow Ctrl/Cmd/Shift/middle-click to open external URL in new tab
-          if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
-          e.preventDefault();
-          const start = chip.getAttribute('data-start');
-          const end = chip.getAttribute('data-end');
-          const label = chip.getAttribute('data-label');
-          loadClip(start, end, label, chip);
+      document.querySelectorAll('.cue-btn[data-start]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const s = btn.getAttribute('data-start');
+          const e = btn.getAttribute('data-end') || '192';
+          loadClip(s, e, true);
         });
       });
 
-      if (replayBtn) {
-        replayBtn.addEventListener('click', () => {
-          const excerptChip = document.querySelector('#embed-cue-bar .ts-chip[data-end="192"]');
-          loadClip('165', '192', 'BOUNDED EXCERPT: 165s \u2192 192s (27 SEC)', excerptChip);
-        });
-      }
+      document.getElementById('replayClipBtn').addEventListener('click', () => {
+        loadClip(165, 192, true);
+      });
     })();
   </script>
 </body>
