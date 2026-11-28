@@ -210,9 +210,9 @@
       text-decoration: underline;
     }
 
-    /* Method 2 Timestamp Cue Chips */
+    /* Timestamp Cue Chips */
     .ts-row {
-      margin-top: 0.5rem;
+      margin-top: 0.55rem;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -230,19 +230,76 @@
       display: inline-block;
       font-family: var(--mono);
       font-size: 0.76rem;
-      padding: 0.15rem 0.45rem;
+      padding: 0.18rem 0.5rem;
       background: var(--accent-soft);
       color: var(--accent);
       border: 1px solid #f59e0b;
       border-radius: 3px;
       text-decoration: none;
       font-weight: 600;
+      cursor: pointer;
     }
 
-    .ts-chip:hover {
+    .ts-chip:hover,
+    .ts-chip.active {
       background: var(--accent);
+      border-color: var(--accent);
       color: #ffffff;
       text-decoration: none;
+    }
+
+    /* Responsive Bounded Clip Embed (03:08 - 03:12) */
+    .clip-embed {
+      margin-top: 0.65rem;
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000000;
+      border-radius: 4px;
+      overflow: hidden;
+      border: 1px solid var(--rule);
+    }
+
+    .clip-embed iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    /* One-Click Replay Control Bar */
+    .clip-controls {
+      margin-top: 0.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .replay-btn {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.35rem 0.75rem;
+      background: var(--bar);
+      color: #ffffff;
+      border: 1px solid var(--bar);
+      border-radius: 4px;
+      cursor: pointer;
+      letter-spacing: 0.02em;
+    }
+
+    .replay-btn:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .clip-caption {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--muted);
     }
 
     /* Bottom Portrait Frame (Full Uncropped Aspect Ratio) */
@@ -368,13 +425,29 @@
             KGW News coverage on <strong>PDX Saints Love</strong> off SE 82nd Avenue—serving 2,000+ unhoused residents and families while working to raise $50,000 to stay open through December after missing out on the city's $3.7M day-center procurement round, alongside plans for the new Old Town outdoor center ("The Oasis") at 6th &amp; NW Glisan.
           </p>
           <div class="ref-box">
-            SOURCE CLIP: <a href="https://www.youtube.com/watch?v=iaFgg84r8PQ&t=0s" target="_blank" rel="noopener noreferrer">KGW News — Homeless day center in Southeast Portland faces closure [00:00]</a>
-            <!-- Method 2 Manual Timestamp Links (&t= appended to watch?v= URL) -->
-            <div class="ts-row">
-              <span class="ts-label">Jump (&amp;t=):</span>
-              <a class="ts-chip" href="https://www.youtube.com/watch?v=iaFgg84r8PQ&t=0s" target="_blank" rel="noopener noreferrer">0:00 Intro</a>
-              <a class="ts-chip" href="https://www.youtube.com/watch?v=iaFgg84r8PQ&t=45s" target="_blank" rel="noopener noreferrer">0:45 SE 82nd / $50k Goal</a>
-              <a class="ts-chip" href="https://www.youtube.com/watch?v=iaFgg84r8PQ&t=1m30s" target="_blank" rel="noopener noreferrer">1:30 Old Town / Oasis</a>
+            SOURCE CLIP: <a href="https://www.youtube.com/watch?v=iaFgg84r8PQ&t=188s" target="_blank" rel="noopener noreferrer">KGW News — Featured Excerpt [03:08 &ndash; 03:12]</a>
+            <!-- Bounded YouTube Embed (03:08 = 188s to 03:12 = 192s) -->
+            <div class="clip-embed">
+              <iframe
+                id="kgw-clip"
+                src="https://www.youtube.com/embed/iaFgg84r8PQ?start=188&end=192"
+                title="KGW News clip 03:08 to 03:12"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen>
+              </iframe>
+            </div>
+            <!-- One-Click Replay Control -->
+            <div class="clip-controls">
+              <button type="button" class="replay-btn" id="replay-clip-btn">&#8635; REPLAY 03:08&ndash;03:12</button>
+              <span class="clip-caption" id="clip-status">BOUNDED EXCERPT: 188s &rarr; 192s (4 SEC)</span>
+            </div>
+            <!-- Inline Player Cue Chips (loads directly into #kgw-clip) -->
+            <div class="ts-row" id="embed-cue-bar">
+              <span class="ts-label">Jump (Player):</span>
+              <a class="ts-chip" href="https://www.youtube.com/watch?v=iaFgg84r8PQ&t=0s" data-start="0" data-label="0:00 INTRO (UNBOUNDED)">0:00 Intro</a>
+              <a class="ts-chip" href="https://www.youtube.com/watch?v=iaFgg84r8PQ&t=45s" data-start="45" data-label="0:45 SE 82ND / $50K GOAL">0:45 SE 82nd / $50k Goal</a>
+              <a class="ts-chip" href="https://www.youtube.com/watch?v=iaFgg84r8PQ&t=1m30s" data-start="90" data-label="1:30 OLD TOWN / OASIS">1:30 Old Town / Oasis</a>
+              <a class="ts-chip active" href="https://www.youtube.com/watch?v=iaFgg84r8PQ&t=188s" data-start="188" data-end="192" data-label="BOUNDED EXCERPT: 188s → 192s (4 SEC)">3:08&ndash;3:12 Excerpt</a>
             </div>
           </div>
         </li>
@@ -395,14 +468,14 @@
       </div>
       <ul class="entry-list">
         <li>
-          <div class="entry-date">VIDEO // KGW NEWS (AUG 6, 2025)</div>
+          <div class="entry-date">VIDEO // KGW NEWS (AUG 6, 2025) &bull; CLIP [03:08&ndash;03:12]</div>
           <p>
-            <a href="https://www.youtube.com/watch?v=iaFgg84r8PQ&t=0s" target="_blank" rel="noopener noreferrer">https://www.youtube.com/watch?v=iaFgg84r8PQ&amp;t=0s</a> — PDX Saints Love (SE 82nd Ave), Mayor Keith Wilson campaign ties, and Old Town outdoor day shelter announcement.
+            <a href="https://www.youtube.com/embed/iaFgg84r8PQ?start=188&end=192" target="_blank" rel="noopener noreferrer">https://www.youtube.com/embed/iaFgg84r8PQ?start=188&amp;end=192</a> — Direct bounded clip (`188s` to `192s`) from the KGW News PDX Saints Love report.
           </p>
           <div class="ts-row">
-            <span class="ts-label">Short Link (?t=):</span>
-            <a class="ts-chip" href="https://youtu.be/iaFgg84r8PQ?t=45" target="_blank" rel="noopener noreferrer">youtu.be/iaFgg84r8PQ?t=45</a>
-            <a class="ts-chip" href="https://youtu.be/iaFgg84r8PQ?t=1m30s" target="_blank" rel="noopener noreferrer">youtu.be/iaFgg84r8PQ?t=1m30s</a>
+            <span class="ts-label">Direct Links:</span>
+            <a class="ts-chip" href="https://youtu.be/iaFgg84r8PQ?t=188" target="_blank" rel="noopener noreferrer">youtu.be/iaFgg84r8PQ?t=188 (3:08)</a>
+            <a class="ts-chip" href="https://www.youtube.com/watch?v=iaFgg84r8PQ&t=3m8s" target="_blank" rel="noopener noreferrer">watch?v=...&amp;t=3m8s</a>
           </div>
         </li>
       </ul>
@@ -449,6 +522,49 @@
           });
         });
       });
+
+      const clipFrame = document.getElementById('kgw-clip');
+      const clipStatus = document.getElementById('clip-status');
+      const replayBtn = document.getElementById('replay-clip-btn');
+      const cueChips = document.querySelectorAll('#embed-cue-bar .ts-chip');
+
+      function loadClip(startSec, endSec, statusText, activeChip) {
+        if (!clipFrame) return;
+        let url = 'https://www.youtube.com/embed/iaFgg84r8PQ?start=' + startSec;
+        if (endSec) {
+          url += '&end=' + endSec;
+        }
+        url += '&autoplay=1&r=' + Date.now();
+        clipFrame.src = url;
+
+        if (clipStatus && statusText) {
+          clipStatus.textContent = statusText;
+        }
+
+        cueChips.forEach((c) => c.classList.remove('active'));
+        if (activeChip) {
+          activeChip.classList.add('active');
+        }
+      }
+
+      cueChips.forEach((chip) => {
+        chip.addEventListener('click', (e) => {
+          // Allow Ctrl/Cmd/Shift/middle-click to open external URL in new tab
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+          e.preventDefault();
+          const start = chip.getAttribute('data-start');
+          const end = chip.getAttribute('data-end');
+          const label = chip.getAttribute('data-label');
+          loadClip(start, end, label, chip);
+        });
+      });
+
+      if (replayBtn) {
+        replayBtn.addEventListener('click', () => {
+          const excerptChip = document.querySelector('#embed-cue-bar .ts-chip[data-end="192"]');
+          loadClip('188', '192', 'BOUNDED EXCERPT: 188s \u2192 192s (4 SEC)', excerptChip);
+        });
+      }
     })();
   </script>
 </body>
