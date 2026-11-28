@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WallyCAD | /todo Q2-3 Reference Manual Spread</title>
+<style>
+  :root {
+    --cad-black: #121212;
+    --cad-accent: #00ff00;
+    --cad-bg: #ffffff;
+    --cad-panel: #f4f4f4;
+    --cad-muted: #555555;
+  }
+  * { box-sizing: border-box; border-radius: 0 !important; }
+  @page {
+    size: letter landscape;
+    margin: 0.35in;
+  }
+  body {
+    font-family: 'Courier New', Courier, monospace;
+    background: #e5e7eb;
+    color: var(--cad-black);
+    margin: 0;
+    padding: 16px;
+    line-height: 1.38;
+  }
+  .spread {
+    max-width: 1100px;
+    margin: 0 auto;
+    background: var(--cad-bg);
+    border: 2px solid var(--cad-black);
+    box-shadow: 6px 6px 0 var(--cad-black);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .page {
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 7.5in;
+  }
+  .page-left {
+    border-right: 2px dashed var(--cad-black);
+  }
+  .header-strip {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--cad-black);
+    color: var(--cad-accent);
+    padding: 5px 10px;
+    font-size: 0.78rem;
+    font-weight: bold;
+    margin-bottom: 12px;
+  }
+  h1 {
+    font-size: 1.25rem;
+    margin: 0 0 4px 0;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .lead {
+    font-size: 0.8rem;
+    color: var(--cad-muted);
+    margin: 0 0 12px 0;
+    border-bottom: 1px solid var(--cad-black);
+    padding-bottom: 8px;
+  }
+  h2 {
+    font-size: 0.88rem;
+    background: var(--cad-panel);
+    border-left: 4px solid var(--cad-black);
+    border-top: 1px solid var(--cad-black);
+    border-right: 1px solid var(--cad-black);
+    border-bottom: 1px solid var(--cad-black);
+    padding: 4px 8px;
+    margin: 10px 0 6px 0;
+    text-transform: uppercase;
+  }
+  p, li {
+    font-size: 0.8rem;
+    margin: 0 0 6px 0;
+  }
+  ul {
+    margin: 0 0 8px 0;
+    padding-left: 18px;
+  }
+  .syntax-box {
+    background: var(--cad-black);
+    color: var(--cad-accent);
+    padding: 8px 10px;
+    font-size: 0.78rem;
+    font-weight: bold;
+    margin: 6px 0 10px 0;
+    overflow-x: auto;
+  }
+  .syntax-annot {
+    font-size: 0.74rem;
+    color: #ffffff;
+    font-weight: normal;
+    margin-top: 4px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.76rem;
+    margin: 6px 0 10px 0;
+  }
+  th, td {
+    border: 1px solid var(--cad-black);
+    padding: 4px 6px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background: var(--cad-black);
+    color: var(--cad-accent);
+    text-transform: uppercase;
+  }
+  .callout {
+    border: 1px solid var(--cad-black);
+    background: var(--cad-panel);
+    padding: 7px 9px;
+    font-size: 0.76rem;
+    margin-top: 6px;
+  }
+  .page-footer {
+    display: flex;
+    justify-content: space-between;
+    border-top: 1px solid var(--cad-black);
+    padding-top: 6px;
+    margin-top: 12px;
+    font-size: 0.74rem;
+    font-weight: bold;
+  }
+  @media (max-width: 820px) {
+    .spread { grid-template-columns: 1fr; }
+    .page-left { border-right: none; border-bottom: 2px dashed var(--cad-black); }
+    .page { min-height: auto; }
+  }
+  @media print {
+    body { background: #ffffff; padding: 0; }
+    .spread { box-shadow: none; max-width: none; width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="spread">
+
+  <!-- PAGE 2 (LEFT) -->
+  <section class="page page-left">
+    <div>
+      <div class="header-strip">
+        <span>WALLYCAD MANUAL // MODULE: /TODO</span>
+        <span>REV: v1.0.20</span>
+      </div>
+      <h1>MASTER TODO &amp; PAYDAY LEDGER</h1>
+      <p class="lead">Zero-dependency CLI task engine, zero-sum budget checklist, and Space-Delimited JSON (.wally) stream processor.</p>
+
+      <h2>1. CLI "ADD" INPUT SYNTAX</h2>
+      <p>Enter single-line commands in the top <strong>CMD&gt;</strong> bar (or omit <code>add</code> and the sector tag inside any card's local row):</p>
+      <div class="syntax-box">
+        add PAYDAY Electric — $45; NV Energy monthly bill P:1
+        <div class="syntax-annot">
+          [CMD] [CAPS/SECTOR] [TITLE] — [$AMT]; [DESCRIPTION] [P:1|P:0]
+        </div>
+      </div>
+      <ul>
+        <li><strong>add:</strong> Optional leading command verb (case-insensitive).</li>
+        <li><strong>CAPS/CATEGORY:</strong> Target sector (<code>PAYDAY</code>, <code>LOCAL</code>, <code>WALLY</code>, <code>TRAVEL</code>). Defaults to <code>LOCAL</code> if omitted in global <code>CMD&gt;</code>.</li>
+        <li><strong>Title — $Amount:</strong> Primary entity label; trailing <code>- $X</code> or <code>— $X</code> normalizes to an em-dash allocation.</li>
+        <li><strong>; (Semicolon):</strong> Delimits the title/amount block from the description note.</li>
+      </ul>
+
+      <h2>2. STATE &amp; PRIORITY FLAGS</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>FLAG</th>
+            <th>VALUES</th>
+            <th>BEHAVIOR</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>P:</strong></td>
+            <td><code>P:1</code> / <code>P:0</code></td>
+            <td><code>P:1</code> highlights item with left CAD bar and <code>[P:1]</code> badge; filters under <code>[PRIORITY P:1]</code>.</td>
+          </tr>
+          <tr>
+            <td><strong>S:</strong></td>
+            <td><code>S:0</code> / <code>S:1</code></td>
+            <td><code>S:0</code> = Open task; <code>S:1</code> = Completed (strikethrough + progress bar increment).</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="page-footer">
+      <span>WALLYCAD.COM/TODO</span>
+      <span>PAGE 2</span>
+    </div>
+  </section>
+
+  <!-- PAGE 3 (RIGHT) -->
+  <section class="page page-right">
+    <div>
+      <div class="header-strip">
+        <span>DATA PROTOCOL // .WALLY SDJ</span>
+        <span>STORAGE: LOCALSTORAGE</span>
+      </div>
+
+      <h2>3. FOUR-SECTOR ARCHITECTURE</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>SECTOR</th>
+            <th>SCOPE &amp; OPERATIONAL ROLE</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>PAYDAY</strong></td>
+            <td>Zero-sum monthly allocation ledger (Rent $875, Reserve $100, RTC $32.50, Cricket $67, loans, pantry).</td>
+          </tr>
+          <tr>
+            <td><strong>LOCAL</strong></td>
+            <td>Las Vegas / Henderson errands, CareMore, library workstations, and Heritage Park billiards.</td>
+          </tr>
+          <tr>
+            <td><strong>WALLY</strong></td>
+            <td>WallyCAD modules (<code>/s2</code>, <code>/trans-rot</code>, <code>/qc</code>), Route 2 zine, <em>CofP</em>, and drafting leads.</td>
+          </tr>
+          <tr>
+            <td><strong>TRAVEL</strong></td>
+            <td>Transit circuits (PDX, Eugene, Barstow, Wrightwood, Upland, San Diego) and field contacts.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2>4. SPACE-DELIMITED JSON (.WALLY) I/O</h2>
+      <p>Every task serializes to a flat, self-contained token string compatible with 1D stream copy/paste and <code>todo.wally</code> file export:</p>
+      <div class="syntax-box">
+        [TODO] PAYDAY "Rent — $875" "Carson Suites Apt 219" P:1 S:0
+      </div>
+      <ul>
+        <li><strong>[COPY 1D .WALLY]:</strong> Copies all entities as a single continuous line for external notes or LLM prompts.</li>
+        <li><strong>[SDJ / .WALLY I/O]:</strong> Opens the terminal box to generate multi-line/1D streams, download <code>todo.wally</code>, or parse and reload pasted tokens.</li>
+        <li><strong>[RESET S:0]:</strong> Clears all completion checkmarks back to open status for the next cycle.</li>
+      </ul>
+
+      <div class="callout">
+        <strong>PERSISTENCE &amp; PRINT:</strong> Checklist states save to <code>wally_master_todo_v2</code> and scratchpad math saves to <code>wally_master_todo_notes_v2</code>. Printing automatically hides toolbars and input bars for a clean letter-size sheet.
+      </div>
+    </div>
+
+    <div class="page-footer">
+      <span>Q2-3 SPREAD // DWN: BEI</span>
+      <span>PAGE 3</span>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>
