@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>WallyCAD | Master TODO Terminal v1.0.19</title>
+<title>WallyCAD | Master TODO Terminal v1.0.20</title>
 <style>
   :root {
     --cad-black: #121212;
@@ -12,8 +12,6 @@
     --cad-panel: #f4f4f4;
     --cad-border: #121212;
     --cad-muted: #555555;
-    --cad-priority-bg: #121212;
-    --cad-priority-fg: #00ff00;
   }
   * { box-sizing: border-box; border-radius: 0 !important; }
   body {
@@ -367,7 +365,7 @@
 <body>
 <div class="sheet">
   <div class="top-bar">
-    <span class="cli-badge">[WALLYCAD TODO ENGINE // v1.0.19]</span>
+    <span class="cli-badge">[WALLYCAD TODO ENGINE // v1.0.20]</span>
     <span class="meta-block">DWN: BEI | LOC: LAS VEGAS | PAYDAY: 2026.11.30</span>
   </div>
 
@@ -381,7 +379,7 @@
 
   <div class="cli-command-wrap">
     <span class="cli-prompt-label">CMD&gt;</span>
-    <input type="text" id="globalCliInput" spellcheck="false" placeholder='add PAYDAY Electric — $45: NV Energy bill P:1 (or: add WALLY /arc: test sweep angle)' />
+    <input type="text" id="globalCliInput" spellcheck="false" placeholder='add PAYDAY Electric — $45; NV Energy monthly bill P:1' />
     <button type="button" id="globalCliBtn">[ADD]</button>
   </div>
 
@@ -405,7 +403,7 @@
       <span>DATA PROTOCOL // PASTE OR EXPORT .WALLY SDJ STREAM</span>
       <span>SYNTAX: [TODO] SECTOR "TITLE" "NOTE" P:1 S:0</span>
     </div>
-    <textarea id="sdjTextarea" class="sdj-box" spellcheck="false" placeholder='[TODO] PAYDAY "Rent" "875 — Carson Suites Apt 219" P:1 S:0'></textarea>
+    <textarea id="sdjTextarea" class="sdj-box" spellcheck="false" placeholder='[TODO] PAYDAY "Rent — $875" "Carson Suites Apt 219" P:1 S:0'></textarea>
     <div class="sdj-actions">
       <button id="exportMultiBtn">[GENERATE MULTI-LINE .WALLY]</button>
       <button id="export1dBtn">[GENERATE 1D STREAM]</button>
@@ -545,11 +543,11 @@ function parseAddCommand(rawInput, defaultSector = 'LOCAL') {
   let cmd = rawInput.trim();
   if (!cmd) return null;
 
-  // Strip optional leading "add" command word
-  cmd = cmd.replace(/^add\b\s*/i, '').trim();
+  // 1. Strip optional leading "add" keyword + space
+  cmd = cmd.replace(/^add\b\s+/i, '').trim();
   if (!cmd) return null;
 
-  // Extract P:1 / P:0 and S:1 / S:0 flags anywhere in the line
+  // 2. Extract trailing P:1 / P:0 and S:1 / S:0 flags
   let priority = currentFilter === 'priority';
   if (/\bP:1\b/i.test(cmd)) priority = true;
   if (/\bP:0\b/i.test(cmd)) priority = false;
@@ -560,7 +558,7 @@ function parseAddCommand(rawInput, defaultSector = 'LOCAL') {
 
   cmd = cmd.replace(/\b[PS]:[01]\b/gi, '').trim();
 
-  // Check if full SDJ token was pasted into add bar: [TODO] SECTOR "Title" "Note"
+  // 3. Support full [TODO] SDJ token paste
   const sdjMatch = cmd.match(/^(?:\[TODO\]\s+)?([A-Z0-9_-]{2,})\s+"([^"]+)"(?:\s+"([^"]*)")?$/);
   if (sdjMatch) {
     return {
@@ -572,23 +570,26 @@ function parseAddCommand(rawInput, defaultSector = 'LOCAL') {
     };
   }
 
-  // Extract leading uppercase sector if present (e.g., PAYDAY, LOCAL, WALLY, TRAVEL)
+  // 4. Extract leading ALL-CAPS category
   let sector = defaultSector;
   const knownSectors = categories.map(c => c.id);
-  const sectorMatch = cmd.match(/^([A-Z0-9_-]{2,})\s+(.+)$/);
-  if (sectorMatch && (knownSectors.includes(sectorMatch[1]) || /^[A-Z]{3,}$/.test(sectorMatch[1]))) {
-    sector = sectorMatch[1].toUpperCase();
-    cmd = sectorMatch[2].trim();
+  const catMatch = cmd.match(/^([A-Z0-9_-]{2,})\s+(.+)$/);
+  if (catMatch && (knownSectors.includes(catMatch[1]) || /^[A-Z]{3,}$/.test(catMatch[1]))) {
+    sector = catMatch[1].toUpperCase();
+    cmd = catMatch[2].trim();
   }
 
-  // Split title and note on ": " or " - " (preserving " — " inside titles like "Rent — $875")
-  let title = cmd;
+  // 5. Split on "; " (semicolon) into Title [— $Amount] and Description
+  let titlePart = cmd;
   let note = '';
-  const splitMatch = cmd.match(/^([^:]+?):\s*(.+)$/) || cmd.match(/^(.+?)\s+-\s+(.+)$/);
-  if (splitMatch) {
-    title = splitMatch[1].trim();
-    note = splitMatch[2].trim();
+  const semiIdx = cmd.indexOf(';');
+  if (semiIdx !== -1) {
+    titlePart = cmd.slice(0, semiIdx).trim();
+    note = cmd.slice(semiIdx + 1).trim();
   }
+
+  // 6. Normalize "Title - $Amount" or "Title — $Amount"
+  const title = titlePart.replace(/\s+(?:-|—|--)\s+(\$[\d,.]+)$/, ' — $1');
 
   return { sector, title, note, priority, done };
 }
@@ -716,7 +717,7 @@ function render() {
       </div>
       <ul class="todo-list"></ul>
       <div class="add-row">
-        <input type="text" placeholder="add Title: Note P:1 (or plain title)..." />
+        <input type="text" placeholder="Title — $Amount; Description P:1" />
         <button type="button">[+ ADD]</button>
       </div>
     `;
