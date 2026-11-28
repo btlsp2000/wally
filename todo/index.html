@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>WallyCAD | Master TODO Terminal v1.0.18</title>
+<title>WallyCAD | Master TODO Terminal v1.0.19</title>
 <style>
   :root {
     --cad-black: #121212;
@@ -77,6 +77,48 @@
     margin-bottom: 12px;
     font-size: 0.82rem;
     font-weight: bold;
+  }
+  .cli-command-wrap {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 12px;
+    border: 2px solid var(--cad-black);
+    background: var(--cad-black);
+    padding: 6px;
+  }
+  .cli-prompt-label {
+    color: var(--cad-accent);
+    font-weight: bold;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    padding: 0 6px;
+    user-select: none;
+  }
+  .cli-command-wrap input[type="text"] {
+    flex: 1;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 0.85rem;
+    background: #1e1e1e;
+    color: var(--cad-accent);
+    border: 1px solid #444444;
+    padding: 6px 8px;
+  }
+  .cli-command-wrap input[type="text"]::placeholder {
+    color: #779977;
+  }
+  .cli-command-wrap input[type="text"]:focus {
+    outline: none;
+    border-color: var(--cad-accent);
+  }
+  .cli-command-wrap button {
+    background: var(--cad-accent);
+    color: var(--cad-black);
+    border: 1px solid var(--cad-accent);
+  }
+  .cli-command-wrap button:hover {
+    background: #ffffff;
+    border-color: #ffffff;
   }
   .progress-wrap {
     display: flex;
@@ -318,14 +360,14 @@
     @page { size: letter portrait; margin: 0.4in; }
     body { background: #ffffff; padding: 0; }
     .sheet { box-shadow: none; border: 2px solid #121212; width: 100%; max-width: none; }
-    .toolbar, .add-row, .sdj-panel { display: none !important; }
+    .toolbar, .add-row, .sdj-panel, .cli-command-wrap { display: none !important; }
   }
 </style>
 </head>
 <body>
 <div class="sheet">
   <div class="top-bar">
-    <span class="cli-badge">[WALLYCAD TODO ENGINE // v1.0.18]</span>
+    <span class="cli-badge">[WALLYCAD TODO ENGINE // v1.0.19]</span>
     <span class="meta-block">DWN: BEI | LOC: LAS VEGAS | PAYDAY: 2026.11.30</span>
   </div>
 
@@ -335,6 +377,12 @@
   <div class="budget-strip">
     <span>2026.11.30 FIXED ITEMS: RENT $875 + RESERVE $100 + RTC 30-DAY $32.50 + CRICKET $67 = $1,074.50</span>
     <span>VARIABLE: LOANS (ADV AMER / ONPOINT) · CUE · PANTRY · SUBS · "2-WEEK" · PHONE PAYOFF</span>
+  </div>
+
+  <div class="cli-command-wrap">
+    <span class="cli-prompt-label">CMD&gt;</span>
+    <input type="text" id="globalCliInput" spellcheck="false" placeholder='add PAYDAY Electric — $45: NV Energy bill P:1 (or: add WALLY /arc: test sweep angle)' />
+    <button type="button" id="globalCliBtn">[ADD]</button>
   </div>
 
   <div class="progress-wrap">
@@ -493,6 +541,90 @@ function serializeWally(oneDimensional = false) {
   return oneDimensional ? records.join(' ') : records.join('\n');
 }
 
+function parseAddCommand(rawInput, defaultSector = 'LOCAL') {
+  let cmd = rawInput.trim();
+  if (!cmd) return null;
+
+  // Strip optional leading "add" command word
+  cmd = cmd.replace(/^add\b\s*/i, '').trim();
+  if (!cmd) return null;
+
+  // Extract P:1 / P:0 and S:1 / S:0 flags anywhere in the line
+  let priority = currentFilter === 'priority';
+  if (/\bP:1\b/i.test(cmd)) priority = true;
+  if (/\bP:0\b/i.test(cmd)) priority = false;
+
+  let done = false;
+  if (/\bS:1\b/i.test(cmd)) done = true;
+  if (/\bS:0\b/i.test(cmd)) done = false;
+
+  cmd = cmd.replace(/\b[PS]:[01]\b/gi, '').trim();
+
+  // Check if full SDJ token was pasted into add bar: [TODO] SECTOR "Title" "Note"
+  const sdjMatch = cmd.match(/^(?:\[TODO\]\s+)?([A-Z0-9_-]{2,})\s+"([^"]+)"(?:\s+"([^"]*)")?$/);
+  if (sdjMatch) {
+    return {
+      sector: sdjMatch[1].toUpperCase(),
+      title: sdjMatch[2].trim(),
+      note: (sdjMatch[3] || '').trim(),
+      priority,
+      done
+    };
+  }
+
+  // Extract leading uppercase sector if present (e.g., PAYDAY, LOCAL, WALLY, TRAVEL)
+  let sector = defaultSector;
+  const knownSectors = categories.map(c => c.id);
+  const sectorMatch = cmd.match(/^([A-Z0-9_-]{2,})\s+(.+)$/);
+  if (sectorMatch && (knownSectors.includes(sectorMatch[1]) || /^[A-Z]{3,}$/.test(sectorMatch[1]))) {
+    sector = sectorMatch[1].toUpperCase();
+    cmd = sectorMatch[2].trim();
+  }
+
+  // Split title and note on ": " or " - " (preserving " — " inside titles like "Rent — $875")
+  let title = cmd;
+  let note = '';
+  const splitMatch = cmd.match(/^([^:]+?):\s*(.+)$/) || cmd.match(/^(.+?)\s+-\s+(.+)$/);
+  if (splitMatch) {
+    title = splitMatch[1].trim();
+    note = splitMatch[2].trim();
+  }
+
+  return { sector, title, note, priority, done };
+}
+
+function executeAdd(rawInput, defaultSector = 'LOCAL') {
+  const parsed = parseAddCommand(rawInput, defaultSector);
+  if (!parsed || !parsed.title) return false;
+
+  let targetCat = categories.find(c => c.id === parsed.sector);
+  if (!targetCat) {
+    targetCat = {
+      id: parsed.sector,
+      title: `${categories.length}. ${parsed.sector} SECTOR`,
+      items: []
+    };
+    categories.push(targetCat);
+  }
+
+  targetCat.items.push({
+    id: 'custom_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+    title: parsed.title,
+    note: parsed.note,
+    priority: parsed.priority,
+    done: parsed.done,
+    custom: true
+  });
+
+  save();
+  render();
+  if (sdjPanel.style.display !== 'none') {
+    sdjTextarea.value = serializeWally(false);
+  }
+  showToast(`ADDED [${parsed.sector}] "${parsed.title}"`);
+  return true;
+}
+
 function parseWallyStream(rawInput) {
   const clean = sanitizeSdj(rawInput);
   const regex = /\[TODO\]\s+([A-Z0-9_-]+)\s+"([^"]*)"\s+"([^"]*)"\s+P:([01])\s+S:([01])/gi;
@@ -584,7 +716,7 @@ function render() {
       </div>
       <ul class="todo-list"></ul>
       <div class="add-row">
-        <input type="text" placeholder="ADD ENTITY TO [${cat.id}]..." />
+        <input type="text" placeholder="add Title: Note P:1 (or plain title)..." />
         <button type="button">[+ ADD]</button>
       </div>
     `;
@@ -619,19 +751,9 @@ function render() {
     const input = section.querySelector('.add-row input');
     const addBtn = section.querySelector('.add-row button');
     const addTask = () => {
-      const val = input.value.trim();
-      if (!val) return;
-      cat.items.push({
-        id: 'custom_' + Date.now(),
-        title: val,
-        note: '',
-        priority: currentFilter === 'priority',
-        done: false,
-        custom: true
-      });
-      input.value = '';
-      save();
-      render();
+      if (executeAdd(input.value, cat.id)) {
+        input.value = '';
+      }
     };
     addBtn.addEventListener('click', addTask);
     input.addEventListener('keydown', e => { if (e.key === 'Enter') addTask(); });
@@ -641,6 +763,16 @@ function render() {
 
   updateProgress();
 }
+
+const globalCliInput = document.getElementById('globalCliInput');
+const globalCliBtn = document.getElementById('globalCliBtn');
+const submitGlobalCli = () => {
+  if (executeAdd(globalCliInput.value, 'LOCAL')) {
+    globalCliInput.value = '';
+  }
+};
+globalCliBtn.addEventListener('click', submitGlobalCli);
+globalCliInput.addEventListener('keydown', e => { if (e.key === 'Enter') submitGlobalCli(); });
 
 document.querySelectorAll('.filter-btn').forEach(btn => {
   btn.addEventListener('click', () => {
