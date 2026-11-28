@@ -210,6 +210,41 @@
       text-decoration: underline;
     }
 
+    /* Method 2 Timestamp Cue Chips */
+    .ts-row {
+      margin-top: 0.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .ts-label {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .ts-chip {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      padding: 0.15rem 0.45rem;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid #f59e0b;
+      border-radius: 3px;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .ts-chip:hover {
+      background: var(--accent);
+      color: #ffffff;
+      text-decoration: none;
+    }
+
     /* Bottom Portrait Frame (Full Uncropped Aspect Ratio) */
     .portrait-frame {
       margin: 0;
@@ -333,7 +368,14 @@
             KGW News coverage on <strong>PDX Saints Love</strong> off SE 82nd Avenue—serving 2,000+ unhoused residents and families while working to raise $50,000 to stay open through December after missing out on the city's $3.7M day-center procurement round, alongside plans for the new Old Town outdoor center ("The Oasis") at 6th &amp; NW Glisan.
           </p>
           <div class="ref-box">
-            SOURCE CLIP: <a href="http://www.youtube.com/watch?v=iaFgg84r8PQ" target="_blank" rel="noopener noreferrer">KGW News — Homeless day center in Southeast Portland faces closure [00:00:00]</a>
+            SOURCE CLIP: <a href="https://www.youtube.com/watch?v=iaFgg84r8PQ&t=0s" target="_blank" rel="noopener noreferrer">KGW News — Homeless day center in Southeast Portland faces closure [00:00]</a>
+            <!-- Method 2 Manual Timestamp Links (&t= appended to watch?v= URL) -->
+            <div class="ts-row">
+              <span class="ts-label">Jump (&amp;t=):</span>
+              <a class="ts-chip" href="https://www.youtube.com/watch?v=iaFgg84r8PQ&t=0s" target="_blank" rel="noopener noreferrer">0:00 Intro</a>
+              <a class="ts-chip" href="https://www.youtube.com/watch?v=iaFgg84r8PQ&t=45s" target="_blank" rel="noopener noreferrer">0:45 SE 82nd / $50k Goal</a>
+              <a class="ts-chip" href="https://www.youtube.com/watch?v=iaFgg84r8PQ&t=1m30s" target="_blank" rel="noopener noreferrer">1:30 Old Town / Oasis</a>
+            </div>
           </div>
         </li>
         <li>
@@ -355,8 +397,13 @@
         <li>
           <div class="entry-date">VIDEO // KGW NEWS (AUG 6, 2025)</div>
           <p>
-            <a href="http://www.youtube.com/watch?v=iaFgg84r8PQ" target="_blank" rel="noopener noreferrer">http://www.youtube.com/watch?v=iaFgg84r8PQ</a> — PDX Saints Love (SE 82nd Ave), Mayor Keith Wilson campaign ties, and Old Town outdoor day shelter announcement.
+            <a href="https://www.youtube.com/watch?v=iaFgg84r8PQ&t=0s" target="_blank" rel="noopener noreferrer">https://www.youtube.com/watch?v=iaFgg84r8PQ&amp;t=0s</a> — PDX Saints Love (SE 82nd Ave), Mayor Keith Wilson campaign ties, and Old Town outdoor day shelter announcement.
           </p>
+          <div class="ts-row">
+            <span class="ts-label">Short Link (?t=):</span>
+            <a class="ts-chip" href="https://youtu.be/iaFgg84r8PQ?t=45" target="_blank" rel="noopener noreferrer">youtu.be/iaFgg84r8PQ?t=45</a>
+            <a class="ts-chip" href="https://youtu.be/iaFgg84r8PQ?t=1m30s" target="_blank" rel="noopener noreferrer">youtu.be/iaFgg84r8PQ?t=1m30s</a>
+          </div>
         </li>
       </ul>
     </section>
