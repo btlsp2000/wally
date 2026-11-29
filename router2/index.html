@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QC | LNK Router</title>
+    <style>
+        body {
+            background-color: #1e1e1e; /* Matches the QC drafting pad */
+            color: #d4d4d4;
+            font-family: 'Courier New', Courier, monospace;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            box-sizing: border-box;
+        }
+        /* --- HEADER & NAVIGATION --- */
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #333;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        h2 {
+            color: #4CAF50; /* CAD Green */
+            margin: 0;
+        }
+        .back-btn {
+            background-color: #2d2d2d;
+            color: #e0e0e0;
+            text-decoration: none;
+            padding: 6px 12px;
+            border: 1px solid #555;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        .back-btn:active {
+            background-color: #555;
+        }
+        /* --- DIRECTORY GROUPS & IPAD GRID --- */
+        .link-group {
+            margin-bottom: 25px;
+        }
+        .group-label {
+            color: #888;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+            display: block;
+            border-bottom: 1px dashed #333;
+            padding-bottom: 4px;
+        }
+        .link-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 8px;
+        }
+        /* --- IPAD TOUCH TARGETS --- */
+        .vector-link {
+            display: block;
+            background-color: #121212;
+            color: #4CAF50;
+            text-decoration: none;
+            padding: 12px 15px;
+            border: 1px solid #333;
+            border-left: 4px solid #4CAF50;
+            font-size: 15px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .vector-link:active {
+            background-color: #2d2d2d;
+            border-left-color: #fff;
+            color: #fff;
+        }
+        /* Differentiator for external links */
+        .vector-link.external {
+            border-left: 4px solid #d4af37; /* Gold indicator for off-grid links */
+            color: #d4af37;
+        }
+    </style>
+</head>
+<body>
+    <div class="header-container">
+        <h2>LNK // ROUTER</h2>
+        <a href="/qc" class="back-btn">&lt;&lt; BACK TO QC</a>
+    </div>
+
+    <!-- CORE & WORKFLOW -->
+    <div class="link-group">
+        <span class="group-label">Core &amp; Workflow</span>
+        <div class="link-grid">
+            <a href="https://wallycad.com/apps" class="vector-link">APPS</a>
+            <a href="https://wallycad.com/qc/" class="vector-link">QuickClick</a>
+            <a href="https://wallycad.com/routetwo" class="vector-link">R2</a>
+            <a href="https://wallycad.com/slideshow" class="vector-link">SlideShow</a>
+            <a href="https://wallycad.com/time" class="vector-link">TIME...</a>
+            <a href="https://wallycad.com/todo" class="vector-link">TODO</a>
+            <a href="https://wallycad.com/tutor" class="vector-link">TUTOR</a>
+            <a href="https://wallycad.com/" class="vector-link">WAL</a>
+        </div>
+    </div>
+
+    <!-- CAD GEOMETRY & SURVEYING -->
+    <div class="link-group">
+        <span class="group-label">CAD Geometry &amp; Surveying</span>
+        <div class="link-grid">
+            <a href="https://wallycad.com/arc" class="vector-link">ARC</a>
+            <a href="https://wallycad.com/array-polar" class="vector-link">ARRAY-POLAR</a>
+            <a href="https://wallycad.com/box" class="vector-link">BOX</a>
+            <a href="https://wallycad.com/cofp" class="vector-link">CofP</a>
+            <a href="https://wallycad.com/deck" class="vector-link">Deck</a>
+            <a href="https://wallycad.com/fan" class="vector-link">FAN</a>
+            <a href="https://wallycad.com/mir" class="vector-link">MIR</a>
+            <a href="https://wallycad.com/stair" class="vector-link">STAIR</a>
+            <a href="https://wallycad.com/trans-rot/" class="vector-link">TRANS-ROT</a>
+            <a href="https://wallycad.com/trapezoid" class="vector-link">TRAPEZOID</a>
+            <a href="https://wallycad.com/traverse/" class="vector-link">TRAVERSE</a>
+            <a href="https://wallycad.com/utm" class="vector-link">UTM</a>
+        </div>
+    </div>
+
+    <!-- DATA & FILE CONVERTERS -->
+    <div class="link-group">
+        <span class="group-label">Data &amp; Converters</span>
+        <div class="link-grid">
+            <a href="https://wallycad.com/jsontowally" class="vector-link">JSONTOWALLY</a>
+            <a href="https://wallycad.com/w2j" class="vector-link">W2J</a>
+        </div>
+    </div>
+
+    <!-- PROJECTS & ARCHIVES -->
+    <div class="link-group">
+        <span class="group-label">Projects &amp; Reference</span>
+        <div class="link-grid">
+            <a href="https://wallycad.com/deer" class="vector-link">Deer</a>
+            <a href="https://wallycad.com/heritage" class="vector-link">Heritage</a>
+            <a href="https://wallycad.com/pdx" class="vector-link">PDX_LV</a>
+            <a href="https://wallycad.com/sandra" class="vector-link">Sandra</a>
+            <a href="https://wallycad.com/trailer" class="vector-link">Trailer</a>
+            <a href="https://wallycad.com/wib" class="vector-link">WIB</a>
+            <a href="https://wallycad.com/wrightwood" class="vector-link">Wrightwood</a>
+        </div>
+    </div>
+
+    <!-- GITHUB REPOSITORIES -->
+    <div class="link-group">
+        <span class="group-label">GitHub // btlsp2000</span>
+        <div class="link-grid">
+            <a href="https://github.com/btlsp2000?tab=repositories" target="_blank" class="vector-link external">All Repos (btlsp2000)</a>
+            <a href="https://btlsp2000.github.io/wally/" target="_blank" class="vector-link external">Pages: /wally</a>
+            <a href="https://github.com/btlsp2000/wally" target="_blank" class="vector-link external">Repo: wally</a>
+            <a href="https://github.com/btlsp2000/wally-v1" target="_blank" class="vector-link external">Repo: wally-v1</a>
+        </div>
+    </div>
+
+    <!-- EXTERNAL UTILITIES -->
+    <div class="link-group">
+        <span class="group-label">External Anchors (Web)</span>
+        <div class="link-grid">
+            <a href="https://chat.google.com" target="_blank" class="vector-link external">Comms / AI</a>
+            <a href="https://www.desmos.com/calculator" target="_blank" class="vector-link external">Desmos Graphing</a>
+            <a href="https://dxfviewer.app/" target="_blank" class="vector-link external">DXF Viewer</a>
+            <a href="https://pinetools.com/invert-image-colors" target="_blank" class="vector-link external">PineTools (Invert Image)</a>
+            <a href="https://www.calculator.net/scientific-calculator.html" target="_blank" class="vector-link external">Scientific Calculator</a>
+        </div>
+    </div>
+</body>
+</html>
