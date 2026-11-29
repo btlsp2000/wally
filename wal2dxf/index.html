@@ -320,7 +320,6 @@
 
   <main class="wrap">
     <div class="grid">
-      <!-- INPUT PANEL -->
       <section class="panel accent-teal">
         <div class="panel-head">
           <span class="panel-title">01 // SDJ Coordinate Input</span>
@@ -363,7 +362,6 @@
         </div>
       </section>
 
-      <!-- OUTPUT PANEL -->
       <section class="panel accent-blue">
         <div class="panel-head">
           <span class="panel-title">02 // AutoCAD DXF Output</span>
@@ -385,7 +383,6 @@
       </section>
     </div>
 
-    <!-- VECTOR PREVIEW -->
     <section class="panel preview-panel">
       <div class="panel-head">
         <span class="panel-title">03 // 2D Planar Viewport (North-Up Cartesian)</span>
@@ -417,31 +414,25 @@
       const vertexReadout = document.getElementById('vertexReadout');
       const viewport = document.getElementById('viewport');
 
-      /**
-       * Parses:
-       * 1. Native Wally SDJ strings: [LINE] x1 y1 x2 y2 ... T:0 [POLY] ... T:1
-       * 2. Strict JSON arrays (nested chains, [[x,y]], [{x,y}], or flat [x,y,...])
-       * 3. Delimited X Y pairs separated by whitespace, commas, semicolons, or blank lines
-       */
       function parseSDJ(raw) {
         const text = (raw || '').trim();
         if (!text) return [];
 
-        // 1. Native Wally SDJ command blocks: [LINE] ... T:0 / [POLY] ... T:1 / [PLINE] ...
-        if (/\[(LINE|POLY|PLINE|POINT)\]/i.test(text) || /T:\s*[01]/i.test(text)) {
+        const tagRegex = /\[(LINE|POLY|PLINE|POINT)\]/i;
+        const termRegex = /T:\s*[01]/i;
+
+        if (tagRegex.test(text) || termRegex.test(text)) {
           const chains = [];
-          // Split on [LINE]/[POLY]/[PLINE]/[POINT] tags or T:0/T:1 terminators
-          const blocks = text.split(/(?=\[(?:LINE|POLY|PLINE|POINT)\])|T:\s*[01]/i);
+          const splitRegex = /(?=\[(?:LINE|POLY|PLINE|POINT)\])|T:\s*[01]/i;
+          const blocks = text.split(splitRegex);
 
           for (const block of blocks) {
             const trimmed = block.trim();
             if (!trimmed) continue;
 
-            // Detect entity tag if present
             const tagMatch = trimmed.match(/^\[(LINE|POLY|PLINE|POINT)\]/i);
             const tag = tagMatch ? tagMatch[1].toUpperCase() : 'LINE';
 
-            // Check if block explicitly had T:1 (closed)
             const body = trimmed
               .replace(/^\[(LINE|POLY|PLINE|POINT)\]/i, '')
               .replace(/[\[\]\(\)\{\},]/g, ' ')
@@ -453,10 +444,10 @@
             const nums = tokens.map(Number);
 
             if (nums.some((n) => !Number.isFinite(n))) {
-              throw new Error(`Invalid coordinate token in ${tag} block.`);
+              throw new Error('Invalid coordinate token in ' + tag + ' block.');
             }
             if (nums.length % 2 !== 0) {
-              throw new Error(`Odd coordinate count (${nums.length}) in ${tag} block.`);
+              throw new Error('Odd coordinate count (' + nums.length + ') in ' + tag + ' block.');
             }
 
             const pts = [];
@@ -470,7 +461,6 @@
           return chains;
         }
 
-        // 2. Strict JSON parse
         try {
           const parsed = JSON.parse(text);
           if (Array.isArray(parsed)) {
@@ -511,16 +501,9 @@
               return pts.length ? [pts] : [];
             }
           }
-        } catch (_) {
-          // Fall through to generic tuple parser
-        }
+        } catch (_) {}
 
-        // 3. Generic whitespace / comma / semicolon / blank-line tuple parser
-        const rawChains = text.split(/;|
-?
-\s*
-?
-/);
+        const rawChains = text.split(/;|\r?\n\s*\r?\n/);
         const chains = [];
 
         for (const chunk of rawChains) {
@@ -550,20 +533,13 @@
         return chains;
       }
 
-      /**
-       * Formats coordinate chains into native Wally SDJ ([LINE] x1 y1 x2 y2 ... T:0).
-       */
       function formatCanonicalSDJ(chains) {
         if (!chains.length) return '';
         return chains
-          .map((c) => '[LINE] ' + c.map((p) => `${p.x} ${p.y}`).join(' ') + ' T:0')
-          .join('
-');
+          .map((c) => '[LINE] ' + c.map((p) => p.x + ' ' + p.y).join(' ') + ' T:0')
+          .join('\n');
       }
 
-      /**
-       * Builds a valid ASCII AutoCAD R12 (AC1009) 2D DXF string.
-       */
       function buildDXF(chains, options) {
         const layer = (options.layer || 'WALLY_2D')
           .toUpperCase()
@@ -610,7 +586,6 @@
           lines.push(String(val));
         };
 
-        // HEADER SECTION
         add(0, 'SECTION');
         add(2, 'HEADER');
         add(9, '$ACADVER');
@@ -629,7 +604,6 @@
         add(30, '0.0');
         add(0, 'ENDSEC');
 
-        // TABLES SECTION
         add(0, 'SECTION');
         add(2, 'TABLES');
         add(0, 'TABLE');
@@ -648,7 +622,6 @@
         add(0, 'ENDTAB');
         add(0, 'ENDSEC');
 
-        // ENTITIES SECTION
         add(0, 'SECTION');
         add(2, 'ENTITIES');
 
@@ -734,10 +707,9 @@
         add(0, 'ENDSEC');
         add(0, 'EOF');
 
+        const crlf = String.fromCharCode(13, 10);
         return {
-          dxf: lines.join('
-') + '
-',
+          dxf: lines.join(crlf) + crlf,
           stats: {
             minX,
             minY,
@@ -750,9 +722,6 @@
         };
       }
 
-      /**
-       * Renders a North-Up (Y-up) SVG preview of the parsed geometry.
-       */
       function renderPreview(chains, stats, closeLoop) {
         viewport.innerHTML = '';
         if (!chains.length) return;
@@ -766,7 +735,7 @@
         const vbW = spanX + pad * 2;
         const vbH = spanY + pad * 2;
 
-        viewport.setAttribute('viewBox', `${vbX} ${vbY} ${vbW} ${vbH}`);
+        viewport.setAttribute('viewBox', vbX + ' ' + vbY + ' ' + vbW + ' ' + vbH);
 
         const strokeW = Math.max(spanX, spanY) * 0.006;
         const nodeR = Math.max(spanX, spanY) * 0.009;
@@ -774,7 +743,6 @@
         const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
         g.setAttribute('transform', 'scale(1, -1)');
 
-        // Origin crosshair (0,0)
         const axisLen = Math.max(spanX, spanY) * 0.05;
         const originX = document.createElementNS('http://www.w3.org/2000/svg', 'line');
         originX.setAttribute('x1', -axisLen);
@@ -796,7 +764,7 @@
 
         chains.forEach((chain) => {
           if (chain.length >= 2) {
-            const ptsStr = chain.map((p) => `${p.x},${p.y}`).join(' ');
+            const ptsStr = chain.map((p) => p.x + ',' + p.y).join(' ');
             const el = document.createElementNS(
               'http://www.w3.org/2000/svg',
               closeLoop ? 'polygon' : 'polyline'
@@ -830,32 +798,52 @@
             throw new Error('No valid coordinate pairs found.');
           }
 
-          const { dxf, stats } = buildDXF(chains, {
+          const res = buildDXF(chains, {
             layer: layerNameInput.value,
             mode: entityModeSelect.value,
             closeLoop: closeLoopCheck.checked,
             includePoints: includePointsCheck.checked
           });
 
-          dxfOutput.value = dxf;
-          entityCount.textContent = `${stats.entitiesGenerated} ENTITIES`;
-          vertexReadout.textContent = `${stats.totalVertices} VERTICES (${chains.length} CHAIN${chains.length > 1 ? 'S' : ''})`;
-          boundsReadout.textContent = `BOUNDS: X[${stats.minX}, ${stats.maxX}] Y[${stats.minY}, ${stats.maxY}]`;
-          lengthReadout.textContent = `TOTAL PATH: ${stats.totalLength.toFixed(4)}`;
+          dxfOutput.value = res.dxf;
+          entityCount.textContent = res.stats.entitiesGenerated + ' ENTITIES';
+          vertexReadout.textContent =
+            res.stats.totalVertices +
+            ' VERTICES (' +
+            chains.length +
+            ' CHAIN' +
+            (chains.length > 1 ? 'S' : '') +
+            ')';
+          boundsReadout.textContent =
+            'BOUNDS: X[' +
+            res.stats.minX +
+            ', ' +
+            res.stats.maxX +
+            '] Y[' +
+            res.stats.minY +
+            ', ' +
+            res.stats.maxY +
+            ']';
+          lengthReadout.textContent = 'TOTAL PATH: ' + res.stats.totalLength.toFixed(4);
 
-          renderPreview(chains, stats, closeLoopCheck.checked);
+          renderPreview(chains, res.stats, closeLoopCheck.checked);
 
           statusBar.classList.remove('error');
-          statusBar.textContent = `Converted ${stats.totalVertices} vertices across ${chains.length} chains into ${stats.entitiesGenerated} DXF entities (R12 ASCII).`;
+          statusBar.textContent =
+            'Converted ' +
+            res.stats.totalVertices +
+            ' vertices across ' +
+            chains.length +
+            ' chains into ' +
+            res.stats.entitiesGenerated +
+            ' DXF entities (R12 ASCII).';
         } catch (err) {
           statusBar.classList.add('error');
-          statusBar.textContent = `Parse Error: ${err.message}`;
+          statusBar.textContent = 'Parse Error: ' + err.message;
         }
       }
 
       document.getElementById('btnConvert').addEventListener('click', runConversion);
-
-      // Auto-convert on paste or typing
       sdjInput.addEventListener('paste', () => setTimeout(runConversion, 10));
 
       document.getElementById('btnNormalize').addEventListener('click', () => {
@@ -866,15 +854,15 @@
           runConversion();
         } catch (err) {
           statusBar.classList.add('error');
-          statusBar.textContent = `Format Error: ${err.message}`;
+          statusBar.textContent = 'Format Error: ' + err.message;
         }
       });
 
       document.getElementById('btnSample').addEventListener('click', () => {
         sdjInput.value =
-          '[LINE] -6 102 -6 114 198 114 198 44 T:0
-[LINE] 198 18 198 -6 -6 -6 -6 72 T:0
-[LINE] 0 0 6 0 6 6 0 6 0 0 T:0';
+          '[LINE] -6 102 -6 114 198 114 198 44 T:0\n' +
+          '[LINE] 198 18 198 -6 -6 -6 -6 72 T:0\n' +
+          '[LINE] 0 0 6 0 6 6 0 6 0 0 T:0';
         runConversion();
       });
 
@@ -901,7 +889,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `${layerSlug || 'wally_export'}.dxf`;
+        a.download = (layerSlug || 'wally_export') + '.dxf';
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
@@ -925,7 +913,7 @@
           statusBar.textContent = 'Canonical Wally SDJ string copied to clipboard.';
         } catch (err) {
           statusBar.classList.add('error');
-          statusBar.textContent = `Copy Error: ${err.message}`;
+          statusBar.textContent = 'Copy Error: ' + err.message;
         }
       });
 
