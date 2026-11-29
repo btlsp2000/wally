@@ -1,1331 +1,1224 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Route 2: The New Family Times // wallycad.com/rtwo</title>
-<style>
-  :root {
-    --paper: #fffdf9;
-    --paper-broadsheet: #F9F9F9;
-    --paper-alt: #f5f1e8;
-    --ink: #1a1917;
-    --ink-muted: #5a554c;
-    --border: #2b2925;
-    --route-red: #9C2A20;
-    --olive: #697A21;
-    --plum: #3E363F;
-    --cad-black: #121212;
-    --cad-green: #00ff00;
-  }
-
-  * {
-    box-sizing: border-box;
-    border-radius: 0 !important;
-  }
-
-  body {
-    margin: 0;
-    padding: 0;
-    background: #e6e1d6;
-    color: var(--ink);
-    font-family: 'Courier New', Courier, monospace;
-    line-height: 1.5;
-  }
-
-  /* =========================================================
-     1. BROADSHEET MASTHEAD (MERGED RTWO + RTWO2)
-     ========================================================= */
-  header.masthead {
-    background: var(--paper-broadsheet);
-    color: var(--ink);
-    border-bottom: 3px solid var(--route-red);
-    padding: 1.4rem 1.25rem 1.25rem 1.25rem;
-    text-align: center;
-  }
-
-  .masthead-inner {
-    max-width: 1160px;
-    margin: 0 auto;
-  }
-
-  .masthead-top-strip {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
-    font-size: 11px;
-    font-weight: bold;
-    border-bottom: 1.5px solid var(--border);
-    padding-bottom: 6px;
-    margin-bottom: 12px;
-    color: var(--ink-muted);
-  }
-
-  .masthead-top-strip span.live-badge {
-    background: var(--cad-black);
-    color: var(--cad-green);
-    padding: 2px 7px;
-  }
-
-  .masthead-title-row {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 16px;
-    flex-wrap: wrap;
-  }
-
-  .masthead h1 {
-    margin: 0;
-    font-family: 'Courier New', Courier, monospace;
-    font-size: clamp(2.2rem, 5vw, 3.6rem);
-    letter-spacing: 0.1em;
-    color: var(--ink);
-    line-height: 1;
-  }
-
-  .subhead {
-    margin: 6px 0 0 0;
-    font-family: 'Georgia', serif;
-    font-size: 1.05rem;
-    font-weight: bold;
-    text-transform: uppercase;
-    letter-spacing: 0.2em;
-    color: var(--route-red);
-  }
-
-  .directory-anchor {
-    margin-top: 8px;
-    font-family: 'Courier New', Courier, monospace;
-    font-size: 0.95rem;
-    letter-spacing: 0.05em;
-    display: flex;
-    justify-content: center;
-    gap: 14px;
-    flex-wrap: wrap;
-  }
-
-  .armike-link {
-    color: var(--route-red);
-    text-decoration: none;
-    font-weight: bold;
-    border-bottom: 1px dotted var(--route-red);
-  }
-
-  .armike-link:hover {
-    color: var(--ink);
-    border-bottom: 1px solid var(--ink);
-  }
-
-  /* =========================================================
-     2. MASTER SHELL CONTAINER & CONTROL BAR
-     ========================================================= */
-  .shell-wrap {
-    max-width: 1160px;
-    margin: 18px auto 36px auto;
-    padding: 0 14px;
-  }
-
-  .control-bar {
-    background: var(--paper);
-    border: 2px solid var(--border);
-    padding: 12px 14px;
-    margin-bottom: 18px;
-  }
-
-  .filter-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 10px;
-  }
-
-  .filter-row:last-child {
-    margin-bottom: 0;
-  }
-
-  .btn-group {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 5px;
-  }
-
-  button.tab-btn {
-    font-family: 'Courier New', Courier, monospace;
-    font-size: 11.5px;
-    font-weight: bold;
-    padding: 5px 10px;
-    border: 1.5px solid var(--border);
-    background: var(--paper-alt);
-    color: var(--ink);
-    cursor: pointer;
-    text-transform: uppercase;
-  }
-
-  button.tab-btn:hover,
-  button.tab-btn.active {
-    background: var(--cad-black);
-    color: var(--cad-green);
-  }
-
-  select, input[type="text"] {
-    font-family: 'Courier New', Courier, monospace;
-    font-size: 12px;
-    font-weight: bold;
-    padding: 5px 9px;
-    border: 1.5px solid var(--border);
-    background: var(--paper);
-    color: var(--ink);
-  }
-
-  input[type="text"] {
-    min-width: 250px;
-  }
-
-  .stats-strip {
-    font-size: 11.5px;
-    font-weight: bold;
-    color: var(--ink-muted);
-    display: flex;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 8px;
-    border-top: 1px dashed var(--border);
-    padding-top: 8px;
-    margin-top: 8px;
-  }
-
-  /* =========================================================
-     3. FRONT PAGE BROADSHEET STAGE (RTWO2 FLEXBOX GEOMETRY)
-     ========================================================= */
-  .frontpage-stage {
-    background: var(--paper-broadsheet);
-    border: 2px solid var(--border);
-    padding: 20px 22px;
-    margin-bottom: 20px;
-    box-shadow: 4px 4px 0 rgba(26, 25, 23, 0.14);
-  }
-
-  .stage-banner {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 2px solid var(--route-red);
-    padding-bottom: 6px;
-    margin-bottom: 16px;
-    font-size: 11px;
-    font-weight: bold;
-  }
-
-  .content-grid {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 2.2rem;
-    align-items: flex-start;
-  }
-
-  .feature-story {
-    flex: 2 1 58%;
-    font-family: 'Georgia', serif;
-  }
-
-  .editorial-column {
-    flex: 1 1 32%;
-    border-left: 1.5px solid #cccccc;
-    padding-left: 1.8rem;
-    font-family: 'Georgia', serif;
-  }
-
-  .broadsheet-headline {
-    font-family: 'Georgia', serif;
-    font-size: 1.85rem;
-    margin: 0 0 0.6rem 0;
-    line-height: 1.18;
-    color: var(--ink);
-  }
-
-  .broadsheet-kicker {
-    font-family: 'Courier New', Courier, monospace;
-    font-size: 11px;
-    font-weight: bold;
-    text-transform: uppercase;
-    color: var(--route-red);
-    margin-bottom: 4px;
-    display: block;
-  }
-
-  .feature-story p,
-  .editorial-column p {
-    font-size: 1rem;
-    line-height: 1.62;
-    margin: 0 0 0.9rem 0;
-  }
-
-  .broadsheet-quote {
-    font-size: 1.25rem;
-    font-style: italic;
-    color: var(--route-red);
-    border-left: 4px solid var(--route-red);
-    padding-left: 1.2rem;
-    margin: 1.2rem 0;
-  }
-
-  .drop-cap {
-    float: left;
-    font-size: 3.4rem;
-    line-height: 0.82;
-    padding-right: 0.45rem;
-    color: var(--route-red);
-    font-family: 'Courier New', Courier, monospace;
-    font-weight: bold;
-  }
-
-  .read-more-btn {
-    display: inline-block;
-    margin-top: 0.4rem;
-    font-family: 'Courier New', Courier, monospace;
-    font-size: 11.5px;
-    font-weight: bold;
-    color: var(--route-red);
-    background: none;
-    border: none;
-    border-bottom: 1.5px dotted var(--route-red);
-    padding: 0;
-    cursor: pointer;
-    text-transform: uppercase;
-  }
-
-  .read-more-btn:hover {
-    color: var(--ink);
-    border-bottom: 1.5px solid var(--ink);
-  }
-
-  @media (max-width: 800px) {
-    .editorial-column {
-      border-left: none;
-      padding-left: 0;
-      border-top: 2px solid var(--border);
-      padding-top: 1.4rem;
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WALLY2DXF // SDJ to 2D AutoCAD DXF | WallyCAD</title>
+  <style>
+    :root {
+      --bg: #f4f4f1;
+      --paper: #ffffff;
+      --ink: #1a1d20;
+      --muted: #57606a;
+      --rule: #d0d7de;
+      --bar: #161b22;
+      --accent: #0f766e;
+      --accent-2: #0284c7;
+      --warn: #b45309;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
-  }
 
-  /* =========================================================
-     4. DISPATCH FUNNEL CARDS (/RTWO ENGINE)
-     ========================================================= */
-  .dispatch-grid {
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-  }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-  article.dispatch-card {
-    background: var(--paper);
-    border: 2px solid var(--border);
-    padding: 18px 20px;
-    box-shadow: 4px 4px 0 rgba(26, 25, 23, 0.14);
-  }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.5;
+      padding-bottom: 3rem;
+    }
 
-  .card-meta-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-bottom: 8px;
-    padding-bottom: 6px;
-    border-bottom: 1.5px solid var(--border);
-  }
+    .masthead {
+      background: var(--bar);
+      color: #f8fafc;
+      border-bottom: 3px solid var(--accent);
+      padding: 1.1rem 1rem;
+    }
 
-  .tag-badge {
-    font-size: 11px;
-    font-weight: bold;
-    padding: 2px 7px;
-    background: var(--cad-black);
-    color: var(--cad-green);
-    text-transform: uppercase;
-  }
+    .masthead-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+    }
 
-  .tag-domain {
-    font-size: 11px;
-    font-weight: bold;
-    padding: 2px 7px;
-    background: var(--route-red);
-    color: #ffffff;
-    text-transform: uppercase;
-  }
+    .masthead h1 {
+      font-family: var(--mono);
+      font-size: 1.25rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
 
-  .tag-quadrant {
-    font-size: 11px;
-    font-weight: bold;
-    padding: 2px 7px;
-    background: var(--paper-alt);
-    border: 1px solid var(--border);
-    color: var(--ink);
-  }
+    .masthead .route-tag {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      color: #5eead4;
+    }
 
-  .card-title {
-    margin: 4px 0 4px 0;
-    font-size: 19px;
-    font-weight: bold;
-    text-transform: uppercase;
-    color: var(--ink);
-  }
+    .meta-strip {
+      background: #e9ecef;
+      border-bottom: 1px solid var(--rule);
+      padding: 0.5rem 1rem;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
 
-  .card-dateline {
-    font-size: 11.5px;
-    font-weight: bold;
-    color: var(--ink-muted);
-    margin-bottom: 10px;
-  }
+    .meta-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.5rem 1.25rem;
+    }
 
-  .card-deck {
-    font-size: 13px;
-    font-weight: bold;
-    background: var(--paper-alt);
-    border-left: 4px solid var(--route-red);
-    padding: 8px 12px;
-    margin-bottom: 14px;
-  }
+    .wrap {
+      max-width: 960px;
+      margin: 1.25rem auto 0;
+      padding: 0 1rem;
+    }
 
-  .section-label {
-    font-size: 11.5px;
-    font-weight: bold;
-    text-transform: uppercase;
-    background: var(--cad-black);
-    color: #ffffff;
-    display: inline-block;
-    padding: 2px 8px;
-    margin: 8px 0 6px 0;
-  }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
 
-  .narrative-block p {
-    margin: 0 0 10px 0;
-    font-family: 'Georgia', serif;
-    font-size: 14.5px;
-    line-height: 1.62;
-  }
+    @media (max-width: 780px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
 
-  ul.ledger-list {
-    margin: 4px 0 12px 0;
-    padding-left: 20px;
-  }
+    .panel {
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-top: 3px solid var(--bar);
+      border-radius: 4px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
 
-  ul.ledger-list li {
-    margin-bottom: 6px;
-    font-size: 13px;
-  }
+    .panel.accent-teal {
+      border-top-color: var(--accent);
+    }
 
-  .blurb-row {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 10px;
-    margin: 12px 0;
-  }
+    .panel.accent-blue {
+      border-top-color: var(--accent-2);
+    }
 
-  .pull-quote {
-    border: 1.5px solid var(--border);
-    border-left: 4px solid var(--olive);
-    background: var(--paper-alt);
-    padding: 8px 12px;
-    font-size: 12.5px;
-    font-weight: bold;
-    font-style: italic;
-  }
+    .panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--rule);
+      padding-bottom: 0.45rem;
+    }
 
-  .svg-frame {
-    margin: 14px 0 10px 0;
-    border: 1.5px solid var(--border);
-    background: var(--paper);
-    padding: 8px;
-  }
+    .panel-title {
+      font-family: var(--mono);
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
 
-  .svg-caption {
-    font-size: 11px;
-    font-weight: bold;
-    color: var(--ink-muted);
-    margin-top: 6px;
-    text-align: center;
-  }
+    .panel-sub {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
 
-  .terms-bar {
-    margin-top: 12px;
-    padding-top: 8px;
-    border-top: 1px dashed var(--border);
-    display: flex;
-    flex-wrap: wrap;
-    gap: 5px;
-    align-items: center;
-  }
+    textarea {
+      width: 100%;
+      min-height: 220px;
+      font-family: var(--mono);
+      font-size: 0.84rem;
+      line-height: 1.45;
+      padding: 0.75rem;
+      border: 1px solid var(--rule);
+      border-radius: 4px;
+      background: #fafafa;
+      color: var(--ink);
+      resize: vertical;
+    }
 
-  .term-chip {
-    font-family: 'Courier New', Courier, monospace;
-    font-size: 11px;
-    font-weight: bold;
-    padding: 2px 6px;
-    border: 1px solid var(--border);
-    background: var(--paper-alt);
-    color: var(--ink);
-    cursor: pointer;
-  }
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: #ffffff;
+    }
 
-  .term-chip:hover {
-    background: var(--route-red);
-    color: #ffffff;
-  }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-items: center;
+    }
 
-  /* =========================================================
-     5. TIMELINE & INDEX VIEWS
-     ========================================================= */
-  .panel-box {
-    background: var(--paper);
-    border: 2px solid var(--border);
-    padding: 16px 18px;
-  }
+    .btn {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.45rem 0.75rem;
+      border-radius: 4px;
+      border: 1px solid var(--rule);
+      background: var(--paper);
+      color: var(--ink);
+      cursor: pointer;
+      text-transform: uppercase;
+    }
 
-  .timeline-row {
-    border-left: 3px solid var(--route-red);
-    padding: 8px 12px;
-    margin-bottom: 12px;
-    background: var(--paper-alt);
-  }
+    .btn:hover {
+      background: #eef2f6;
+    }
 
-  .index-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-    gap: 8px;
-  }
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
 
-  .index-item {
-    border: 1.5px solid var(--border);
-    padding: 6px 9px;
-    background: var(--paper-alt);
-    font-size: 12px;
-    display: flex;
-    justify-content: space-between;
-    cursor: pointer;
-  }
+    .btn.primary:hover {
+      background: #0d635c;
+    }
 
-  .index-item:hover {
-    background: var(--cad-black);
-    color: var(--cad-green);
-  }
+    .btn.secondary {
+      background: var(--bar);
+      border-color: var(--bar);
+      color: #ffffff;
+    }
 
-  /* =========================================================
-     6. COLOPHON / BROADSHEET CREDITS (FROM RTWO2)
-     ========================================================= */
-  footer.broadsheet-credits {
-    max-width: 1160px;
-    margin: 28px auto 30px auto;
-    padding: 18px 14px 10px 14px;
-    border-top: 2px solid var(--border);
-    text-align: center;
-    font-family: 'Courier New', Courier, monospace;
-    font-size: 0.85rem;
-    color: var(--ink);
-    letter-spacing: 0.05em;
-  }
+    .btn.secondary:hover {
+      background: #2b313a;
+    }
 
-  footer.broadsheet-credits p {
-    margin: 0 0 6px 0;
-  }
+    .opt-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.1rem;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: var(--ink);
+      background: #f8fafc;
+      border: 1px solid var(--rule);
+      border-radius: 4px;
+      padding: 0.5rem 0.7rem;
+    }
 
-  .credit-title {
-    color: var(--route-red);
-    font-weight: bold;
-  }
+    .opt-row label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      cursor: pointer;
+    }
 
-  .copyright {
-    margin-top: 12px !important;
-    font-size: 0.75rem;
-    color: var(--ink-muted);
-  }
+    .opt-row input[type="text"],
+    .opt-row select {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      padding: 0.2rem 0.4rem;
+      border: 1px solid var(--rule);
+      border-radius: 3px;
+      background: #ffffff;
+    }
 
-  @media print {
-    body { background: #ffffff; }
-    .control-bar { display: none !important; }
-    article.dispatch-card, .frontpage-stage { box-shadow: none; break-inside: avoid; }
-  }
-</style>
+    .status-bar {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      padding: 0.55rem 0.75rem;
+      border-radius: 4px;
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      color: #0f766e;
+    }
+
+    .status-bar.error {
+      background: #fef2f2;
+      border-color: #fecaca;
+      color: #b91c1c;
+    }
+
+    .preview-panel {
+      margin-top: 1rem;
+    }
+
+    .canvas-wrap {
+      width: 100%;
+      background: #11161d;
+      border: 1px solid var(--rule);
+      border-radius: 4px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    svg#viewport {
+      display: block;
+      width: 100%;
+      height: 300px;
+    }
+
+    .coords-readout {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    footer {
+      max-width: 960px;
+      margin: 1.5rem auto 0;
+      padding: 0 1rem;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    footer a {
+      color: var(--ink);
+      text-decoration: none;
+    }
+  </style>
 </head>
 <body>
 
-<!-- MERGED BROADSHEET MASTHEAD -->
-<header class="masthead">
-  <div class="masthead-inner">
-    <div class="masthead-top-strip">
-      <span class="live-badge">MERGED SHELL: /RTWO × RTWO2</span>
-      <span>DATELINE: NOV 28, 2026 • APT 219, CARSON SUITES • LAS VEGAS, NV</span>
-      <span>PILLAR 1 (R2) × PILLAR 3 (WIB)</span>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <h1>WALLY2DXF // UTIL-01</h1>
+      <span class="route-tag">SDJ &rarr; 2D AUTOCAD DXF (AC1009 / R12)</span>
     </div>
+  </header>
 
-    <div class="masthead-title-row">
-      <!-- Route 2 5x5 Interlocking R2 Monogram -->
-      <svg width="52" height="52" viewBox="-2.5 -2.5 5 5" aria-label="Route 2 Logo">
-        <circle cx="0" cy="0" r="2.0" fill="#121212" stroke="#9C2A20" stroke-width="0.24"/>
-        <path d="M -1.1 1.1 L -1.1 -1.1 L 0.1 -1.1 L 0.1 -0.1 L -1.1 -0.1 M -0.3 -0.1 L 0.4 1.1" fill="none" stroke="#ffffff" stroke-width="0.24" stroke-linecap="square"/>
-        <path d="M 0.1 -0.7 L 1.1 -0.7 L 1.1 0.1 L 0.1 0.1 L 0.1 1.1 L 1.2 1.1" fill="none" stroke="#00ff00" stroke-width="0.24" stroke-linecap="square"/>
-      </svg>
-      <div>
-        <h1>ROUTE 2</h1>
-        <p class="subhead">THE NEW FAMILY TIMES</p>
-      </div>
-    </div>
-
-    <div class="directory-anchor">
-      <a href="https://wallycad.com/armike" class="armike-link">wallycad.com/armike</a>
-      <span>•</span>
-      <a href="https://wallycad.com/routetwo" class="armike-link">wallycad.com/routetwo</a>
-      <span>•</span>
-      <a href="https://wallycad.com/wib" class="armike-link">wallycad.com/wib</a>
+  <div class="meta-strip">
+    <div class="meta-inner">
+      <span>ENGINE: WALLY-CORE STANDALONE</span>
+      <span>INPUT: [LINE] / [WALL] / [TEXT] / [ARC] / [CIRCLE] / JSON</span>
+      <span>OUTPUT: ASCII .DXF + VECTOR PREVIEW</span>
     </div>
   </div>
-</header>
 
-<main class="shell-wrap">
-  <!-- UNIFIED FILTER & VIEW CONTROLS (/RTWO ENGINE) -->
-  <section class="control-bar">
-    <div class="filter-row">
-      <div class="btn-group" id="viewTabs">
-        <button class="tab-btn active" data-view="broadsheet">[BROADSHEET + FEED]</button>
-        <button class="tab-btn" data-view="dispatches">[FUNNEL FEED ONLY]</button>
-        <button class="tab-btn" data-view="timeline">[CHRONOLOGICAL TIMELINE]</button>
-        <button class="tab-btn" data-view="index">[MASTER INDEX]</button>
-      </div>
-
-      <div class="btn-group">
-        <select id="domainFilter" aria-label="Filter by Domain">
-          <option value="ALL">DOMAIN: ALL PILLARS</option>
-          <option value="ROUTE 2">DOMAIN: ROUTE 2</option>
-          <option value="WHERE IS BILL">DOMAIN: WHERE IS BILL (WIB)</option>
-        </select>
-
-        <select id="quadrantFilter" aria-label="Filter by Quadrant">
-          <option value="ALL">QUADRANT: ALL (Q1–Q4)</option>
-          <option value="Q1">Q1: PORTLAND &amp; PNW</option>
-          <option value="Q2">Q2: CALIFORNIA &amp; HIGH DESERT</option>
-          <option value="Q3">Q3: GREAT BASIN &amp; FALLON</option>
-          <option value="Q4">Q4: MOJAVE &amp; LAS VEGAS</option>
-        </select>
-      </div>
-    </div>
-
-    <div class="filter-row">
-      <div class="btn-group">
-        <input type="text" id="searchInput" placeholder="Search names, towns, IDs (e.g. Colton, Ellipsograph, Escondido, COB2)...">
-        <button class="tab-btn" onclick="resetFilters()">[RESET]</button>
-      </div>
-      <div class="btn-group">
-        <button class="tab-btn" onclick="window.print()">[PRINT BROADSHEET]</button>
-        <button class="tab-btn" onclick="exportFunnelJSON()">[EXPORT FUNNEL .JSON]</button>
-      </div>
-    </div>
-
-    <div class="stats-strip">
-      <span id="resultCount">SHOWING 9 OF 9 MERGED ENTRIES</span>
-      <span>ENDPOINTS: /RTWO · /RTWO2 · /ROUTETWO · /ARMIKE · /MASTER-BOOK</span>
-    </div>
-  </section>
-
-  <!-- FRONT-PAGE BROADSHEET STAGE (FROM RTWO2) -->
-  <section class="frontpage-stage" id="frontpageStage">
-    <div class="stage-banner">
-      <span>FRONT PAGE BROADSHEET // CLASSIC EDITION</span>
-      <span>REGISTRY: WALLYCAD.COM/ARMIKE</span>
-    </div>
-
-    <div class="content-grid">
-      <!-- MAIN FEATURE STORY -->
-      <article class="feature-story">
-        <span class="broadsheet-kicker">FRONT PAGE FEATURE // “THAT WAS NICE.”</span>
-        <h2 class="broadsheet-headline">“The Bystander”</h2>
-
-        <!-- Vector Broadsheet Registry Plate -->
-        <div class="svg-frame" style="margin: 12px 0 16px 0;">
-          <svg viewBox="0 0 600 106" width="100%" style="display:block;">
-            <rect x="8" y="8" width="584" height="90" fill="#1A1A1A" stroke="#9C2A20" stroke-width="2"/>
-            <line x1="24" y1="36" x2="576" y2="36" stroke="#9C2A20" stroke-width="1.5"/>
-            <text x="300" y="27" text-anchor="middle" font-family="monospace" font-size="11" font-weight="bold" fill="#00ff00">PHOTO &amp; FIELD DISPATCH REGISTRY // WALLYCAD.COM/ARMIKE</text>
-            <text x="300" y="58" text-anchor="middle" font-family="Georgia, serif" font-size="13" font-style="italic" fill="#F9F9F9">“Three bills folded. An offer of a blanket from the fire department across the street.”</text>
-            <text x="300" y="82" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#cccccc">VERIFIED STREET ENCOUNTER // SHERI &amp; BILL // UNCONDITIONED DECENCY</text>
-          </svg>
-          <div class="svg-caption">PLATE I // WALLYCAD.COM/ARMIKE REGISTRY</div>
+  <main class="wrap">
+    <div class="grid">
+      <section class="panel accent-teal">
+        <div class="panel-head">
+          <span class="panel-title">01 // SDJ Coordinate Input</span>
+          <span class="panel-sub">FULL WALLY SDJ / JSON / PAIRS</span>
         </div>
 
-        <p><span class="drop-cap">U</span>NDERSTOOD. Sheri meets Bill. She’s seen him walking on the street, paying attention when others look past.</p>
+        <textarea id="sdjInput" spellcheck="false" placeholder="Paste Wally SDJ ([LINE], [WALL], [TEXT], [ARC], [CIRCLE], [POLY]), JSON, or X Y pairs...">[LINE] -6 102 -6 114 198 114 198 44 T:0 [WALL] -24 116 -24 -42 T:36 [LINE] 95 0 119 0 119 16 95 16 95 0 T:0 [TEXT] 95 18 T:0.5 "DRESSER"</textarea>
 
-        <blockquote class="broadsheet-quote">
-          “Are you alright, are you sure? Can I give you some money?”
-        </blockquote>
+        <div class="opt-row">
+          <label>
+            LAYER:
+            <input type="text" id="layerName" value="WALLY_2D" size="10" />
+          </label>
+          <label>
+            ENTITY:
+            <select id="entityMode">
+              <option value="LINE" selected>LINE SEGMENTS</option>
+              <option value="POLYLINE">POLYLINE (2D)</option>
+            </select>
+          </label>
+          <label>
+            <input type="checkbox" id="closeLoop" />
+            CLOSE LOOP
+          </label>
+          <label>
+            <input type="checkbox" id="includePoints" />
+            EMIT POINT NODES
+          </label>
+        </div>
 
-        <p>She hands Bill 3 bills folded. “Do you need a blanket, I know the fire dept well across the street, I’ll ask for a blanket.”</p>
+        <div class="controls">
+          <button class="btn primary" id="btnConvert">Convert SDJ &rarr; DXF</button>
+          <button class="btn" id="btnNormalize">Format SDJ</button>
+          <button class="btn" id="btnSample">Load Sample</button>
+          <button class="btn" id="btnClear">Clear</button>
+        </div>
 
-        <button class="read-more-btn" onclick="jumpToCard('R2_BYSTANDER')">Inspect Full Funnel Entry [R2_BYSTANDER] &raquo;</button>
-      </article>
+        <div class="status-bar" id="statusBar">
+          Ready. Paste SDJ coordinates or click Convert.
+        </div>
+      </section>
 
-      <!-- SIDEBAR EDITORIAL COLUMN -->
-      <aside class="editorial-column">
-        <span class="broadsheet-kicker">EDITORIAL COLUMN</span>
-        <h2 class="broadsheet-headline">Mike: A Lesson in Brother</h2>
+      <section class="panel accent-blue">
+        <div class="panel-head">
+          <span class="panel-title">02 // AutoCAD DXF Output</span>
+          <span class="panel-sub" id="entityCount">0 ENTITIES</span>
+        </div>
 
-        <p><span class="drop-cap">W</span>hen the traditional structures break down, what remains between two brothers is the unedited record of the road—the miles driven, the letters sent, and the quiet loyalty that survives every institutional storm.</p>
+        <textarea id="dxfOutput" readonly spellcheck="false" placeholder="Generated ASCII DXF output will appear here..."></textarea>
 
-        <p>From early rooms in Southern California to Coquille, Oregon and the permanent archive at <code>wallycad.com/armike</code>, Mike’s life stands as a direct lesson in brotherhood without pretense.</p>
+        <div class="controls">
+          <button class="btn secondary" id="btnDownload">Download .DXF</button>
+          <button class="btn" id="btnCopyDxf">Copy DXF</button>
+          <button class="btn" id="btnCopySdj">Copy Clean SDJ</button>
+        </div>
 
-        <button class="read-more-btn" onclick="jumpToCard('R2_MIKE')">Inspect Full Funnel Entry [R2_MIKE] &raquo;</button>
-      </aside>
+        <div class="coords-readout">
+          <span id="boundsReadout">BOUNDS: X[0, 0] Y[0, 0]</span>
+          <span id="lengthReadout">TOTAL PATH: 0.0000</span>
+        </div>
+      </section>
     </div>
-  </section>
 
-  <!-- DYNAMIC FUNNEL VIEWPORT -->
-  <section id="appViewport"></section>
-</main>
+    <section class="panel preview-panel">
+      <div class="panel-head">
+        <span class="panel-title">03 // 2D Planar Viewport (North-Up Cartesian)</span>
+        <span class="panel-sub" id="vertexReadout">0 VERTICES</span>
+      </div>
+      <div class="canvas-wrap">
+        <svg id="viewport" viewBox="-10 -10 120 70" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+    </section>
+  </main>
 
-<!-- BROADSHEET COLOPHON / CREDITS (FROM RTWO2) -->
-<footer class="broadsheet-credits">
-  <p><span class="credit-title">ARCHITECT &amp; PUBLISHER:</span> Bill Tonnesen</p>
-  <p><span class="credit-title">SYSTEMS &amp; TYPESETTING:</span> WallyCAD Engine / SquareFont</p>
-  <p><span class="credit-title">ARCHIVE &amp; REGISTRY:</span> Rainy Day Crafts (LKA / BTLSP)</p>
-  <p class="copyright">&copy; 2026. All routes reserved.</p>
-</footer>
+  <footer>
+    <span>WALLYCAD // WALLY2DXF STANDALONE</span>
+    <span><a href="/router">&larr; LNK // ROUTER</a></span>
+  </footer>
 
-<script>
-  const FUNNEL = [
-    {
-      domain: "ROUTE 2",
-      id: "R2_BYSTANDER",
-      label: "R2_BYSTANDER • “That Was Nice.” — The Bystander (Sheri)",
-      sortYear: 2026,
-      date: "Nov 17, 2026 (Broadsheet Front Page)",
-      place: "Street Corridor // wallycad.com/armike Registry",
-      quadrant: "Q1 & Q2: Western Transit Corridor",
-      terms: [
-        "The Bystander", "That Was Nice", "Sheri", "Fire Department",
-        "Three Bills Folded", "Blanket", "wallycad.com/armike", "rtwo2"
-      ],
-      title: "“That Was Nice.” — The Bystander",
-      deck: "Sheri meets Bill on the street—three folded bills, an offer of a blanket from the fire department across the street, and direct human decency.",
-      essay: [
-        "UNDERSTOOD. Sheri meets Bill. She’s seen him walking on the street, noticing the person rather than walking past.",
-        "“Are you alright, are you sure? Can I give you some money?”",
-        "She hands Bill 3 bills folded. “Do you need a blanket, I know the fire dept well across the street, I’ll ask for a blanket.”"
-      ],
-      intake: [
-        "Front-page broadsheet feature from rtwo2 anchored to the wallycad.com/armike registry.",
-        "Documents an unscripted street encounter with Sheri offering three folded bills and coordinating a blanket from the fire station across the street."
-      ],
-      interpretation: [
-        "Real civic solidarity happens face-to-face on the sidewalk without bureaucracy, forms, or doctrinal conditions.",
-        "Paired with the broader Route 2 thesis, Sheri's gesture stands as concrete proof of everyday grace outside formal institutions."
-      ],
-      blurbs: [
-        "Are you alright, are you sure? Can I give you some money?",
-        "She hands Bill 3 bills folded. 'Do you need a blanket, I know the fire dept well across the street, I'll ask for a blanket.'"
-      ],
-      visuals: []
-    },
-    {
-      domain: "ROUTE 2",
-      id: "R2_MIKE",
-      label: "R2_MIKE • Mike: A Lesson in Brother (ARMike Archive)",
-      sortYear: 2026,
-      date: "June 3, 2026 – Nov 2026",
-      place: "Southern California → Coquille, OR → wallycad.com/armike",
-      quadrant: "Q1 & Q2: Oregon & California",
-      terms: [
-        "Mike", "Mike Tonnesen", "A Lesson in Brother", "ARMike",
-        "Coquille", "Ralph", "AdventureRoad-Trips", "rtwo2"
-      ],
-      title: "Mike: A Lesson in Brother",
-      deck: "When traditional structures break down, brotherhood endures in the unedited record of road trips, photographs, and transcribed dispatches.",
-      essay: [
-        "When the traditional structures break down, what remains between two brothers is the unedited record of the road—the miles driven, the letters sent, and the quiet loyalty that survives every institutional storm.",
-        "Following Mike’s passing on June 3, 2026, the ARMike portal (wallycad.com/armike) and the @AdventureRoad-Trips archive preserve his photographs, dispatches, and twelve years in Coquille, Oregon alongside neighbor Ralph."
-      ],
-      intake: [
-        "Editorial column from rtwo2 honoring late brother Mike Tonnesen (d. June 3, 2026).",
-        "Links directly to the wallycad.com/armike biographical and photographic archive."
-      ],
-      interpretation: [
-        "Brotherhood outlasts organizational walls and geographic distance when preserved in an honest, primary-source archive.",
-        "Serves as the emotional anchor for both Route 2 and the ARMike historical registry."
-      ],
-      blurbs: [
-        "When the traditional structures break down, what remains between two brothers is the unedited record of the road."
-      ],
-      visuals: []
-    },
-    {
-      domain: "ROUTE 2",
-      id: "R2_COLTON2",
-      label: "R2_COLTON2 • Colton Chap 2 — The Ellipsograph & Metal Shop",
-      sortYear: 1969,
-      date: "1968–1969 (Colton High School) // Logged Nov 28, 2026",
-      place: "Colton High School • Colton, CA → wallycad.com/armike",
-      quadrant: "Q2: Inland Empire / Southern California",
-      terms: [
-        "Colton Chap 2", "Colton High School", "Mike", "David",
-        "Mr. Hafter", "Mr. Johnson", "Ellipsograph", "Metal Shop",
-        "Drafting", "Geometry", "ARMike", "Route 2"
-      ],
-      title: "Colton Chap 2 — The Ellipsograph & Metal Shop",
-      deck: "Senior-year drafting board meets sophomore-year metal shop at Colton High School—designing an ellipsograph on paper while Mike machined it in steel.",
-      essay: [
-        "Mike and I were in school together at Colton High School—Mike in his sophomore year, me in my senior year. We shared Mr. Hafter, our drafting teacher, in different periods, and our geometry teacher, Mr. Johnson, whom our younger brother David would also have years later.",
-        "At the drafting board, I was designing an ellipsograph—a mechanical trammel instrument built to draw true ellipses. Down the hall in his metal shop class, with my shop drawings in hand, Mike was building it.",
-        "Long before WallyCAD or AutoLISP, the pipeline between Bill and Mike was already running: geometry laid out in clean pencil lines on one bench, and turned into working metal on the next."
-      ],
-      intake: [
-        "Colton High School (senior year for Bill, sophomore year for Mike)—sharing drafting teacher Mr. Hafter (different periods) and geometry teacher Mr. Johnson (who later taught younger brother David).",
-        "Bill drafted the shop plans for an ellipsograph (mechanical ellipse-drawing instrument) while Mike fabricated the physical instrument in metal shop class from Bill's drawings."
-      ],
-      interpretation: [
-        "Establishes the earliest prototype of the Bill-and-Mike design-to-fabrication workflow—later echoed across decades of detailing, construction, and the ARMike archive.",
-        "Connects directly to the WallyCAD /ellipse parametric engine, where the trammel geometry drafted at Colton High School lives on in code."
-      ],
-      blurbs: [
-        "I was designing an ellipsograph, an instrument to draw ellipses, Mike, in his metal shop class, my drawings in hand was building it..."
-      ],
-      visuals: [
-        {
-          caption: "FIG. R2_COLTON2 — Colton High School Ellipsograph Pipeline (Drafting → Metal Shop)",
-          svg: `<svg viewBox="0 0 600 120" width="100%" style="display:block;">
-                  <rect x="20" y="14" width="560" height="92" fill="#fffdf9" stroke="#2b2925" stroke-width="1.5"/>
-                  <ellipse cx="120" cy="60" rx="58" ry="30" fill="none" stroke="#9C2A20" stroke-width="2"/>
-                  <line x1="54" y1="60" x2="186" y2="60" stroke="#1a1917" stroke-width="1" stroke-dasharray="3,2"/>
-                  <line x1="120" y1="24" x2="120" y2="96" stroke="#1a1917" stroke-width="1" stroke-dasharray="3,2"/>
-                  <line x1="88" y1="60" x2="152" y2="42" stroke="#697A21" stroke-width="2.2"/>
-                  <circle cx="88" cy="60" r="3.5" fill="#1a1917"/>
-                  <circle cx="120" cy="51" r="3.5" fill="#1a1917"/>
-                  <circle cx="152" cy="42" r="4" fill="#9C2A20"/>
-                  <text x="380" y="42" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="bold" fill="#1a1917">BILL (SR) // MR. HAFTER'S DRAFTING</text>
-                  <text x="380" y="60" text-anchor="middle" font-family="monospace" font-size="9" fill="#9C2A20">Shop Drawings in Hand &rarr; Machined in Steel</text>
-                  <text x="380" y="78" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="bold" fill="#697A21">MIKE (SOPH) // METAL SHOP CLASS</text>
-                  <text x="300" y="99" text-anchor="middle" font-family="monospace" font-size="8" font-weight="bold" fill="#5a554c">COLTON HIGH SCHOOL // MR. JOHNSON (GEOMETRY: BILL, MIKE, DAVID)</text>
-                </svg>`
-        }
-      ]
-    },
-    {
-      domain: "ROUTE 2",
-      id: "COB1",
-      label: "COB1 • Coordinates of Belief — Institutional Perimeter vs. Sovereignty",
-      sortYear: 2026,
-      date: "Nov 2026",
-      place: "Firmona Ave → San Diego North County → Las Vegas, NV",
-      quadrant: "Q2 & Q4: SoCal / Las Vegas",
-      terms: [
-        "Coordinates of Belief", "COB1", "Institutional Perimeter", "Firmona Avenue",
-        "San Diego North County", "Lydia", "Betty Jo", "David", "Riverside", "Sovereignty"
-      ],
-      title: "Coordinates of Belief",
-      deck: "Mapping the invisible chalk lines drawn across domestic rooms—and what remains standing when the scaffolding comes down.",
-      essay: [
-        "Every belief system claims to offer an eternal blueprint, yet on the ground it operates through local boundaries: who sits at which table, which holiday passes unacknowledged, and how high a fence gets built between neighbors.",
-        "Across thirteen years in San Diego North County and decades of family history from Firmona Avenue to Colton, doctrine functioned less as abstract theology and more as an architectural partition—dividing kitchens, shaping marriages, and dictating who belonged inside the perimeter.",
-        "Stepping outside those guardrails—as David eventually did down in Riverside, and as this ledger records without bitterness—strips away the institutional script and leaves only verifiable human coordinates: honest work, clear sightlines, and unconditioned hospitality."
-      ],
-      intake: [
-        "Traces how imported organizational rules draw invisible boundaries inside ordinary family living rooms.",
-        "Contrasts institutional compliance against direct, unmediated human decency observed outside the perimeter."
-      ],
-      interpretation: [
-        "When the organizational scaffolding is removed, relationships either stand on genuine character or fall away cleanly.",
-        "Sovereignty begins the moment a person stops auditing their own kitchen against an outside rulebook."
-      ],
-      blurbs: [
-        "Doctrine functioned less as abstract theology and more as an architectural partition across the living room floor.",
-        "Sovereignty begins the moment you stop auditing your own life against someone else's perimeter."
-      ],
-      visuals: [
-        {
-          caption: "FIG. COB1 — Structural Partition vs. Open Horizon",
-          svg: `<svg viewBox="0 0 600 118" width="100%" style="display:block;">
-                  <rect x="20" y="12" width="560" height="94" fill="#fffdf9" stroke="#2b2925" stroke-width="1.5"/>
-                  <rect x="44" y="28" width="210" height="54" fill="#f5f1e8" stroke="#9C2A20" stroke-width="2" stroke-dasharray="5,3"/>
-                  <text x="149" y="51" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="bold" fill="#9C2A20">INSTITUTIONAL PERIMETER</text>
-                  <text x="149" y="66" text-anchor="middle" font-family="monospace" font-size="8" fill="#5a554c">Chalk Lines &amp; Selective Rules</text>
-                  <line x1="254" y1="55" x2="346" y2="55" stroke="#1a1917" stroke-width="2"/>
-                  <polygon points="346,50 356,55 346,60" fill="#1a1917"/>
-                  <rect x="356" y="28" width="200" height="54" fill="#fffdf9" stroke="#697A21" stroke-width="2"/>
-                  <text x="456" y="51" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="bold" fill="#697A21">OPEN HORIZON</text>
-                  <text x="456" y="66" text-anchor="middle" font-family="monospace" font-size="8" fill="#1a1917">Unconditioned Hospitality</text>
-                  <text x="300" y="98" text-anchor="middle" font-family="monospace" font-size="8" font-weight="bold" fill="#1a1917">COB1 // COORDINATES OF BELIEF // ROUTE 2</text>
-                </svg>`
-        }
-      ]
-    },
-    {
-      domain: "ROUTE 2",
-      id: "COB2",
-      label: "COB2 • The Clean Room & The Thanksgiving Turkey (Apt 219)",
-      sortYear: 2026,
-      date: "Nov 25, 2026 (Thanksgiving Eve)",
-      place: "Apt 219, Carson Suites • Downtown Las Vegas, NV",
-      quadrant: "Q4: Mojave & Las Vegas",
-      terms: [
-        "Apartment 219", "Carson Suites", "Vista Garden", "Cockroach Heaven",
-        "Thanksgiving Turkey", "Betty Jo", "Lydia", "Mike", "Wesley"
-      ],
-      title: "The Clean Room and the Thanksgiving Turkey",
-      deck: "Thanksgiving Eve in Apartment 219—measuring the quiet distance from Vista Garden and recalling Betty Jo's unscripted holiday turkey.",
-      essay: [
-        "I sit in Apartment 219 at Carson Suites on the morning before the world’s Thanksgiving Day, 2026. The room is quiet. Outside the door and inside the bathroom cupboards, there are no roaches anywhere.",
-        "It is impossible to sit in a clean, silent room on a holiday eve without measuring the distance behind you. Mike is gone. Wesley is gone. The mind drifts back without asking permission to Vista Garden—what we called Cockroach Heaven—and you sit still and ponder the sheer arithmetic of survival, the long string of rooms, roads, and years between then and now.",
-        "Tomorrow’s date pulls another scene up from the ledger: the year Mom invited the two of us—Lydia and me—over for dinner on a Thanksgiving Day.",
-        "We walked in, and there it was: in the oven and out on the plate, a full Thanksgiving turkey. Mom, the faithful hall-attender, serving the holiday bird without blinking. Across the table, Lydia sat quietly aghast, horrified by the doctrinal breach, waiting until she had me alone to whisper her protest in private—as though I were supposed to audit the orthodoxy of my own mother’s kitchen.",
-        "What could I say?",
-        "You sit between the woman who baked the bird and the woman counting the rules, and you realize the whole architecture is held together by selective compliance and quiet theater. Now, decades later, the table is cleared, the cupboards are clean, and Apartment 219 holds its own peace."
-      ],
-      intake: [
-        "Sitting in a spotless, silent room at Apartment 219, Carson Suites on November 25, 2026—with no roaches outside the door or inside the bathroom cupboards—and looking back across the years to Vista Garden ('Cockroach Heaven') while carrying the absence of Mike and Wesley.",
-        "Recalling the Thanksgiving Day dinner hosted by mother Betty Jo for Bill and Lydia, where a full holiday turkey emerged from the oven onto the plate—leaving Lydia quietly aghast in private while Bill sat between the woman who baked the bird and the woman auditing the rules."
-      ],
-      interpretation: [
-        "Selective compliance and quiet domestic theater often hold rigid belief systems together in practice far more than official doctrine admits.",
-        "Decades after the meal is cleared, survival reduces to simple, verifiable coordinates: a clean room, quiet cupboards, and an unedited record of how life was actually lived."
-      ],
-      blurbs: [
-        "What could I say?",
-        "Now, decades later, the table is cleared, the cupboards are clean, and Apartment 219 holds its own peace."
-      ],
-      visuals: [
-        {
-          caption: "FIG. COB2 — Temporal & Spatial Ledger: Vista Garden → Betty Jo's Table → Apt 219",
-          svg: `<svg viewBox="0 0 600 120" width="100%" style="display:block;">
-                  <rect x="20" y="14" width="560" height="92" fill="#fffdf9" stroke="#2b2925" stroke-width="1.5"/>
-                  <rect x="38" y="34" width="150" height="44" fill="#fffdf9" stroke="#3E363F" stroke-width="1.5"/>
-                  <text x="113" y="53" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="bold" fill="#1a1917">VISTA GARDEN</text>
-                  <text x="113" y="68" text-anchor="middle" font-family="monospace" font-size="8" fill="#5a554c">Baseline // Survival</text>
-                  <line x1="188" y1="56" x2="225" y2="56" stroke="#9C2A20" stroke-width="2.5"/>
-                  <rect x="225" y="34" width="150" height="44" fill="#fffdf9" stroke="#9C2A20" stroke-width="1.8"/>
-                  <text x="300" y="53" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="bold" fill="#9C2A20">BETTY JO'S TABLE</text>
-                  <text x="300" y="68" text-anchor="middle" font-family="monospace" font-size="8" fill="#5a554c">Thanksgiving Turkey</text>
-                  <line x1="375" y1="56" x2="412" y2="56" stroke="#9C2A20" stroke-width="2.5"/>
-                  <rect x="412" y="34" width="150" height="44" fill="#fffdf9" stroke="#3E363F" stroke-width="1.5"/>
-                  <text x="487" y="53" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="bold" fill="#697A21">APT 219 // 2026</text>
-                  <text x="487" y="68" text-anchor="middle" font-family="monospace" font-size="8" fill="#5a554c">Clean Room &amp; Peace</text>
-                  <text x="300" y="96" text-anchor="middle" font-family="monospace" font-size="8.5" font-weight="bold" fill="#1a1917">ROUTE 2 DISPATCH // NOV 25, 2026 // DOWNTOWN LAS VEGAS</text>
-                </svg>`
-        }
-      ]
-    },
-    {
-      domain: "ROUTE 2",
-      id: "FOD1",
-      label: "FOD1 • Families of Discord — Where Bill Has Been (1967–2026)",
-      sortYear: 2026,
-      date: "Nov 25, 2026",
-      place: "Grandma Pearl's (Long Beach) → Apt 219, Carson Suites (Las Vegas)",
-      quadrant: "Q1–Q4: Full Western Traverse",
-      terms: [
-        "Families of Discord", "Grandma Pearl", "Bermuda Street", "Firmona Avenue",
-        "Vista Garden", "San Diego North County", "Fallon", "Bob and Jeri Kaster",
-        "The Metropolitan", "Apartment 219", "Carson Suites", "Heritage Park"
-      ],
-      title: "Families of Discord — Where Bill Has Been",
-      deck: "From Grandma Pearl's to his own family's and others—assembling, disassembling, and negotiating a lifetime of spaces across the West.",
-      essay: [
-        "From Grandma Pearl’s to his own family’s and others, Bill has sat and lived and dined and slept in many and varied spaces, assembling and disassembling and negotiating the long and constantly changing passage.",
-        "A life mapped across the West does not read like a single unbroken blueprint. It reads like a structural field log—columns erected, bearing plates bolted down, rooms occupied for a season, and then unbolted and packed back into the transit stream when the ground shifts beneath the slab. You learn early that a roof is rarely permanent, and that the geometry of a household is governed less by the walls holding it up than by the unseen tensions running through the people sitting around its table.",
-        "The baseline coordinate sits back in Long Beach in 1967 and 1968, at Grandma Pearl’s house on Bermuda Street between Cherry and Orange. In that quiet stretch before the long drift began, the rules were simple: walk down to the 3rd Street Library, study the plates in Machinery’s Handbook, learn clean line weights in summer drafting at Poly High, and come home to a house where nothing had to be negotiated through institutional doctrine. It was the reference datum against which every subsequent room would eventually be measured.",
-        "From there, the passage widens across decades and state lines, each address carrying its own distinct floor plan of discord and survival. There were the shared bedrooms on Firmona Avenue before the 1966 uprooting, and later the thin-walled survival of Vista Garden—what we called Cockroach Heaven—where you learned to keep your bearings when nothing outside the door stayed still. There were the thirteen years across San Diego North County—San Marcos, Carlsbad, Vista, Escondido—building a household of his own family’s, raising Wesley, Malcolm, and Justin while working drafting boards and survey lines by day and watching an imported belief system slowly draw invisible chalk lines across the living room floor.",
-        "When that structure finally disassembled in 1997, the passage turned north and east into the high desert and the Great Basin. Apple Valley and Victorville, Mammoth Lakes, Carson City, and the cold winter mornings in Fallon—where Bob and Jeri Kaster opened their door for Monday dinners between 2003 and 2007, proving that hospitality outside bloodlines and outside organizations could be straightforward, unconditioned, and real. Then up through Redding, Hayfork, and Coquille, into twelve years at The Metropolitan in Portland, and out onto the mountain and desert roads—pitching the modified 1/4Dome rain fly in Wrightwood, riding Amtrak and FlixBus across state borders, and watching the road from the extreme left edge facing oncoming traffic so nothing approaches unseen.",
-        "Along the way, some coordinates dropped off the map permanently—Dale in 1989, Betty Jo in 2011, Wesley in April 2022, and Mike in June 2026—leaving behind silent rooms and digital archives on wallycad.com/ARMike to hold the record straight. Others—like David down in Riverside, having walked all the way out from behind the institutional guardrails—remain open potentials on the horizon, requiring no forced construction today.",
-        "Now, on the morning before Thanksgiving 2026, the passage rests in Apartment 219 at Carson Suites in Downtown Las Vegas. Inside Apartment 219, the cupboards are clean, the ledger is balanced, and the drafting board is square. After a lifetime of assembling and disassembling spaces across every family’s roof and every highway corridor in the West, the structure standing today requires no translation and no apology."
-      ],
-      intake: [
-        "Baseline datum in Long Beach (1967–1968) at Grandma Pearl's house on Bermuda Street between Cherry and Orange—walking to the 3rd Street Library, studying Machinery's Handbook, and drafting at Poly High without institutional negotiation.",
-        "Decades of domestic assembly and disassembly across Firmona Avenue, Vista Garden ('Cockroach Heaven'), thirteen years in San Diego North County raising Wesley, Malcolm, and Justin, and unscripted Thanksgiving hospitality at Betty Jo's table.",
-        "Post-1997 Northern & Great Basin transit through Apple Valley, Victorville, Mammoth Lakes, Carson City, Fallon (Monday dinners with Bob and Jeri Kaster, 2003–2007), Redding, Hayfork, Coquille, twelve years at The Metropolitan in Portland, and Apartment 219 at Carson Suites."
-      ],
-      interpretation: [
-        "A life across the West operates like a structural field log: columns erected, bearing plates bolted down, rooms occupied for a season, and cleanly unbolted when the ground shifts.",
-        "Hospitality outside bloodlines and outside institutional rules—from Grandma Pearl's kitchen to Bob and Jeri Kaster's table in Fallon and the Heritage Park rail in Henderson—proves that human connection needs no doctrinal credentials."
-      ],
-      blurbs: [
-        "From Grandma Pearl's to his own family's and others, Bill has sat and lived and dined and slept in many and varied spaces...",
-        "Assembling and disassembling and negotiating the long and constantly changing passage..."
-      ],
-      visuals: [
-        {
-          caption: "FIG. FOD1 — Structural Passage Datum: 1967 Long Beach → Great Basin → 2026 Las Vegas",
-          svg: `<svg viewBox="0 0 600 124" width="100%" style="display:block;">
-                  <rect x="20" y="14" width="560" height="96" fill="#fffdf9" stroke="#2b2925" stroke-width="1.5"/>
-                  <line x1="45" y1="60" x2="555" y2="60" stroke="#9C2A20" stroke-width="2" stroke-dasharray="4,3"/>
-                  <circle cx="75"  cy="60" r="7" fill="#697A21"/><text x="75"  y="44" text-anchor="middle" font-family="monospace" font-size="8.5" font-weight="bold" fill="#1a1917">1967 LB</text><text x="75"  y="80" text-anchor="middle" font-family="monospace" font-size="7.5" fill="#5a554c">Grandma Pearl</text>
-                  <circle cx="185" cy="60" r="7" fill="#3E363F"/><text x="185" y="44" text-anchor="middle" font-family="monospace" font-size="8.5" font-weight="bold" fill="#1a1917">1984–97</text><text x="185" y="80" text-anchor="middle" font-family="monospace" font-size="7.5" fill="#5a554c">SD North Co.</text>
-                  <circle cx="300" cy="60" r="7" fill="#3E363F"/><text x="300" y="44" text-anchor="middle" font-family="monospace" font-size="8.5" font-weight="bold" fill="#1a1917">1999–07</text><text x="300" y="80" text-anchor="middle" font-family="monospace" font-size="7.5" fill="#5a554c">Fallon / NV</text>
-                  <circle cx="415" cy="60" r="7" fill="#3E363F"/><text x="415" y="44" text-anchor="middle" font-family="monospace" font-size="8.5" font-weight="bold" fill="#1a1917">2015–26</text><text x="415" y="80" text-anchor="middle" font-family="monospace" font-size="7.5" fill="#5a554c">PDX / Metro</text>
-                  <circle cx="525" cy="60" r="8" fill="#9C2A20"/><text x="525" y="44" text-anchor="middle" font-family="monospace" font-size="8.5" font-weight="bold" fill="#9C2A20">NOV 2026</text><text x="525" y="80" text-anchor="middle" font-family="monospace" font-size="7.5" fill="#1a1917">Apt 219 LV</text>
-                  <text x="300" y="101" text-anchor="middle" font-family="monospace" font-size="8" font-weight="bold" fill="#1a1917">ASSEMBLING &amp; DISASSEMBLING THE LONG PASSAGE // ROUTE 2 &amp; WIB</text>
-                </svg>`
-        }
-      ]
-    },
-    {
-      domain: "ROUTE 2",
-      id: "R2_30YEARS",
-      label: "R2_30YEARS • 30 — All Seasons RV Park, Escondido (Nov 27, 1997)",
-      sortYear: 2026,
-      date: "Nov 27, 2026 (29-Year Mark // 1997–2027)",
-      place: "All Seasons RV Park and Campground • Escondido, CA → Apt 219, Las Vegas, NV",
-      quadrant: "Q2 & Q4: San Diego North County / Las Vegas",
-      terms: [
-        "30", "All Seasons RV Park", "Escondido", "Nancy Dixon",
-        "Lydia", "Malcolm", "Justin", "Wesley", "22 Years", "1997"
-      ],
-      title: "30 — All Seasons RV Park and Campground, Escondido",
-      deck: "A year from today it will be 30 years since Lydia, Malcolm, Justin, and Wesley got into Nancy Dixon's car in Escondido—departing after 22 years.",
-      essay: [
-        "A year from today it will be 30 years since that day Lydia and Malcolm and Justin and Wesley got into the car of Nancy Dixon at All Seasons RV Park and Campground in Escondido, departing my side after 22 years.",
-        "Every structural shift has an exact station and an exact timestamp. On November 27, 1997, twenty-two years of marriage and thirteen years across San Diego North County came to a clean, irreversible break at the edge of an RV park in Escondido.",
-        "Standing twenty-nine years downstream in Apartment 219 at Carson Suites—looking one year ahead to the thirty-year mark in 2027—the coordinate stands recorded without embellishment: the exact names, the exact place, and the exact day the road turned north."
-      ],
-      intake: [
-        "Written November 27, 2026—marking twenty-nine years to the day since November 27, 1997, one year shy of the thirty-year milestone (November 27, 2027).",
-        "Records the exact departure at All Seasons RV Park and Campground in Escondido, California, as Lydia, Malcolm, Justin, and Wesley left in Nancy Dixon's car after 22 years (1975–1997)."
-      ],
-      interpretation: [
-        "Serves as the exact chronological hinge between the San Diego North County household chapter (1984–1997) and the post-1997 high-desert and Great Basin transit run.",
-        "Locks primary-source names, locations, and dates into the permanent Route 2 / Families of Discord ledger."
-      ],
-      blurbs: [
-        "A year from today it will be 30 years since that day Lydia and Malcolm and Justin and Wesley got into the car of Nancy Dixon at All Seasons RV Park and Campground in Escondido, departing my side after 22 years..."
-      ],
-      visuals: [
-        {
-          caption: "FIG. R2_30YEARS — The 22-Year Hinge & 30-Year Horizon (1975 → 1997 → 2027)",
-          svg: `<svg viewBox="0 0 600 120" width="100%" style="display:block;">
-                  <rect x="20" y="14" width="560" height="92" fill="#fffdf9" stroke="#2b2925" stroke-width="1.5"/>
-                  <line x1="50" y1="58" x2="550" y2="58" stroke="#9C2A20" stroke-width="2.5"/>
-                  <circle cx="80"  cy="58" r="6" fill="#3E363F"/><text x="80"  y="42" text-anchor="middle" font-family="monospace" font-size="8.5" font-weight="bold" fill="#1a1917">1975</text><text x="80"  y="78" text-anchor="middle" font-family="monospace" font-size="7.5" fill="#5a554c">Riverside</text>
-                  <circle cx="240" cy="58" r="8" fill="#9C2A20"/><text x="240" y="42" text-anchor="middle" font-family="monospace" font-size="8.5" font-weight="bold" fill="#9C2A20">NOV 27, 1997</text><text x="240" y="78" text-anchor="middle" font-family="monospace" font-size="7.5" fill="#1a1917">All Seasons RV (22 Yrs)</text>
-                  <circle cx="410" cy="58" r="6" fill="#697A21"/><text x="410" y="42" text-anchor="middle" font-family="monospace" font-size="8.5" font-weight="bold" fill="#697A21">NOV 27, 2026</text><text x="410" y="78" text-anchor="middle" font-family="monospace" font-size="7.5" fill="#5a554c">29 Yrs / Apt 219</text>
-                  <circle cx="525" cy="58" r="6" fill="#1a1917"/><text x="525" y="42" text-anchor="middle" font-family="monospace" font-size="8.5" font-weight="bold" fill="#1a1917">NOV 27, 2027</text><text x="525" y="78" text-anchor="middle" font-family="monospace" font-size="7.5" fill="#5a554c">30-Year Mark</text>
-                  <text x="300" y="98" text-anchor="middle" font-family="monospace" font-size="8" font-weight="bold" fill="#1a1917">R2_30YEARS // ALL SEASONS RV PARK, ESCONDIDO // ROUTE 2</text>
-                </svg>`
-        }
-      ]
-    },
-    {
-      domain: "WHERE IS BILL",
-      id: "WIB_WEST",
-      label: "WIB_WEST • Bill's The West — Four-Corner Geographic Envelope",
-      sortYear: 2026,
-      date: "Nov 27, 2026",
-      place: "Canada (N) × Pacific (W) × Mexico (S) × Colorado Meridian (E)",
-      quadrant: "Q1–Q4: Full Western Traverse",
-      terms: [
-        "Bill's The West", "WIB_WEST", "Canada", "Pacific", "Mexico",
-        "Colorado", "Four-Corner Envelope", "Western Traverse", "WIB"
-      ],
-      title: "Bill's The West — Four-Corner Geographic Envelope",
-      deck: "The master bounding geometry of Where Is Bill: bounded north by Canada, west by the Pacific coastline, south by Mexico, and east by the Colorado meridian.",
-      essay: [
-        "Every transit ledger needs a clean bounding box before individual stations are plotted. Bill's The West defines the exact four-node geographic envelope of the seventy-year traverse.",
-        "Anchored by two northern datum points along the Canadian border, a curved Pacific coastal profile on the west, two southern datum points along the Mexican border, and a straight eastern meridian bracketed at Colorado, the diagram reduces half a continent to four orange control vertices and four clean boundary vectors."
-      ],
-      intake: [
-        "Top horizontal datum bounded by CANADA between the northwest and northeast orange control nodes.",
-        "Curved western coastal arc bounded by the PACIFIC sweeping from the northwest node down to the southwest node.",
-        "Bottom horizontal datum bounded by MEXICO between the southwest and southeast orange control nodes.",
-        "Straight eastern vertical meridian bracketed along the mid-eastern section at COLORADO."
-      ],
-      interpretation: [
-        "Establishes the macro coordinate frame for all Q1–Q4 waypoints in Where Is Bill (WIB).",
-        "Translates a hand-drawn four-vertex envelope into an exact vector schematic for Route 2 and the WIB board."
-      ],
-      blurbs: [
-        "Bounded north by Canada, west by the Pacific, south by Mexico, and east by the Colorado meridian."
-      ],
-      visuals: [
-        {
-          caption: "FIG. WIB_WEST — Bill's The West (Four-Node Bounding Geometry)",
-          svg: `<svg viewBox="0 0 600 175" width="100%" style="display:block;">
-                  <rect x="16" y="10" width="568" height="155" fill="#fffdf9" stroke="#2b2925" stroke-width="1.5"/>
-                  <line x1="125" y1="36" x2="255" y2="36" stroke="#1a1917" stroke-width="2"/>
-                  <text x="182" y="27" text-anchor="middle" font-family="monospace" font-size="10" font-weight="bold" fill="#1a1917">CANADA</text>
-                  <line x1="105" y1="136" x2="265" y2="136" stroke="#1a1917" stroke-width="2"/>
-                  <text x="195" y="150" text-anchor="middle" font-family="monospace" font-size="10" font-weight="bold" fill="#1a1917">MEXICO</text>
-                  <path d="M 138 36 C 132 76, 152 112, 174 136" fill="none" stroke="#3E363F" stroke-width="2.2"/>
-                  <text x="104" y="92" text-anchor="middle" font-family="monospace" font-size="10" font-weight="bold" fill="#3E363F">PACIFIC</text>
-                  <line x1="238" y1="26" x2="238" y2="146" stroke="#1a1917" stroke-width="2"/>
-                  <line x1="238" y1="68" x2="256" y2="68" stroke="#9C2A20" stroke-width="1.5"/>
-                  <line x1="238" y1="104" x2="256" y2="104" stroke="#9C2A20" stroke-width="1.5"/>
-                  <path d="M 262 64 Q 254 86 262 108" fill="none" stroke="#9C2A20" stroke-width="1.8"/>
-                  <path d="M 254 124 Q 226 112 236 88" fill="none" stroke="#9C2A20" stroke-width="1.5"/>
-                  <polygon points="232,91 237,84 240,92" fill="#9C2A20"/>
-                  <text x="262" y="128" font-family="monospace" font-size="10" font-weight="bold" fill="#9C2A20">COLORADO</text>
-                  <circle cx="138" cy="36" r="4.5" fill="#e06d1b"/>
-                  <circle cx="238" cy="36" r="4.5" fill="#e06d1b"/>
-                  <circle cx="174" cy="136" r="4.5" fill="#e06d1b"/>
-                  <circle cx="238" cy="136" r="4.5" fill="#e06d1b"/>
-                  <line x1="315" y1="40" x2="535" y2="40" stroke="#1a1917" stroke-width="1.8"/>
-                  <text x="425" y="68" text-anchor="middle" font-family="monospace" font-size="16" font-weight="bold" fill="#1a1917">BILL'S</text>
-                  <text x="425" y="92" text-anchor="middle" font-family="monospace" font-size="16" font-weight="bold" fill="#9C2A20">THE WEST</text>
-                  <line x1="315" y1="104" x2="535" y2="104" stroke="#1a1917" stroke-width="1.8"/>
-                  <text x="425" y="148" text-anchor="middle" font-family="monospace" font-size="8" font-weight="bold" fill="#5a554c">WIB_WEST // BOUNDING ENVELOPE // WALLYCAD.COM/RTWO</text>
-                </svg>`
-        }
-      ]
-    },
-    {
-      domain: "WHERE IS BILL",
-      id: "WIB_ARC10",
-      label: "WIB_ARC10 • Ten-Node Passage Ledger (1956–2026)",
-      sortYear: 2026,
-      date: "1956 – Nov 28, 2026",
-      place: "El Monte → Lennox → Colton → Westminster → Carson City → Fallon → Redding → Las Vegas → Portland",
-      quadrant: "Q1–Q4: Full Western Traverse",
-      terms: [
-        "Vivian", "Jeanie", "Pamela Bills", "Debbie", "Maryann",
-        "Lorraine", "Sylvia", "Holly", "Hanna", "Aubrey", "Aubrie", "Sandra",
-        "Valley Lindo", "Firmona Avenue", "Hal Kelly's", "CONRAC", "SMI-Joist", "Talk of the Town", "Holiday Inn Express"
-      ],
-      title: "Ten-Node Passage Ledger (1956–2026)",
-      deck: "Ten civilian waypoints anchoring seventy years of Western geography—from first grade in El Monte to Portland and Las Vegas.",
-      essay: [
-        "Mapped across seventy years from 1956 to 2026, ten civilian waypoints anchor the geographic backbone of Where Is Bill—each pinned to an exact town, year, and turning point outside family politics and institutional scripts."
-      ],
-      intake: [
-        "1956 — VIVIAN (El Monte, CA): Valley Lindo Elementary School, 1st Grade—the opening coordinate on the map, later echoed in Colton and the Vivian Creek Trail up San Gorgonio.",
-        "1960 — JEANIE / Pamela Bills (Lennox, CA): Next-door neighbor on Firmona Avenue, 7th-grade student government peer, and early exit from the institutional perimeter.",
-        "1972 — DEBBIE (Colton, CA): Hal Kelly's Grain & Milling dock, VW Bug rides, and the pre-Lydia inflection point leading back into engineering.",
-        "1979–1984 — MARYANN (Westminster, CA): Orange County machine-tool drafting chapter at CONRAC prior to the San Diego North County move.",
-        "1999 — LORRAINE (Carson City, NV): Fifth-wheel park neighbor whose Ford Ranger drives across three counties to SMI-Joist in Fallon launched the Great Basin run.",
-        "2006 — SYLVIA (Fallon, NV): Afternoon DVDs, Tuesday night NCIS dinners, and the San Diego wedding trip during the Fallon detailing years.",
-        "2013 — HOLLY (Portland, OR / Seattle / Vancouver BC): Multnomah Village Senior Center connection anchoring the northern Pacific Northwest arc.",
-        "2014 — HANNA (Northern California): Redding / Northern California leg alongside Tanya and Tia before turning toward Nevada.",
-        "2014–2015 — AUBREY / Aubrie (Las Vegas, NV & Southern California): Talk of the Town in Las Vegas and the 2015 Southern California vector.",
-        "2015+ — SANDRA / Lissette Figueroa (Portland, OR): Holiday Inn Express (PDX) coworker and long-running civilian correspondence."
-      ],
-      interpretation: [
-        "Every node in the ten-point traverse marks a real human waypoint outside family politics and institutional scripts.",
-        "Mapped chronologically from 1956 to 2026, the ten coordinates verify the complete geographic backbone of Where Is Bill (Q1 through Q4)."
-      ],
-      blurbs: [
-        "Ten coordinates across seventy years—each pinned to an exact town, year, and turning point.",
-        "From Valley Lindo Elementary in 1956 to Apartment 219 in 2026, the line holds."
-      ],
-      visuals: [
-        {
-          caption: "FIG. WIB_ARC10 — Seventy-Year Ten-Node Passage Vector (1956–2026)",
-          svg: `<svg viewBox="0 0 600 136" width="100%" style="display:block;">
-                  <rect x="16" y="12" width="568" height="112" fill="#fffdf9" stroke="#2b2925" stroke-width="1.5"/>
-                  <line x1="42" y1="54" x2="558" y2="54" stroke="#9C2A20" stroke-width="2"/>
-                  <line x1="42" y1="92" x2="558" y2="92" stroke="#3E363F" stroke-width="2"/>
-                  <circle cx="65"  cy="54" r="5" fill="#697A21"/><text x="65"  y="42" text-anchor="middle" font-family="monospace" font-size="8" font-weight="bold" fill="#1a1917">56:VIVIAN</text>
-                  <circle cx="180" cy="54" r="5" fill="#3E363F"/><text x="180" y="42" text-anchor="middle" font-family="monospace" font-size="8" font-weight="bold" fill="#1a1917">60:JEANIE</text>
-                  <circle cx="300" cy="54" r="5" fill="#3E363F"/><text x="300" y="42" text-anchor="middle" font-family="monospace" font-size="8" font-weight="bold" fill="#1a1917">72:DEBBIE</text>
-                  <circle cx="420" cy="54" r="5" fill="#3E363F"/><text x="420" y="42" text-anchor="middle" font-family="monospace" font-size="8" font-weight="bold" fill="#1a1917">79:MARYANN</text>
-                  <circle cx="535" cy="54" r="5" fill="#9C2A20"/><text x="535" y="42" text-anchor="middle" font-family="monospace" font-size="8" font-weight="bold" fill="#1a1917">99:LORRAINE</text>
-                  <circle cx="65"  cy="92" r="5" fill="#3E363F"/><text x="65"  y="80" text-anchor="middle" font-family="monospace" font-size="8" font-weight="bold" fill="#1a1917">06:SYLVIA</text>
-                  <circle cx="180" cy="92" r="5" fill="#3E363F"/><text x="180" y="80" text-anchor="middle" font-family="monospace" font-size="8" font-weight="bold" fill="#1a1917">13:HOLLY</text>
-                  <circle cx="300" cy="92" r="5" fill="#3E363F"/><text x="300" y="80" text-anchor="middle" font-family="monospace" font-size="8" font-weight="bold" fill="#1a1917">14:HANNA</text>
-                  <circle cx="420" cy="92" r="5" fill="#9C2A20"/><text x="420" y="80" text-anchor="middle" font-family="monospace" font-size="8" font-weight="bold" fill="#1a1917">15:AUBREY</text>
-                  <circle cx="535" cy="92" r="6" fill="#697A21"/><text x="535" y="80" text-anchor="middle" font-family="monospace" font-size="8" font-weight="bold" fill="#697A21">15+:SANDRA</text>
-                  <text x="300" y="115" text-anchor="middle" font-family="monospace" font-size="8" font-weight="bold" fill="#1a1917">WIB_ARC10 // TEN CIVILIAN WAYPOINTS (1956–2026) // WALLYCAD.COM/RTWO</text>
-                </svg>`
-        }
-      ]
-    }
-  ];
+  <script>
+    (function () {
+      const sdjInput = document.getElementById('sdjInput');
+      const dxfOutput = document.getElementById('dxfOutput');
+      const layerNameInput = document.getElementById('layerName');
+      const entityModeSelect = document.getElementById('entityMode');
+      const closeLoopCheck = document.getElementById('closeLoop');
+      const includePointsCheck = document.getElementById('includePoints');
+      const statusBar = document.getElementById('statusBar');
+      const entityCount = document.getElementById('entityCount');
+      const boundsReadout = document.getElementById('boundsReadout');
+      const lengthReadout = document.getElementById('lengthReadout');
+      const vertexReadout = document.getElementById('vertexReadout');
+      const viewport = document.getElementById('viewport');
 
-  let currentView = 'broadsheet';
+      /**
+       * Parses full Wally SDJ streams containing any mix of:
+       *   [LINE] x1 y1 x2 y2 ... T:0
+       *   [POLY] / [PLINE] x1 y1 x2 y2 ... T:0|1
+       *   [WALL] x1 y1 x2 y2 T:thickness
+       *   [TEXT] x y T:height "LABEL"  (or [TEXT] x y "LABEL")
+       *   [ARC] cx cy r startDeg endDeg
+       *   [CIRCLE] cx cy r
+       *   [POINT] x y
+       * Plus standard JSON arrays or raw numeric X Y pairs.
+       * Returns { chains: Array<Array<{x,y}>>, walls: Array<{pts, thickness}>, texts: Array<{x,y,height,value}>, arcs: Array<...>, circles: Array<...> }
+       */
+      function parseSDJ(raw) {
+        const text = (raw || '').trim();
+        const result = {
+          chains: [],
+          walls: [],
+          texts: [],
+          arcs: [],
+          circles: []
+        };
+        if (!text) return result;
 
-  function getFilteredItems() {
-    const domain = document.getElementById('domainFilter').value;
-    const quad = document.getElementById('quadrantFilter').value;
-    const q = document.getElementById('searchInput').value.trim().toLowerCase();
+        // Detect bracketed Wally entity tags like [LINE], [WALL], [TEXT], [POLY], [PLINE], [ARC], [CIRCLE], [POINT]
+        const entityTagRegex = /\[(LINE|WALL|TEXT|POLY|PLINE|ARC|CIRCLE|POINT)\]/gi;
+        if (entityTagRegex.test(text)) {
+          // Split into individual entity blocks right before each [TAG]
+          const blocks = text.split(/(?=\[(?:LINE|WALL|TEXT|POLY|PLINE|ARC|CIRCLE|POINT)\])/i);
 
-    return FUNNEL.filter(item => {
-      if (domain !== 'ALL' && item.domain !== domain) return false;
-      if (quad !== 'ALL') {
-        const matchesQuad = item.quadrant.includes(quad) || item.quadrant.includes('Q1–Q4');
-        if (!matchesQuad) return false;
+          for (const block of blocks) {
+            const trimmed = block.trim();
+            if (!trimmed) continue;
+
+            const headerMatch = trimmed.match(/^\[(LINE|WALL|TEXT|POLY|PLINE|ARC|CIRCLE|POINT)\]\s*([\s\S]*)$/i);
+            if (!headerMatch) continue;
+
+            const tag = headerMatch[1].toUpperCase();
+            let body = headerMatch[2].trim();
+
+            if (tag === 'TEXT') {
+              // Extract quoted string "..." or '...'
+              let label = '';
+              body = body.replace(/["']([^"']*)["']/g, (_, captured) => {
+                label = captured;
+                return ' ';
+              });
+
+              // Extract T:height parameter (e.g. T:0.5 or T:4)
+              let height = 2.5;
+              body = body.replace(/\bT:\s*([+-]?\d*\.?\d+(?:[eE][+-]?\d+)?)\b/gi, (_, hVal) => {
+                const h = Number(hVal);
+                if (Number.isFinite(h) && h > 0) height = h;
+                return ' ';
+              });
+
+              const nums = body
+                .split(/[\s,]+/)
+                .filter(Boolean)
+                .map(Number)
+                .filter((n) => Number.isFinite(n));
+
+              if (nums.length >= 2) {
+                result.texts.push({
+                  x: nums[0],
+                  y: nums[1],
+                  height: height,
+                  value: label || 'TEXT'
+                });
+              }
+              continue;
+            }
+
+            if (tag === 'WALL') {
+              // Extract T:thickness (e.g. T:36 or T:6)
+              let thickness = 6;
+              body = body.replace(/\bT:\s*([+-]?\d*\.?\d+(?:[eE][+-]?\d+)?)\b/gi, (_, tVal) => {
+                const t = Number(tVal);
+                if (Number.isFinite(t)) thickness = t;
+                return ' ';
+              });
+
+              const nums = body
+                .replace(/[\[\]\(\)\{\},]/g, ' ')
+                .split(/\s+/)
+                .filter(Boolean)
+                .map(Number);
+
+              if (nums.some((n) => !Number.isFinite(n))) {
+                throw new Error('Invalid coordinate token in WALL block.');
+              }
+              if (nums.length < 4 || nums.length % 2 !== 0) {
+                throw new Error('WALL block requires even coordinate pairs.');
+              }
+
+              const pts = [];
+              for (let i = 0; i < nums.length; i += 2) {
+                pts.push({ x: nums[i], y: nums[i + 1] });
+              }
+              result.walls.push({ pts, thickness });
+              continue;
+            }
+
+            if (tag === 'CIRCLE') {
+              body = body.replace(/\bT:\s*[+-]?\d*\.?\d+\b/gi, ' ');
+              const nums = body.split(/[\s,]+/).filter(Boolean).map(Number);
+              if (nums.length >= 3 && nums.slice(0, 3).every(Number.isFinite)) {
+                result.circles.push({ cx: nums[0], cy: nums[1], r: nums[2] });
+              }
+              continue;
+            }
+
+            if (tag === 'ARC') {
+              body = body.replace(/\bT:\s*[+-]?\d*\.?\d+\b/gi, ' ');
+              const nums = body.split(/[\s,]+/).filter(Boolean).map(Number);
+              if (nums.length >= 5 && nums.slice(0, 5).every(Number.isFinite)) {
+                result.arcs.push({
+                  cx: nums[0],
+                  cy: nums[1],
+                  r: nums[2],
+                  startAngle: nums[3],
+                  endAngle: nums[4]
+                });
+              }
+              continue;
+            }
+
+            // Default: [LINE], [POLY], [PLINE], [POINT]
+            let closedFlag = false;
+            body = body.replace(/\bT:\s*([+-]?\d*\.?\d+)\b/gi, (_, tVal) => {
+              if (Number(tVal) === 1) closedFlag = true;
+              return ' ';
+            });
+
+            const cleaned = body.replace(/[\[\]\(\)\{\},]/g, ' ').trim();
+            if (!cleaned) continue;
+
+            const tokens = cleaned.split(/\s+/).filter(Boolean);
+            const nums = tokens.map(Number);
+
+            if (nums.some((n) => !Number.isFinite(n))) {
+              throw new Error('Invalid coordinate token in ' + tag + ' block.');
+            }
+            if (nums.length % 2 !== 0) {
+              throw new Error('Odd coordinate count (' + nums.length + ') in ' + tag + ' block.');
+            }
+
+            const pts = [];
+            for (let i = 0; i < nums.length; i += 2) {
+              pts.push({ x: nums[i], y: nums[i + 1] });
+            }
+            if (closedFlag && pts.length > 2) {
+              const first = pts[0];
+              const last = pts[pts.length - 1];
+              if (first.x !== last.x || first.y !== last.y) {
+                pts.push({ x: first.x, y: first.y });
+              }
+            }
+            if (pts.length > 0) {
+              result.chains.push(pts);
+            }
+          }
+
+          return result;
+        }
+
+        // 2. Strict JSON fallback
+        try {
+          const parsed = JSON.parse(text);
+          if (Array.isArray(parsed)) {
+            if (
+              parsed.length > 0 &&
+              Array.isArray(parsed[0]) &&
+              Array.isArray(parsed[0][0])
+            ) {
+              result.chains = parsed
+                .map((chain) =>
+                  chain
+                    .filter((pt) => Array.isArray(pt) && pt.length >= 2)
+                    .map((pt) => ({ x: Number(pt[0]), y: Number(pt[1]) }))
+                    .filter((pt) => Number.isFinite(pt.x) && Number.isFinite(pt.y))
+                )
+                .filter((chain) => chain.length > 0);
+              return result;
+            }
+            if (parsed.length > 0 && Array.isArray(parsed[0])) {
+              const pts = parsed
+                .filter((pt) => Array.isArray(pt) && pt.length >= 2)
+                .map((pt) => ({ x: Number(pt[0]), y: Number(pt[1]) }))
+                .filter((pt) => Number.isFinite(pt.x) && Number.isFinite(pt.y));
+              if (pts.length) result.chains = [pts];
+              return result;
+            }
+            if (parsed.length > 0 && typeof parsed[0] === 'object' && parsed[0] !== null) {
+              const pts = parsed
+                .map((pt) => ({ x: Number(pt.x), y: Number(pt.y) }))
+                .filter((pt) => Number.isFinite(pt.x) && Number.isFinite(pt.y));
+              if (pts.length) result.chains = [pts];
+              return result;
+            }
+            if (parsed.length >= 2 && typeof parsed[0] === 'number') {
+              const pts = [];
+              for (let i = 0; i + 1 < parsed.length; i += 2) {
+                const x = Number(parsed[i]);
+                const y = Number(parsed[i + 1]);
+                if (Number.isFinite(x) && Number.isFinite(y)) pts.push({ x, y });
+              }
+              if (pts.length) result.chains = [pts];
+              return result;
+            }
+          }
+        } catch (_) {}
+
+        // 3. Generic tuple list fallback
+        const rawChains = text.split(/;|\r?\n\s*\r?\n/);
+        for (const chunk of rawChains) {
+          const cleaned = chunk.replace(/[\[\]\(\)\{\}]/g, ' ').trim();
+          if (!cleaned) continue;
+
+          const tokens = cleaned
+            .split(/[\s,]+/)
+            .map((t) => t.trim())
+            .filter((t) => t.length > 0);
+
+          const nums = tokens.map(Number);
+          if (nums.some((n) => !Number.isFinite(n))) {
+            throw new Error('Non-numeric token encountered in SDJ input.');
+          }
+          if (nums.length % 2 !== 0) {
+            throw new Error('Odd number of coordinate values (expected X Y pairs).');
+          }
+
+          const pts = [];
+          for (let i = 0; i < nums.length; i += 2) {
+            pts.push({ x: nums[i], y: nums[i + 1] });
+          }
+          if (pts.length > 0) result.chains.push(pts);
+        }
+
+        return result;
       }
-      if (q) {
-        const haystack = [
-          item.id, item.domain, item.title, item.deck, item.place, item.date,
-          ...(item.terms || []),
-          ...(item.essay || []),
-          ...(item.intake || [])
-        ].join(' ').toLowerCase();
-        if (!haystack.includes(q)) return false;
+
+      /**
+       * Expands a [WALL] centerline + thickness into a closed 4-corner perimeter polygon.
+       */
+      function wallToPolygon(wall) {
+        const pts = wall.pts;
+        const half = Math.abs(wall.thickness) / 2;
+        if (pts.length < 2) return pts;
+        if (half === 0) return pts;
+
+        const leftSide = [];
+        const rightSide = [];
+
+        for (let i = 0; i < pts.length - 1; i++) {
+          const p1 = pts[i];
+          const p2 = pts[i + 1];
+          const dx = p2.x - p1.x;
+          const dy = p2.y - p1.y;
+          const len = Math.hypot(dx, dy) || 1;
+          const nx = -dy / len;
+          const ny = dx / len;
+
+          if (i === 0) {
+            leftSide.push({ x: p1.x + nx * half, y: p1.y + ny * half });
+            rightSide.push({ x: p1.x - nx * half, y: p1.y - ny * half });
+          }
+          leftSide.push({ x: p2.x + nx * half, y: p2.y + ny * half });
+          rightSide.push({ x: p2.x - nx * half, y: p2.y - ny * half });
+        }
+
+        const poly = [...leftSide, ...rightSide.reverse()];
+        poly.push({ x: poly[0].x, y: poly[0].y });
+        return poly;
       }
-      return true;
-    });
-  }
 
-  function jumpToCard(id) {
-    resetFilters();
-    currentView = 'broadsheet';
-    updateActiveTab();
-    render();
-    const el = document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
+      function formatCanonicalSDJ(parsed) {
+        const out = [];
+        parsed.chains.forEach((c) => {
+          out.push('[LINE] ' + c.map((p) => p.x + ' ' + p.y).join(' ') + ' T:0');
+        });
+        parsed.walls.forEach((w) => {
+          out.push('[WALL] ' + w.pts.map((p) => p.x + ' ' + p.y).join(' ') + ' T:' + w.thickness);
+        });
+        parsed.circles.forEach((c) => {
+          out.push('[CIRCLE] ' + c.cx + ' ' + c.cy + ' ' + c.r);
+        });
+        parsed.arcs.forEach((a) => {
+          out.push('[ARC] ' + a.cx + ' ' + a.cy + ' ' + a.r + ' ' + a.startAngle + ' ' + a.endAngle);
+        });
+        parsed.texts.forEach((t) => {
+          out.push('[TEXT] ' + t.x + ' ' + t.y + ' T:' + t.height + ' "' + t.value + '"');
+        });
+        return out.join('
+');
+      }
 
-  function filterByTerm(term) {
-    document.getElementById('searchInput').value = term;
-    currentView = 'dispatches';
-    updateActiveTab();
-    render();
-  }
+      function buildDXF(parsed, options) {
+        const baseLayer = (options.layer || 'WALLY_2D')
+          .toUpperCase()
+          .replace(/[^A-Z0-9_-]/g, '_') || 'WALLY_2D';
+        const mode = options.mode || 'LINE';
+        const closeLoop = Boolean(options.closeLoop);
+        const includePoints = Boolean(options.includePoints);
 
-  function resetFilters() {
-    document.getElementById('domainFilter').value = 'ALL';
-    document.getElementById('quadrantFilter').value = 'ALL';
-    document.getElementById('searchInput').value = '';
-    render();
-  }
+        // Combine standard chains + expanded wall polygons for bounds & geometry
+        const wallPolys = parsed.walls.map(wallToPolygon);
+        const allChains = [...parsed.chains, ...wallPolys];
 
-  function updateActiveTab() {
-    document.querySelectorAll('#viewTabs .tab-btn').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.view === currentView);
-    });
-  }
+        let minX = Infinity,
+          minY = Infinity,
+          maxX = -Infinity,
+          maxY = -Infinity;
+        let totalVertices = 0;
+        let totalLength = 0;
 
-  function exportFunnelJSON() {
-    const blob = new Blob([JSON.stringify(FUNNEL, null, 2)], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'rtwo_merged_funnel_2026-11-28.json';
-    a.click();
-    URL.revokeObjectURL(a.href);
-  }
+        const expandBounds = (x, y) => {
+          if (x < minX) minX = x;
+          if (y < minY) minY = y;
+          if (x > maxX) maxX = x;
+          if (y > maxY) maxY = y;
+        };
 
-  function renderDispatches(items) {
-    if (!items.length) {
-      return `<div class="panel-box"><strong>NO MATCHING DISPATCH BLOCKS.</strong> Adjust domain, quadrant, or search query.</div>`;
-    }
+        allChains.forEach((chain) => {
+          chain.forEach((p, idx) => {
+            expandBounds(p.x, p.y);
+            totalVertices++;
+            if (idx > 0) {
+              const prev = chain[idx - 1];
+              totalLength += Math.hypot(p.x - prev.x, p.y - prev.y);
+            }
+          });
+          if (closeLoop && chain.length > 2) {
+            const first = chain[0];
+            const last = chain[chain.length - 1];
+            if (first.x !== last.x || first.y !== last.y) {
+              totalLength += Math.hypot(first.x - last.x, first.y - last.y);
+            }
+          }
+        });
 
-    return `<div class="dispatch-grid">` + items.map(item => `
-      <article class="dispatch-card" id="${item.id}">
-        <div class="card-meta-top">
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <span class="tag-badge">${item.id}</span>
-            <span class="tag-domain">${item.domain}</span>
-          </div>
-          <span class="tag-quadrant">${item.quadrant}</span>
-        </div>
+        parsed.texts.forEach((t) => expandBounds(t.x, t.y));
+        parsed.circles.forEach((c) => {
+          expandBounds(c.cx - c.r, c.cy - c.r);
+          expandBounds(c.cx + c.r, c.cy + c.r);
+        });
+        parsed.arcs.forEach((a) => {
+          expandBounds(a.cx - a.r, a.cy - a.r);
+          expandBounds(a.cx + a.r, a.cy + a.r);
+        });
 
-        <h2 class="card-title">${item.title}</h2>
-        <div class="card-dateline">${item.date} // ${item.place}</div>
-        <div class="card-deck">${item.deck}</div>
+        if (!Number.isFinite(minX)) {
+          minX = minY = maxX = maxY = 0;
+        }
 
-        ${item.essay && item.essay.length ? `
-          <div class="section-label">DISPATCH NARRATIVE</div>
-          <div class="narrative-block">
-            ${item.essay.map(p => `<p>${p}</p>`).join('')}
-          </div>
-        ` : ''}
+        const lines = [];
+        const add = (code, val) => {
+          lines.push(String(code));
+          lines.push(String(val));
+        };
 
-        <div class="section-label">STRUCTURAL INTAKE &amp; WAYPOINTS</div>
-        <ul class="ledger-list">
-          ${item.intake.map(line => `<li>${line}</li>`).join('')}
-        </ul>
+        // HEADER
+        add(0, 'SECTION');
+        add(2, 'HEADER');
+        add(9, '$ACADVER');
+        add(1, 'AC1009');
+        add(9, '$INSBASE');
+        add(10, '0.0');
+        add(20, '0.0');
+        add(30, '0.0');
+        add(9, '$EXTMIN');
+        add(10, minX.toFixed(6));
+        add(20, minY.toFixed(6));
+        add(30, '0.0');
+        add(9, '$EXTMAX');
+        add(10, maxX.toFixed(6));
+        add(20, maxY.toFixed(6));
+        add(30, '0.0');
+        add(0, 'ENDSEC');
 
-        <div class="section-label">INTERPRETATION</div>
-        <ul class="ledger-list">
-          ${item.interpretation.map(line => `<li>${line}</li>`).join('')}
-        </ul>
+        // TABLES
+        add(0, 'SECTION');
+        add(2, 'TABLES');
+        add(0, 'TABLE');
+        add(2, 'LAYER');
+        add(70, 4);
+        // Layer 0
+        add(0, 'LAYER');
+        add(2, '0');
+        add(70, 0);
+        add(62, 7);
+        add(6, 'CONTINUOUS');
+        // Primary Geometry Layer
+        add(0, 'LAYER');
+        add(2, baseLayer);
+        add(70, 0);
+        add(62, 3);
+        add(6, 'CONTINUOUS');
+        // Wall Layer
+        add(0, 'LAYER');
+        add(2, 'WALLY_WALL');
+        add(70, 0);
+        add(62, 1);
+        add(6, 'CONTINUOUS');
+        // Text Layer
+        add(0, 'LAYER');
+        add(2, 'WALLY_TEXT');
+        add(70, 0);
+        add(62, 2);
+        add(6, 'CONTINUOUS');
+        add(0, 'ENDTAB');
+        add(0, 'ENDSEC');
 
-        ${item.blurbs && item.blurbs.length ? `
-          <div class="blurb-row">
-            ${item.blurbs.map(b => `<div class="pull-quote">“${b}”</div>`).join('')}
-          </div>
-        ` : ''}
+        // ENTITIES
+        add(0, 'SECTION');
+        add(2, 'ENTITIES');
 
-        ${(item.visuals || []).map(v => `
-          <div class="svg-frame">
-            ${v.svg}
-            <div class="svg-caption">${v.caption}</div>
-          </div>
-        `).join('')}
+        let entitiesGenerated = 0;
 
-        <div class="terms-bar">
-          <strong style="font-size:11px;">INDEX TERMS:</strong>
-          ${item.terms.map(t => `<button class="term-chip" onclick="filterByTerm('${t.replace(/'/g, "\\'")}')">${t}</button>`).join('')}
-        </div>
-      </article>
-    `).join('') + `</div>`;
-  }
+        const emitChain = (chain, targetLayer, forceClose) => {
+          if (chain.length === 0) return;
 
-  function renderTimeline(items) {
-    const sorted = [...items].sort((a, b) => b.sortYear - a.sortYear);
-    return `
-      <div class="panel-box">
-        <div class="section-label" style="margin-top:0;">CHRONOLOGICAL FUNNEL TIMELINE</div>
-        ${sorted.map(item => `
-          <div class="timeline-row">
-            <div><strong>[${item.id}] ${item.date}</strong> — ${item.title} (${item.domain})</div>
-            <div style="font-size:12px; color:#5a554c; margin:3px 0;">${item.place} | ${item.quadrant}</div>
-            <div style="font-size:12.5px;">${item.deck}</div>
-          </div>
-        `).join('')}
-      </div>
-    `;
-  }
+          if (includePoints || chain.length === 1) {
+            chain.forEach((p) => {
+              add(0, 'POINT');
+              add(8, targetLayer);
+              add(10, p.x.toFixed(6));
+              add(20, p.y.toFixed(6));
+              add(30, '0.0');
+              entitiesGenerated++;
+            });
+          }
 
-  function renderIndex(items) {
-    const counts = {};
-    items.forEach(item => {
-      (item.terms || []).forEach(t => {
-        counts[t] = (counts[t] || 0) + 1;
+          if (chain.length >= 2) {
+            const shouldClose = Boolean(forceClose || closeLoop);
+            if (mode === 'POLYLINE') {
+              const alreadyClosed =
+                chain.length > 2 &&
+                chain[0].x === chain[chain.length - 1].x &&
+                chain[0].y === chain[chain.length - 1].y;
+              const flag = shouldClose || alreadyClosed ? 1 : 0;
+
+              add(0, 'POLYLINE');
+              add(8, targetLayer);
+              add(66, 1);
+              add(10, '0.0');
+              add(20, '0.0');
+              add(30, '0.0');
+              add(70, flag);
+
+              const ptsToEmit =
+                alreadyClosed && shouldClose ? chain.slice(0, -1) : chain;
+
+              ptsToEmit.forEach((p) => {
+                add(0, 'VERTEX');
+                add(8, targetLayer);
+                add(10, p.x.toFixed(6));
+                add(20, p.y.toFixed(6));
+                add(30, '0.0');
+              });
+
+              add(0, 'SEQEND');
+              add(8, targetLayer);
+              entitiesGenerated++;
+            } else {
+              for (let i = 0; i < chain.length - 1; i++) {
+                const p1 = chain[i];
+                const p2 = chain[i + 1];
+                add(0, 'LINE');
+                add(8, targetLayer);
+                add(10, p1.x.toFixed(6));
+                add(20, p1.y.toFixed(6));
+                add(30, '0.0');
+                add(11, p2.x.toFixed(6));
+                add(21, p2.y.toFixed(6));
+                add(31, '0.0');
+                entitiesGenerated++;
+              }
+              if (shouldClose && chain.length > 2) {
+                const first = chain[0];
+                const last = chain[chain.length - 1];
+                if (first.x !== last.x || first.y !== last.y) {
+                  add(0, 'LINE');
+                  add(8, targetLayer);
+                  add(10, last.x.toFixed(6));
+                  add(20, last.y.toFixed(6));
+                  add(30, '0.0');
+                  add(11, first.x.toFixed(6));
+                  add(21, first.y.toFixed(6));
+                  add(31, '0.0');
+                  entitiesGenerated++;
+                }
+              }
+            }
+          }
+        };
+
+        parsed.chains.forEach((chain) => emitChain(chain, baseLayer, false));
+        wallPolys.forEach((poly) => emitChain(poly, 'WALLY_WALL', true));
+
+        parsed.circles.forEach((c) => {
+          add(0, 'CIRCLE');
+          add(8, baseLayer);
+          add(10, c.cx.toFixed(6));
+          add(20, c.cy.toFixed(6));
+          add(30, '0.0');
+          add(40, c.r.toFixed(6));
+          entitiesGenerated++;
+        });
+
+        parsed.arcs.forEach((a) => {
+          add(0, 'ARC');
+          add(8, baseLayer);
+          add(10, a.cx.toFixed(6));
+          add(20, a.cy.toFixed(6));
+          add(30, '0.0');
+          add(40, a.r.toFixed(6));
+          add(50, a.startAngle.toFixed(6));
+          add(51, a.endAngle.toFixed(6));
+          entitiesGenerated++;
+        });
+
+        parsed.texts.forEach((t) => {
+          add(0, 'TEXT');
+          add(8, 'WALLY_TEXT');
+          add(10, t.x.toFixed(6));
+          add(20, t.y.toFixed(6));
+          add(30, '0.0');
+          add(40, t.height.toFixed(6));
+          add(1, t.value);
+          entitiesGenerated++;
+        });
+
+        add(0, 'ENDSEC');
+        add(0, 'EOF');
+
+        const crlf = String.fromCharCode(13, 10);
+        return {
+          dxf: lines.join(crlf) + crlf,
+          wallPolys,
+          stats: {
+            minX,
+            minY,
+            maxX,
+            maxY,
+            totalVertices,
+            totalLength,
+            entitiesGenerated
+          }
+        };
+      }
+
+      function renderPreview(parsed, wallPolys, stats, closeLoop) {
+        viewport.innerHTML = '';
+        const hasAny =
+          parsed.chains.length ||
+          wallPolys.length ||
+          parsed.texts.length ||
+          parsed.circles.length ||
+          parsed.arcs.length;
+        if (!hasAny) return;
+
+        const spanX = Math.max(stats.maxX - stats.minX, 1);
+        const spanY = Math.max(stats.maxY - stats.minY, 1);
+        const pad = Math.max(spanX, spanY) * 0.12;
+
+        const vbX = stats.minX - pad;
+        const vbY = -(stats.maxY + pad);
+        const vbW = spanX + pad * 2;
+        const vbH = spanY + pad * 2;
+
+        viewport.setAttribute('viewBox', vbX + ' ' + vbY + ' ' + vbW + ' ' + vbH);
+
+        const strokeW = Math.max(spanX, spanY) * 0.005;
+        const nodeR = Math.max(spanX, spanY) * 0.007;
+
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('transform', 'scale(1, -1)');
+
+        // Origin crosshair (0,0)
+        const axisLen = Math.max(spanX, spanY) * 0.045;
+        const originX = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        originX.setAttribute('x1', -axisLen);
+        originX.setAttribute('y1', 0);
+        originX.setAttribute('x2', axisLen);
+        originX.setAttribute('y2', 0);
+        originX.setAttribute('stroke', '#334155');
+        originX.setAttribute('stroke-width', strokeW * 0.75);
+        g.appendChild(originX);
+
+        const originY = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        originY.setAttribute('x1', 0);
+        originY.setAttribute('y1', -axisLen);
+        originY.setAttribute('x2', 0);
+        originY.setAttribute('y2', axisLen);
+        originY.setAttribute('stroke', '#334155');
+        originY.setAttribute('stroke-width', strokeW * 0.75);
+        g.appendChild(originY);
+
+        // Render [WALL] polygons
+        wallPolys.forEach((poly) => {
+          if (poly.length < 2) return;
+          const ptsStr = poly.map((p) => p.x + ',' + p.y).join(' ');
+          const el = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+          el.setAttribute('points', ptsStr);
+          el.setAttribute('fill', 'rgba(248, 113, 113, 0.16)');
+          el.setAttribute('stroke', '#f87171');
+          el.setAttribute('stroke-width', strokeW * 1.1);
+          g.appendChild(el);
+        });
+
+        // Render [LINE] / [POLY] chains
+        parsed.chains.forEach((chain) => {
+          if (chain.length >= 2) {
+            const ptsStr = chain.map((p) => p.x + ',' + p.y).join(' ');
+            const el = document.createElementNS(
+              'http://www.w3.org/2000/svg',
+              closeLoop ? 'polygon' : 'polyline'
+            );
+            el.setAttribute('points', ptsStr);
+            el.setAttribute('fill', 'none');
+            el.setAttribute('stroke', '#2dd4bf');
+            el.setAttribute('stroke-width', strokeW);
+            el.setAttribute('stroke-linejoin', 'round');
+            el.setAttribute('stroke-linecap', 'round');
+            g.appendChild(el);
+          }
+
+          chain.forEach((p, idx) => {
+            const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            c.setAttribute('cx', p.x);
+            c.setAttribute('cy', p.y);
+            c.setAttribute('r', nodeR);
+            c.setAttribute('fill', idx === 0 ? '#fbbf24' : '#38bdf8');
+            g.appendChild(c);
+          });
+        });
+
+        // Render [CIRCLE]
+        parsed.circles.forEach((c) => {
+          const el = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          el.setAttribute('cx', c.cx);
+          el.setAttribute('cy', c.cy);
+          el.setAttribute('r', c.r);
+          el.setAttribute('fill', 'none');
+          el.setAttribute('stroke', '#2dd4bf');
+          el.setAttribute('stroke-width', strokeW);
+          g.appendChild(el);
+        });
+
+        // Render [TEXT] labels (un-flip Y locally so letters read upright)
+        parsed.texts.forEach((t) => {
+          const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          txt.setAttribute('x', t.x);
+          txt.setAttribute('y', -t.y);
+          txt.setAttribute('transform', 'scale(1, -1)');
+          txt.setAttribute('fill', '#fde047');
+          txt.setAttribute('font-family', 'ui-monospace, Menlo, monospace');
+          txt.setAttribute('font-size', Math.max(t.height * 4.5, Math.max(spanX, spanY) * 0.022));
+          txt.textContent = t.value;
+          g.appendChild(txt);
+        });
+
+        viewport.appendChild(g);
+      }
+
+      function runConversion() {
+        try {
+          const parsed = parseSDJ(sdjInput.value);
+          const totalChains = parsed.chains.length + parsed.walls.length;
+          if (!totalChains && !parsed.texts.length && !parsed.circles.length && !parsed.arcs.length) {
+            throw new Error('No valid SDJ entities found.');
+          }
+
+          const res = buildDXF(parsed, {
+            layer: layerNameInput.value,
+            mode: entityModeSelect.value,
+            closeLoop: closeLoopCheck.checked,
+            includePoints: includePointsCheck.checked
+          });
+
+          dxfOutput.value = res.dxf;
+          entityCount.textContent = res.stats.entitiesGenerated + ' ENTITIES';
+          vertexReadout.textContent =
+            res.stats.totalVertices +
+            ' VERTICES | ' +
+            parsed.chains.length +
+            ' LINE | ' +
+            parsed.walls.length +
+            ' WALL | ' +
+            parsed.texts.length +
+            ' TEXT';
+          boundsReadout.textContent =
+            'BOUNDS: X[' +
+            res.stats.minX +
+            ', ' +
+            res.stats.maxX +
+            '] Y[' +
+            res.stats.minY +
+            ', ' +
+            res.stats.maxY +
+            ']';
+          lengthReadout.textContent = 'TOTAL PATH: ' + res.stats.totalLength.toFixed(4);
+
+          renderPreview(parsed, res.wallPolys, res.stats, closeLoopCheck.checked);
+
+          statusBar.classList.remove('error');
+          statusBar.textContent =
+            'Converted ' +
+            res.stats.totalVertices +
+            ' vertices, ' +
+            parsed.walls.length +
+            ' walls, and ' +
+            parsed.texts.length +
+            ' text labels into ' +
+            res.stats.entitiesGenerated +
+            ' DXF entities.';
+        } catch (err) {
+          statusBar.classList.add('error');
+          statusBar.textContent = 'Parse Error: ' + err.message;
+        }
+      }
+
+      document.getElementById('btnConvert').addEventListener('click', runConversion);
+      sdjInput.addEventListener('paste', () => setTimeout(runConversion, 10));
+
+      document.getElementById('btnNormalize').addEventListener('click', () => {
+        try {
+          const parsed = parseSDJ(sdjInput.value);
+          sdjInput.value = formatCanonicalSDJ(parsed);
+          runConversion();
+        } catch (err) {
+          statusBar.classList.add('error');
+          statusBar.textContent = 'Format Error: ' + err.message;
+        }
       });
-    });
-    const keys = Object.keys(counts).sort((a, b) => a.localeCompare(b));
-    return `
-      <div class="panel-box">
-        <div class="section-label" style="margin-top:0;">MASTER TERM &amp; WAYPOINT INDEX (${keys.length} ENTRIES)</div>
-        <p style="font-size:12px; margin-bottom:12px;">Click any term to filter the Dispatch Feed.</p>
-        <div class="index-grid">
-          ${keys.map(k => `
-            <div class="index-item" onclick="filterByTerm('${k.replace(/'/g, "\\'")}')">
-              <strong>${k}</strong>
-              <span>[${counts[k]}]</span>
-            </div>
-          `).join('')}
-        </div>
-      </div>
-    `;
-  }
 
-  function render() {
-    const items = getFilteredItems();
-    document.getElementById('resultCount').textContent = `SHOWING ${items.length} OF ${FUNNEL.length} MERGED ENTRIES`;
+      document.getElementById('btnSample').addEventListener('click', () => {
+        sdjInput.value =
+          '[LINE] -6 102 -6 114 198 114 198 44 T:0
+' +
+          '[WALL] -24 116 -24 -42 T:36
+' +
+          '[LINE] 95 0 119 0 119 16 95 16 95 0 T:0
+' +
+          '[TEXT] 95 18 T:0.5 "DRESSER"';
+        runConversion();
+      });
 
-    const frontpage = document.getElementById('frontpageStage');
-    frontpage.style.display = (currentView === 'broadsheet') ? 'block' : 'none';
+      document.getElementById('btnClear').addEventListener('click', () => {
+        sdjInput.value = '';
+        dxfOutput.value = '';
+        viewport.innerHTML = '';
+        entityCount.textContent = '0 ENTITIES';
+        vertexReadout.textContent = '0 VERTICES';
+        boundsReadout.textContent = 'BOUNDS: X[0, 0] Y[0, 0]';
+        lengthReadout.textContent = 'TOTAL PATH: 0.0000';
+        statusBar.classList.remove('error');
+        statusBar.textContent = 'Cleared.';
+      });
 
-    const vp = document.getElementById('appViewport');
-    if (currentView === 'broadsheet' || currentView === 'dispatches') {
-      vp.innerHTML = renderDispatches(items);
-    } else if (currentView === 'timeline') {
-      vp.innerHTML = renderTimeline(items);
-    } else {
-      vp.innerHTML = renderIndex(items);
-    }
-  }
+      document.getElementById('btnDownload').addEventListener('click', () => {
+        if (!dxfOutput.value.trim()) runConversion();
+        if (!dxfOutput.value.trim()) return;
 
-  document.querySelectorAll('#viewTabs .tab-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      currentView = btn.dataset.view;
-      updateActiveTab();
-      render();
-    });
-  });
+        const layerSlug = (layerNameInput.value || 'wally_2d')
+          .toLowerCase()
+          .replace(/[^a-z0-9_-]/g, '_');
+        const blob = new Blob([dxfOutput.value], { type: 'application/dxf' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = (layerSlug || 'wally_export') + '.dxf';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      });
 
-  document.getElementById('domainFilter').addEventListener('change', render);
-  document.getElementById('quadrantFilter').addEventListener('change', render);
-  document.getElementById('searchInput').addEventListener('input', render);
+      document.getElementById('btnCopyDxf').addEventListener('click', () => {
+        if (!dxfOutput.value.trim()) return;
+        navigator.clipboard?.writeText(dxfOutput.value);
+        statusBar.classList.remove('error');
+        statusBar.textContent = 'DXF output copied to clipboard.';
+      });
 
-  render();
-</script>
+      document.getElementById('btnCopySdj').addEventListener('click', () => {
+        try {
+          const parsed = parseSDJ(sdjInput.value);
+          const clean = formatCanonicalSDJ(parsed);
+          if (!clean) return;
+          navigator.clipboard?.writeText(clean);
+          statusBar.classList.remove('error');
+          statusBar.textContent = 'Canonical Wally SDJ string copied to clipboard.';
+        } catch (err) {
+          statusBar.classList.add('error');
+          statusBar.textContent = 'Copy Error: ' + err.message;
+        }
+      });
+
+      [layerNameInput, entityModeSelect, closeLoopCheck, includePointsCheck].forEach(
+        (el) => el.addEventListener('change', runConversion)
+      );
+
+      runConversion();
+    })();
+  </script>
 </body>
 </html>
