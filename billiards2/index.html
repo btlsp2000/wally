@@ -77,6 +77,32 @@
       margin-top: 2rem;
     }
 
+    /* DoD Comparison Table */
+    .dod-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.5rem 0;
+      font-size: 0.9rem;
+    }
+
+    .dod-table th, .dod-table td {
+      border: 1px solid #d0d7de;
+      padding: 0.65rem 0.75rem;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .dod-table th {
+      background-color: #fafafa;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8rem;
+      color: #111;
+    }
+
+    .dod-table td {
+      color: #333;
+    }
+
     /* Diagram Container */
     .diagram-box {
       margin: 1.5rem 0;
@@ -166,7 +192,93 @@
     <p>This requires the maintenance of a delicate balance. It asks us to levitate the variables.</p>
     <p>We transcend the mere pushing of physical mass across slate. We suspend the entire mathematical system in a state of frictionless equilibrium. We hold the table, the balls, the innings, and the contest itself in a quiet, weightless grid. Our care becomes a profound respect for the fragility of the table state. Our control is a strict devotion to the orchestration, ensuring every movement serves a singular, complete design.</p>
 
-    <h2>V. The Final Axiom</h2>
+    <h2>V. Consecutive Minimization of Shot DoD &amp; Inning Management</h2>
+    <p>THE OPTIMAL COURSE ACROSS the 100&Prime; &times; 50&Prime; playing surface is governed by two coupled imperatives: the consecutive minimization of Shot Degree of Difficulty (DoD) and strategic inning management. An isolated shot has no independent value; every strike is evaluated strictly by the summed DoD across the terminal series leading to the 8-ball.</p>
+    <p>Under the Chain Rule of Ease, a low-DoD shot that forces a high-DoD recovery produces a net spike in execution variance. We willingly accept a slightly wider cut angle on the current object ball whenever doing so places the cue ball squarely inside a generous landing window—collapsing the difficulty of every subsequent shot in the chain. By aligning cue-ball travel with the natural tangent line and executing with diminished speed within the five-point planar stroke, positional scatter shrinks and effective pocket acceptance widens.</p>
+    <p>Strategic inning management dictates when to press the terminal series and when to reshape the slate. When a clear, low-DoD bridge to the 8-ball exists, we clear traffic early, preserve key connector balls, and compress the match into the fewest possible innings. When an unbroken cluster or high-DoD bottleneck blocks a clean sequence, we refuse low-percentage mechanical heroics—using the inning instead to eliminate dead weight, problematicize the opponent's layout, and surrender a fractured board while preserving total architectural control.</p>
+
+    <div class="diagram-box">
+      <svg viewBox="0 0 320 176" width="100%" height="auto" role="img" aria-label="Chain Rule of Ease diagram showing S1 natural tangent line into P1 landing zone for low-DoD S2">
+        <defs>
+          <marker id="arrow-cb2" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+            <polygon points="0 0, 7 3.5, 0 7" fill="#111" />
+          </marker>
+          <marker id="arrow-ob2" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+            <polygon points="0 0, 7 3.5, 0 7" fill="#0284c7" />
+          </marker>
+          <marker id="arrow-tan" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+            <polygon points="0 0, 7 3.5, 0 7" fill="#0f766e" />
+          </marker>
+        </defs>
+        <!-- Table Frame & Bed -->
+        <rect x="6" y="6" width="308" height="164" rx="6" fill="#222" />
+        <rect x="16" y="16" width="288" height="144" fill="#fff" stroke="#333" stroke-width="1.5" />
+        <!-- 6 Pockets -->
+        <circle cx="18" cy="18" r="8" fill="#222" />
+        <circle cx="160" cy="15" r="7" fill="#222" />
+        <circle cx="302" cy="18" r="8" fill="#222" />
+        <circle cx="18" cy="158" r="8" fill="#222" />
+        <circle cx="160" cy="161" r="7" fill="#222" />
+        <circle cx="302" cy="158" r="8" fill="#222" />
+        <!-- P1 Landing Zone -->
+        <ellipse cx="205" cy="128" rx="21" ry="12" transform="rotate(-12 205 128)" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.2" stroke-dasharray="3 2" />
+        <text x="174" y="150" font-family="ui-monospace, Menlo, monospace" font-size="8.5" font-weight="700" fill="#0284c7">P1 LANDING ZONE</text>
+        <!-- CB -->
+        <circle cx="72" cy="106" r="6" fill="#fff" stroke="#111" stroke-width="2" />
+        <text x="64" y="94" font-family="ui-monospace, Menlo, monospace" font-size="9" font-weight="700" fill="#111">CB</text>
+        <!-- S1 -->
+        <line x1="80" y1="104" x2="212" y2="86" stroke="#111" stroke-width="1.8" marker-end="url(#arrow-cb2)" />
+        <text x="136" y="89" font-family="ui-monospace, Menlo, monospace" font-size="9" font-weight="700" fill="#111">S1</text>
+        <!-- OB1 -->
+        <circle cx="222" cy="84" r="6" fill="#0284c7" stroke="#111" stroke-width="1.5" />
+        <text x="214" y="72" font-family="ui-monospace, Menlo, monospace" font-size="8.5" font-weight="700" fill="#0284c7">OB1</text>
+        <line x1="229" y1="78" x2="291" y2="27" stroke="#0284c7" stroke-width="1.6" stroke-dasharray="4 2" marker-end="url(#arrow-ob2)" />
+        <!-- Tangent to P1 -->
+        <line x1="219" y1="91" x2="207" y2="121" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arrow-tan)" />
+        <text x="163" y="111" font-family="ui-monospace, Menlo, monospace" font-size="8" font-weight="700" fill="#0f766e">TANGENT</text>
+        <circle cx="205" cy="128" r="5.5" fill="#fff" stroke="#0f766e" stroke-width="1.5" stroke-dasharray="2 2" />
+        <!-- OB2 & S2 -->
+        <circle cx="256" cy="142" r="6" fill="#0f766e" stroke="#111" stroke-width="1.5" />
+        <text x="249" y="131" font-family="ui-monospace, Menlo, monospace" font-size="8.5" font-weight="700" fill="#0f766e">OB2</text>
+        <line x1="212" y1="130" x2="248" y2="140" stroke="#0f766e" stroke-width="1.6" marker-end="url(#arrow-tan)" />
+        <text x="223" y="123" font-family="ui-monospace, Menlo, monospace" font-size="7.5" font-weight="700" fill="#0f766e">S2</text>
+        <line x1="263" y1="144" x2="293" y2="155" stroke="#0f766e" stroke-width="1.5" stroke-dasharray="3 2" marker-end="url(#arrow-tan)" />
+      </svg>
+      <p class="diagram-caption">FIG. 2 — CHAIN RULE OF EASE. Natural tangent alignment from S1 lands inside the P1 window, collapsing the cut angle and DoD of S2.</p>
+    </div>
+
+    <table class="dod-table">
+      <thead>
+        <tr>
+          <th>COURSE STRATEGY</th>
+          <th>S1 (SHOT / POSITION)</th>
+          <th>S2 &rarr; S<sub>n</sub> (NEXT IN SERIES)</th>
+          <th>SUMMED INNING DoD (&Sigma;&theta;)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Isolated Shot-Making</strong><br>(Greedy / Alvin's Fallacy)</td>
+          <td>Minimum cut angle; unmapped cue-ball velocity</td>
+          <td>Forced recovery, rail cut, or heavy English</td>
+          <td><strong>High Variance</strong> &mdash; Inning stalls before 8-ball</td>
+        </tr>
+        <tr>
+          <td><strong>Chain Rule of Ease</strong><br>(Tangent-Aligned Orchestration)</td>
+          <td>Controlled cut angle; diminished speed along natural tangent into wide P1 zone</td>
+          <td>Near-straight connector shots with minimal cue travel</td>
+          <td><strong>Minimized</strong> &mdash; Deterministic runout to 8-ball</td>
+        </tr>
+        <tr>
+          <td><strong>Strategic Inning Reshape</strong><br>(Blocked Cluster State)</td>
+          <td>Clear dead weight &amp; problematicize opponent's bridge</td>
+          <td>Defer terminal runout; hand back fractured slate</td>
+          <td><strong>Contained</strong> &mdash; Preserves architectural control</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>VI. The Final Axiom</h2>
     <p>WHEN THE VARIABLES are levitated, when our defense becomes structural, and when the sequence is flawlessly orchestrated, the conclusion arrives as a mathematical inevitability. It is a silent dismantling of the opponent, who remains entirely unaware of the deep statistical geometry operating beneath the surface. We breathe in the equilibrium, and we:</p>
     <p>Win. Win quickly. Win decisively. Win effortlessly. Win quietly. Win secretly. Win.</p>
 
