@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WALLY2DXF // SDJ to 2D AutoCAD DXF | WallyCAD</title>
+  <style>
+    :root {
+      --bg: #f4f4f1;
+      --paper: #ffffff;
+      --ink: #1a1d20;
+      --muted: #57606a;
+      --rule: #d0d7de;
+      --bar: #161b22;
+      --accent: #0f766e;
+      --accent-2: #0284c7;
+      --warn: #b45309;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.5;
+      padding-bottom: 3rem;
+    }
+
+    .masthead {
+      background: var(--bar);
+      color: #f8fafc;
+      border-bottom: 3px solid var(--accent);
+      padding: 1.1rem 1rem;
+    }
+
+    .masthead-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+    }
+
+    .masthead h1 {
+      font-family: var(--mono);
+      font-size: 1.25rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .masthead .route-tag {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      color: #5eead4;
+    }
+
+    .meta-strip {
+      background: #e9ecef;
+      border-bottom: 1px solid var(--rule);
+      padding: 0.5rem 1rem;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .meta-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.5rem 1.25rem;
+    }
+
+    .wrap {
+      max-width: 960px;
+      margin: 1.25rem auto 0;
+      padding: 0 1rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    @media (max-width: 780px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-top: 3px solid var(--bar);
+      border-radius: 4px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .panel.accent-teal {
+      border-top-color: var(--accent);
+    }
+
+    .panel.accent-blue {
+      border-top-color: var(--accent-2);
+    }
+
+    .panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--rule);
+      padding-bottom: 0.45rem;
+    }
+
+    .panel-title {
+      font-family: var(--mono);
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .panel-sub {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 220px;
+      font-family: var(--mono);
+      font-size: 0.84rem;
+      line-height: 1.45;
+      padding: 0.75rem;
+      border: 1px solid var(--rule);
+      border-radius: 4px;
+      background: #fafafa;
+      color: var(--ink);
+      resize: vertical;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: #ffffff;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-items: center;
+    }
+
+    .btn {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.45rem 0.75rem;
+      border-radius: 4px;
+      border: 1px solid var(--rule);
+      background: var(--paper);
+      color: var(--ink);
+      cursor: pointer;
+      text-transform: uppercase;
+    }
+
+    .btn:hover {
+      background: #eef2f6;
+    }
+
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn.primary:hover {
+      background: #0d635c;
+    }
+
+    .btn.secondary {
+      background: var(--bar);
+      border-color: var(--bar);
+      color: #ffffff;
+    }
+
+    .btn.secondary:hover {
+      background: #2b313a;
+    }
+
+    .opt-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.1rem;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: var(--ink);
+      background: #f8fafc;
+      border: 1px solid var(--rule);
+      border-radius: 4px;
+      padding: 0.5rem 0.7rem;
+    }
+
+    .opt-row label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      cursor: pointer;
+    }
+
+    .opt-row input[type="text"],
+    .opt-row select {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      padding: 0.2rem 0.4rem;
+      border: 1px solid var(--rule);
+      border-radius: 3px;
+      background: #ffffff;
+    }
+
+    .status-bar {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      padding: 0.55rem 0.75rem;
+      border-radius: 4px;
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      color: #0f766e;
+    }
+
+    .status-bar.error {
+      background: #fef2f2;
+      border-color: #fecaca;
+      color: #b91c1c;
+    }
+
+    .preview-panel {
+      margin-top: 1rem;
+    }
+
+    .canvas-wrap {
+      width: 100%;
+      background: #11161d;
+      border: 1px solid var(--rule);
+      border-radius: 4px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    svg#viewport {
+      display: block;
+      width: 100%;
+      height: 300px;
+    }
+
+    .coords-readout {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    footer {
+      max-width: 960px;
+      margin: 1.5rem auto 0;
+      padding: 0 1rem;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    footer a {
+      color: var(--ink);
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="masthead">
+    <div class="masthead-inner">
+      <h1>WALLY2DXF // UTIL-01</h1>
+      <span class="route-tag">SDJ &rarr; 2D AUTOCAD DXF (AC1009 / R12)</span>
+    </div>
+  </header>
+
+  <div class="meta-strip">
+    <div class="meta-inner">
+      <span>ENGINE: WALLY-CORE STANDALONE</span>
+      <span>INPUT: SDJ / JSON / TUPLES</span>
+      <span>OUTPUT: ASCII .DXF + VECTOR PREVIEW</span>
+    </div>
+  </div>
+
+  <main class="wrap">
+    <div class="grid">
+      <!-- INPUT PANEL -->
+      <section class="panel accent-teal">
+        <div class="panel-head">
+          <span class="panel-title">01 // SDJ Coordinate Input</span>
+          <span class="panel-sub">SPACE OR COMMA DELIMITED</span>
+        </div>
+
+        <textarea id="sdjInput" spellcheck="false" placeholder="Enter SDJ string, JSON array, or X,Y pairs...
+Examples:
+[[0,0],[100,0],[100,50],[0,50],[0,0]]
+0 0  100 0  100 50  0 50  0 0
+[0,0, 48,0, 48,36, 0,36]">[[0,0],[100,0],[100,50],[0,50],[0,0]]</textarea>
+
+        <div class="opt-row">
+          <label>
+            LAYER:
+            <input type="text" id="layerName" value="WALLY_2D" size="10" />
+          </label>
+          <label>
+            ENTITY:
+            <select id="entityMode">
+              <option value="LINE" selected>LINE SEGMENTS</option>
+              <option value="POLYLINE">POLYLINE (2D)</option>
+            </select>
+          </label>
+          <label>
+            <input type="checkbox" id="closeLoop" />
+            CLOSE LOOP
+          </label>
+          <label>
+            <input type="checkbox" id="includePoints" />
+            EMIT POINT NODES
+          </label>
+        </div>
+
+        <div class="controls">
+          <button class="btn primary" id="btnConvert">Convert SDJ &rarr; DXF</button>
+          <button class="btn" id="btnNormalize">Format SDJ</button>
+          <button class="btn" id="btnSample">Load Sample</button>
+          <button class="btn" id="btnClear">Clear</button>
+        </div>
+
+        <div class="status-bar" id="statusBar">
+          Ready. Paste SDJ coordinates or click Convert.
+        </div>
+      </section>
+
+      <!-- OUTPUT PANEL -->
+      <section class="panel accent-blue">
+        <div class="panel-head">
+          <span class="panel-title">02 // AutoCAD DXF Output</span>
+          <span class="panel-sub" id="entityCount">0 ENTITIES</span>
+        </div>
+
+        <textarea id="dxfOutput" readonly spellcheck="false" placeholder="Generated ASCII DXF output will appear here..."></textarea>
+
+        <div class="controls">
+          <button class="btn secondary" id="btnDownload">Download .DXF</button>
+          <button class="btn" id="btnCopyDxf">Copy DXF</button>
+          <button class="btn" id="btnCopySdj">Copy Clean SDJ</button>
+        </div>
+
+        <div class="coords-readout">
+          <span id="boundsReadout">BOUNDS: X[0, 0] Y[0, 0]</span>
+          <span id="lengthReadout">TOTAL PATH: 0.0000</span>
+        </div>
+      </section>
+    </div>
+
+    <!-- VECTOR PREVIEW -->
+    <section class="panel preview-panel">
+      <div class="panel-head">
+        <span class="panel-title">03 // 2D Planar Viewport (North-Up Cartesian)</span>
+        <span class="panel-sub" id="vertexReadout">0 VERTICES</span>
+      </div>
+      <div class="canvas-wrap">
+        <svg id="viewport" viewBox="-10 -10 120 70" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>WALLYCAD // WALLY2DXF STANDALONE</span>
+    <span><a href="/router">&larr; LNK // ROUTER</a></span>
+  </footer>
+
+  <script>
+    (function () {
+      const sdjInput = document.getElementById('sdjInput');
+      const dxfOutput = document.getElementById('dxfOutput');
+      const layerNameInput = document.getElementById('layerName');
+      const entityModeSelect = document.getElementById('entityMode');
+      const closeLoopCheck = document.getElementById('closeLoop');
+      const includePointsCheck = document.getElementById('includePoints');
+      const statusBar = document.getElementById('statusBar');
+      const entityCount = document.getElementById('entityCount');
+      const boundsReadout = document.getElementById('boundsReadout');
+      const lengthReadout = document.getElementById('lengthReadout');
+      const vertexReadout = document.getElementById('vertexReadout');
+      const viewport = document.getElementById('viewport');
+
+      /**
+       * Parses Wally SDJ strings, nested JSON arrays, flat numeric lists,
+       * or whitespace/comma delimited coordinate pairs into [{x, y}, ...].
+       * Supports multi-polyline breaks via ";" or blank lines.
+       */
+      function parseSDJ(raw) {
+        const text = (raw || '').trim();
+        if (!text) return [];
+
+        // 1. Try strict JSON parse first
+        try {
+          const parsed = JSON.parse(text);
+          if (Array.isArray(parsed)) {
+            // Array of polylines: [[[x,y],[x,y]], [[x,y],[x,y]]]
+            if (
+              parsed.length > 0 &&
+              Array.isArray(parsed[0]) &&
+              Array.isArray(parsed[0][0])
+            ) {
+              return parsed
+                .map((chain) =>
+                  chain
+                    .filter((pt) => Array.isArray(pt) && pt.length >= 2)
+                    .map((pt) => ({ x: Number(pt[0]), y: Number(pt[1]) }))
+                    .filter((pt) => Number.isFinite(pt.x) && Number.isFinite(pt.y))
+                )
+                .filter((chain) => chain.length > 0);
+            }
+            // Array of [x, y] pairs: [[x,y], [x,y]]
+            if (parsed.length > 0 && Array.isArray(parsed[0])) {
+              const pts = parsed
+                .filter((pt) => Array.isArray(pt) && pt.length >= 2)
+                .map((pt) => ({ x: Number(pt[0]), y: Number(pt[1]) }))
+                .filter((pt) => Number.isFinite(pt.x) && Number.isFinite(pt.y));
+              return pts.length ? [pts] : [];
+            }
+            // Array of {x, y} objects
+            if (parsed.length > 0 && typeof parsed[0] === 'object' && parsed[0] !== null) {
+              const pts = parsed
+                .map((pt) => ({ x: Number(pt.x), y: Number(pt.y) }))
+                .filter((pt) => Number.isFinite(pt.x) && Number.isFinite(pt.y));
+              return pts.length ? [pts] : [];
+            }
+            // Flat numeric array: [x1, y1, x2, y2, ...]
+            if (parsed.length >= 2 && typeof parsed[0] === 'number') {
+              const pts = [];
+              for (let i = 0; i + 1 < parsed.length; i += 2) {
+                const x = Number(parsed[i]);
+                const y = Number(parsed[i + 1]);
+                if (Number.isFinite(x) && Number.isFinite(y)) pts.push({ x, y });
+              }
+              return pts.length ? [pts] : [];
+            }
+          }
+        } catch (_) {
+          // Fall through to flexible SDJ / delimiter parser
+        }
+
+        // 2. Flexible SDJ / whitespace / comma / bracket parser
+        // Split chains on semicolons or double newlines
+        const rawChains = text.split(/;|
+?
+\s*
+?
+/);
+        const chains = [];
+
+        for (const chunk of rawChains) {
+          const cleaned = chunk.replace(/[\[\]\(\)\{\}]/g, ' ').trim();
+          if (!cleaned) continue;
+
+          const tokens = cleaned
+            .split(/[\s,]+/)
+            .map((t) => t.trim())
+            .filter((t) => t.length > 0);
+
+          const nums = tokens.map(Number);
+          if (nums.some((n) => !Number.isFinite(n))) {
+            throw new Error('Non-numeric token encountered in SDJ input.');
+          }
+          if (nums.length % 2 !== 0) {
+            throw new Error('Odd number of coordinate values (expected X Y pairs).');
+          }
+
+          const pts = [];
+          for (let i = 0; i < nums.length; i += 2) {
+            pts.push({ x: nums[i], y: nums[i + 1] });
+          }
+          if (pts.length > 0) chains.push(pts);
+        }
+
+        return chains;
+      }
+
+      /**
+       * Formats coordinate chains back into canonical Wally SDJ notation.
+       */
+      function formatCanonicalSDJ(chains) {
+        if (!chains.length) return '';
+        if (chains.length === 1) {
+          return (
+            '[' +
+            chains[0].map((p) => `[${p.x},${p.y}]`).join(' ') +
+            ']'
+          );
+        }
+        return chains
+          .map((c) => '[' + c.map((p) => `[${p.x},${p.y}]`).join(' ') + ']')
+          .join('
+');
+      }
+
+      /**
+       * Builds a valid ASCII AutoCAD R12 (AC1009) 2D DXF string.
+       */
+      function buildDXF(chains, options) {
+        const layer = (options.layer || 'WALLY_2D')
+          .toUpperCase()
+          .replace(/[^A-Z0-9_-]/g, '_') || 'WALLY_2D';
+        const mode = options.mode || 'LINE';
+        const closeLoop = Boolean(options.closeLoop);
+        const includePoints = Boolean(options.includePoints);
+
+        // Compute bounding box
+        let minX = Infinity,
+          minY = Infinity,
+          maxX = -Infinity,
+          maxY = -Infinity;
+        let totalVertices = 0;
+        let totalLength = 0;
+
+        chains.forEach((chain) => {
+          chain.forEach((p, idx) => {
+            if (p.x < minX) minX = p.x;
+            if (p.y < minY) minY = p.y;
+            if (p.x > maxX) maxX = p.x;
+            if (p.y > maxY) maxY = p.y;
+            totalVertices++;
+            if (idx > 0) {
+              const prev = chain[idx - 1];
+              totalLength += Math.hypot(p.x - prev.x, p.y - prev.y);
+            }
+          });
+          if (closeLoop && chain.length > 2) {
+            const first = chain[0];
+            const last = chain[chain.length - 1];
+            if (first.x !== last.x || first.y !== last.y) {
+              totalLength += Math.hypot(first.x - last.x, first.y - last.y);
+            }
+          }
+        });
+
+        if (!Number.isFinite(minX)) {
+          minX = minY = maxX = maxY = 0;
+        }
+
+        const lines = [];
+        const add = (code, val) => {
+          lines.push(String(code));
+          lines.push(String(val));
+        };
+
+        // HEADER SECTION
+        add(0, 'SECTION');
+        add(2, 'HEADER');
+        add(9, '$ACADVER');
+        add(1, 'AC1009');
+        add(9, '$INSBASE');
+        add(10, '0.0');
+        add(20, '0.0');
+        add(30, '0.0');
+        add(9, '$EXTMIN');
+        add(10, minX.toFixed(6));
+        add(20, minY.toFixed(6));
+        add(30, '0.0');
+        add(9, '$EXTMAX');
+        add(10, maxX.toFixed(6));
+        add(20, maxY.toFixed(6));
+        add(30, '0.0');
+        add(0, 'ENDSEC');
+
+        // TABLES SECTION (Layer definition)
+        add(0, 'SECTION');
+        add(2, 'TABLES');
+        add(0, 'TABLE');
+        add(2, 'LAYER');
+        add(70, 2);
+        // Layer 0
+        add(0, 'LAYER');
+        add(2, '0');
+        add(70, 0);
+        add(62, 7);
+        add(6, 'CONTINUOUS');
+        // Target Layer
+        add(0, 'LAYER');
+        add(2, layer);
+        add(70, 0);
+        add(62, 3);
+        add(6, 'CONTINUOUS');
+        add(0, 'ENDTAB');
+        add(0, 'ENDSEC');
+
+        // ENTITIES SECTION
+        add(0, 'SECTION');
+        add(2, 'ENTITIES');
+
+        let entitiesGenerated = 0;
+
+        chains.forEach((chain) => {
+          if (chain.length === 0) return;
+
+          if (includePoints || chain.length === 1) {
+            chain.forEach((p) => {
+              add(0, 'POINT');
+              add(8, layer);
+              add(10, p.x.toFixed(6));
+              add(20, p.y.toFixed(6));
+              add(30, '0.0');
+              entitiesGenerated++;
+            });
+          }
+
+          if (chain.length >= 2) {
+            if (mode === 'POLYLINE') {
+              const alreadyClosed =
+                chain.length > 2 &&
+                chain[0].x === chain[chain.length - 1].x &&
+                chain[0].y === chain[chain.length - 1].y;
+              const flag = closeLoop || alreadyClosed ? 1 : 0;
+
+              add(0, 'POLYLINE');
+              add(8, layer);
+              add(66, 1);
+              add(10, '0.0');
+              add(20, '0.0');
+              add(30, '0.0');
+              add(70, flag);
+
+              const ptsToEmit =
+                alreadyClosed && closeLoop ? chain.slice(0, -1) : chain;
+
+              ptsToEmit.forEach((p) => {
+                add(0, 'VERTEX');
+                add(8, layer);
+                add(10, p.x.toFixed(6));
+                add(20, p.y.toFixed(6));
+                add(30, '0.0');
+              });
+
+              add(0, 'SEQEND');
+              add(8, layer);
+              entitiesGenerated++;
+            } else {
+              // LINE segments
+              for (let i = 0; i < chain.length - 1; i++) {
+                const p1 = chain[i];
+                const p2 = chain[i + 1];
+                add(0, 'LINE');
+                add(8, layer);
+                add(10, p1.x.toFixed(6));
+                add(20, p1.y.toFixed(6));
+                add(30, '0.0');
+                add(11, p2.x.toFixed(6));
+                add(21, p2.y.toFixed(6));
+                add(31, '0.0');
+                entitiesGenerated++;
+              }
+              if (closeLoop && chain.length > 2) {
+                const first = chain[0];
+                const last = chain[chain.length - 1];
+                if (first.x !== last.x || first.y !== last.y) {
+                  add(0, 'LINE');
+                  add(8, layer);
+                  add(10, last.x.toFixed(6));
+                  add(20, last.y.toFixed(6));
+                  add(30, '0.0');
+                  add(11, first.x.toFixed(6));
+                  add(21, first.y.toFixed(6));
+                  add(31, '0.0');
+                  entitiesGenerated++;
+                }
+              }
+            }
+          }
+        });
+
+        add(0, 'ENDSEC');
+        add(0, 'EOF');
+
+        return {
+          dxf: lines.join('
+') + '
+',
+          stats: {
+            minX,
+            minY,
+            maxX,
+            maxY,
+            totalVertices,
+            totalLength,
+            entitiesGenerated
+          }
+        };
+      }
+
+      /**
+       * Renders a North-Up (Y-up) SVG preview of the parsed geometry.
+       */
+      function renderPreview(chains, stats, closeLoop) {
+        viewport.innerHTML = '';
+        if (!chains.length) return;
+
+        const spanX = Math.max(stats.maxX - stats.minX, 1);
+        const spanY = Math.max(stats.maxY - stats.minY, 1);
+        const pad = Math.max(spanX, spanY) * 0.12;
+
+        const vbX = stats.minX - pad;
+        const vbY = -(stats.maxY + pad);
+        const vbW = spanX + pad * 2;
+        const vbH = spanY + pad * 2;
+
+        viewport.setAttribute('viewBox', `${vbX} ${vbY} ${vbW} ${vbH}`);
+
+        const strokeW = Math.max(spanX, spanY) * 0.008;
+        const nodeR = Math.max(spanX, spanY) * 0.014;
+
+        // Flip Y for North-Up CAD orientation
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('transform', 'scale(1, -1)');
+
+        // Origin crosshair (0,0)
+        const axisLen = Math.max(spanX, spanY) * 0.06;
+        const originX = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        originX.setAttribute('x1', -axisLen);
+        originX.setAttribute('y1', 0);
+        originX.setAttribute('x2', axisLen);
+        originX.setAttribute('y2', 0);
+        originX.setAttribute('stroke', '#334155');
+        originX.setAttribute('stroke-width', strokeW * 0.75);
+        g.appendChild(originX);
+
+        const originY = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        originY.setAttribute('x1', 0);
+        originY.setAttribute('y1', -axisLen);
+        originY.setAttribute('x2', 0);
+        originY.setAttribute('y2', axisLen);
+        originY.setAttribute('stroke', '#334155');
+        originY.setAttribute('stroke-width', strokeW * 0.75);
+        g.appendChild(originY);
+
+        chains.forEach((chain) => {
+          if (chain.length >= 2) {
+            const ptsStr = chain.map((p) => `${p.x},${p.y}`).join(' ');
+            const el = document.createElementNS(
+              'http://www.w3.org/2000/svg',
+              closeLoop ? 'polygon' : 'polyline'
+            );
+            el.setAttribute('points', ptsStr);
+            el.setAttribute('fill', 'none');
+            el.setAttribute('stroke', '#2dd4bf');
+            el.setAttribute('stroke-width', strokeW);
+            el.setAttribute('stroke-linejoin', 'round');
+            el.setAttribute('stroke-linecap', 'round');
+            g.appendChild(el);
+          }
+
+          chain.forEach((p, idx) => {
+            const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            c.setAttribute('cx', p.x);
+            c.setAttribute('cy', p.y);
+            c.setAttribute('r', nodeR);
+            c.setAttribute('fill', idx === 0 ? '#fbbf24' : '#38bdf8');
+            g.appendChild(c);
+          });
+        });
+
+        viewport.appendChild(g);
+      }
+
+      function runConversion() {
+        try {
+          const chains = parseSDJ(sdjInput.value);
+          if (!chains.length) {
+            throw new Error('No valid coordinate pairs found.');
+          }
+
+          const { dxf, stats } = buildDXF(chains, {
+            layer: layerNameInput.value,
+            mode: entityModeSelect.value,
+            closeLoop: closeLoopCheck.checked,
+            includePoints: includePointsCheck.checked
+          });
+
+          dxfOutput.value = dxf;
+          entityCount.textContent = `${stats.entitiesGenerated} ENTITIES`;
+          vertexReadout.textContent = `${stats.totalVertices} VERTICES (${chains.length} CHAIN${chains.length > 1 ? 'S' : ''})`;
+          boundsReadout.textContent = `BOUNDS: X[${stats.minX}, ${stats.maxX}] Y[${stats.minY}, ${stats.maxY}]`;
+          lengthReadout.textContent = `TOTAL PATH: ${stats.totalLength.toFixed(4)}`;
+
+          renderPreview(chains, stats, closeLoopCheck.checked);
+
+          statusBar.classList.remove('error');
+          statusBar.textContent = `Converted ${stats.totalVertices} vertices into ${stats.entitiesGenerated} DXF entities (R12 ASCII).`;
+        } catch (err) {
+          statusBar.classList.add('error');
+          statusBar.textContent = `Parse Error: ${err.message}`;
+        }
+      }
+
+      document.getElementById('btnConvert').addEventListener('click', runConversion);
+
+      document.getElementById('btnNormalize').addEventListener('click', () => {
+        try {
+          const chains = parseSDJ(sdjInput.value);
+          if (!chains.length) throw new Error('Nothing to format.');
+          sdjInput.value = formatCanonicalSDJ(chains);
+          runConversion();
+        } catch (err) {
+          statusBar.classList.add('error');
+          statusBar.textContent = `Format Error: ${err.message}`;
+        }
+      });
+
+      document.getElementById('btnSample').addEventListener('click', () => {
+        sdjInput.value =
+          '[[0,0] [100,0] [100,50] [0,50] [0,0]]
+
+[[20,18] [72,26] [100,50]]';
+        runConversion();
+      });
+
+      document.getElementById('btnClear').addEventListener('click', () => {
+        sdjInput.value = '';
+        dxfOutput.value = '';
+        viewport.innerHTML = '';
+        entityCount.textContent = '0 ENTITIES';
+        vertexReadout.textContent = '0 VERTICES';
+        boundsReadout.textContent = 'BOUNDS: X[0, 0] Y[0, 0]';
+        lengthReadout.textContent = 'TOTAL PATH: 0.0000';
+        statusBar.classList.remove('error');
+        statusBar.textContent = 'Cleared.';
+      });
+
+      document.getElementById('btnDownload').addEventListener('click', () => {
+        if (!dxfOutput.value.trim()) runConversion();
+        if (!dxfOutput.value.trim()) return;
+
+        const layerSlug = (layerNameInput.value || 'wally_2d')
+          .toLowerCase()
+          .replace(/[^a-z0-9_-]/g, '_');
+        const blob = new Blob([dxfOutput.value], { type: 'application/dxf' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${layerSlug || 'wally_export'}.dxf`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      });
+
+      document.getElementById('btnCopyDxf').addEventListener('click', () => {
+        if (!dxfOutput.value.trim()) return;
+        navigator.clipboard?.writeText(dxfOutput.value);
+        statusBar.classList.remove('error');
+        statusBar.textContent = 'DXF output copied to clipboard.';
+      });
+
+      document.getElementById('btnCopySdj').addEventListener('click', () => {
+        try {
+          const chains = parseSDJ(sdjInput.value);
+          const clean = formatCanonicalSDJ(chains);
+          if (!clean) return;
+          navigator.clipboard?.writeText(clean);
+          statusBar.classList.remove('error');
+          statusBar.textContent = 'Canonical SDJ string copied to clipboard.';
+        } catch (err) {
+          statusBar.classList.add('error');
+          statusBar.textContent = `Copy Error: ${err.message}`;
+        }
+      });
+
+      // Live re-convert on option toggle
+      [layerNameInput, entityModeSelect, closeLoopCheck, includePointsCheck].forEach(
+        (el) => el.addEventListener('change', runConversion)
+      );
+
+      // Initial render
+      runConversion();
+    })();
+  </script>
+</body>
+</html>
