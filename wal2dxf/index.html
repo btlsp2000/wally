@@ -313,7 +313,7 @@
   <div class="meta-strip">
     <div class="meta-inner">
       <span>ENGINE: WALLY-CORE STANDALONE</span>
-      <span>INPUT: WALLY SDJ ([LINE]...T:0) / JSON / TUPLES</span>
+      <span>INPUT: [LINE] / [WALL] / [TEXT] / [ARC] / [CIRCLE] / JSON</span>
       <span>OUTPUT: ASCII .DXF + VECTOR PREVIEW</span>
     </div>
   </div>
@@ -323,10 +323,10 @@
       <section class="panel accent-teal">
         <div class="panel-head">
           <span class="panel-title">01 // SDJ Coordinate Input</span>
-          <span class="panel-sub">WALLY SDJ / JSON / PAIRS</span>
+          <span class="panel-sub">FULL WALLY SDJ / JSON / PAIRS</span>
         </div>
 
-        <textarea id="sdjInput" spellcheck="false" placeholder="Paste Wally SDJ ([LINE] x1 y1 x2 y2 ... T:0), JSON array, or X Y pairs...">[LINE] -6 102 -6 114 198 114 198 44 T:0 [LINE] 198 18 198 -6 -6 -6 -6 72 T:0 [LINE] 0 0 6 0 6 6 0 6 0 0 T:0</textarea>
+        <textarea id="sdjInput" spellcheck="false" placeholder="Paste Wally SDJ ([LINE], [WALL], [TEXT], [ARC], [CIRCLE], [POLY]), JSON, or X Y pairs...">[LINE] -6 102 -6 114 198 114 198 44 T:0 [WALL] -24 116 -24 -42 T:36 [LINE] 95 0 119 0 119 16 95 16 95 0 T:0 [TEXT] 95 18 T:0.5 "DRESSER"</textarea>
 
         <div class="opt-row">
           <label>
@@ -414,33 +414,143 @@
       const vertexReadout = document.getElementById('vertexReadout');
       const viewport = document.getElementById('viewport');
 
+      /**
+       * Parses full Wally SDJ streams containing any mix of:
+       *   [LINE] x1 y1 x2 y2 ... T:0
+       *   [POLY] / [PLINE] x1 y1 x2 y2 ... T:0|1
+       *   [WALL] x1 y1 x2 y2 T:thickness
+       *   [TEXT] x y T:height "LABEL"  (or [TEXT] x y "LABEL")
+       *   [ARC] cx cy r startDeg endDeg
+       *   [CIRCLE] cx cy r
+       *   [POINT] x y
+       * Plus standard JSON arrays or raw numeric X Y pairs.
+       * Returns { chains: Array<Array<{x,y}>>, walls: Array<{pts, thickness}>, texts: Array<{x,y,height,value}>, arcs: Array<...>, circles: Array<...> }
+       */
       function parseSDJ(raw) {
         const text = (raw || '').trim();
-        if (!text) return [];
+        const result = {
+          chains: [],
+          walls: [],
+          texts: [],
+          arcs: [],
+          circles: []
+        };
+        if (!text) return result;
 
-        const tagRegex = /\[(LINE|POLY|PLINE|POINT)\]/i;
-        const termRegex = /T:\s*[01]/i;
-
-        if (tagRegex.test(text) || termRegex.test(text)) {
-          const chains = [];
-          const splitRegex = /(?=\[(?:LINE|POLY|PLINE|POINT)\])|T:\s*[01]/i;
-          const blocks = text.split(splitRegex);
+        // Detect bracketed Wally entity tags like [LINE], [WALL], [TEXT], [POLY], [PLINE], [ARC], [CIRCLE], [POINT]
+        const entityTagRegex = /\[(LINE|WALL|TEXT|POLY|PLINE|ARC|CIRCLE|POINT)\]/gi;
+        if (entityTagRegex.test(text)) {
+          // Split into individual entity blocks right before each [TAG]
+          const blocks = text.split(/(?=\[(?:LINE|WALL|TEXT|POLY|PLINE|ARC|CIRCLE|POINT)\])/i);
 
           for (const block of blocks) {
             const trimmed = block.trim();
             if (!trimmed) continue;
 
-            const tagMatch = trimmed.match(/^\[(LINE|POLY|PLINE|POINT)\]/i);
-            const tag = tagMatch ? tagMatch[1].toUpperCase() : 'LINE';
+            const headerMatch = trimmed.match(/^\[(LINE|WALL|TEXT|POLY|PLINE|ARC|CIRCLE|POINT)\]\s*([\s\S]*)$/i);
+            if (!headerMatch) continue;
 
-            const body = trimmed
-              .replace(/^\[(LINE|POLY|PLINE|POINT)\]/i, '')
-              .replace(/[\[\]\(\)\{\},]/g, ' ')
-              .trim();
+            const tag = headerMatch[1].toUpperCase();
+            let body = headerMatch[2].trim();
 
-            if (!body) continue;
+            if (tag === 'TEXT') {
+              // Extract quoted string "..." or '...'
+              let label = '';
+              body = body.replace(/["']([^"']*)["']/g, (_, captured) => {
+                label = captured;
+                return ' ';
+              });
 
-            const tokens = body.split(/\s+/).filter(Boolean);
+              // Extract T:height parameter (e.g. T:0.5 or T:4)
+              let height = 2.5;
+              body = body.replace(/\bT:\s*([+-]?\d*\.?\d+(?:[eE][+-]?\d+)?)\b/gi, (_, hVal) => {
+                const h = Number(hVal);
+                if (Number.isFinite(h) && h > 0) height = h;
+                return ' ';
+              });
+
+              const nums = body
+                .split(/[\s,]+/)
+                .filter(Boolean)
+                .map(Number)
+                .filter((n) => Number.isFinite(n));
+
+              if (nums.length >= 2) {
+                result.texts.push({
+                  x: nums[0],
+                  y: nums[1],
+                  height: height,
+                  value: label || 'TEXT'
+                });
+              }
+              continue;
+            }
+
+            if (tag === 'WALL') {
+              // Extract T:thickness (e.g. T:36 or T:6)
+              let thickness = 6;
+              body = body.replace(/\bT:\s*([+-]?\d*\.?\d+(?:[eE][+-]?\d+)?)\b/gi, (_, tVal) => {
+                const t = Number(tVal);
+                if (Number.isFinite(t)) thickness = t;
+                return ' ';
+              });
+
+              const nums = body
+                .replace(/[\[\]\(\)\{\},]/g, ' ')
+                .split(/\s+/)
+                .filter(Boolean)
+                .map(Number);
+
+              if (nums.some((n) => !Number.isFinite(n))) {
+                throw new Error('Invalid coordinate token in WALL block.');
+              }
+              if (nums.length < 4 || nums.length % 2 !== 0) {
+                throw new Error('WALL block requires even coordinate pairs.');
+              }
+
+              const pts = [];
+              for (let i = 0; i < nums.length; i += 2) {
+                pts.push({ x: nums[i], y: nums[i + 1] });
+              }
+              result.walls.push({ pts, thickness });
+              continue;
+            }
+
+            if (tag === 'CIRCLE') {
+              body = body.replace(/\bT:\s*[+-]?\d*\.?\d+\b/gi, ' ');
+              const nums = body.split(/[\s,]+/).filter(Boolean).map(Number);
+              if (nums.length >= 3 && nums.slice(0, 3).every(Number.isFinite)) {
+                result.circles.push({ cx: nums[0], cy: nums[1], r: nums[2] });
+              }
+              continue;
+            }
+
+            if (tag === 'ARC') {
+              body = body.replace(/\bT:\s*[+-]?\d*\.?\d+\b/gi, ' ');
+              const nums = body.split(/[\s,]+/).filter(Boolean).map(Number);
+              if (nums.length >= 5 && nums.slice(0, 5).every(Number.isFinite)) {
+                result.arcs.push({
+                  cx: nums[0],
+                  cy: nums[1],
+                  r: nums[2],
+                  startAngle: nums[3],
+                  endAngle: nums[4]
+                });
+              }
+              continue;
+            }
+
+            // Default: [LINE], [POLY], [PLINE], [POINT]
+            let closedFlag = false;
+            body = body.replace(/\bT:\s*([+-]?\d*\.?\d+)\b/gi, (_, tVal) => {
+              if (Number(tVal) === 1) closedFlag = true;
+              return ' ';
+            });
+
+            const cleaned = body.replace(/[\[\]\(\)\{\},]/g, ' ').trim();
+            if (!cleaned) continue;
+
+            const tokens = cleaned.split(/\s+/).filter(Boolean);
             const nums = tokens.map(Number);
 
             if (nums.some((n) => !Number.isFinite(n))) {
@@ -454,13 +564,22 @@
             for (let i = 0; i < nums.length; i += 2) {
               pts.push({ x: nums[i], y: nums[i + 1] });
             }
+            if (closedFlag && pts.length > 2) {
+              const first = pts[0];
+              const last = pts[pts.length - 1];
+              if (first.x !== last.x || first.y !== last.y) {
+                pts.push({ x: first.x, y: first.y });
+              }
+            }
             if (pts.length > 0) {
-              chains.push(pts);
+              result.chains.push(pts);
             }
           }
-          return chains;
+
+          return result;
         }
 
+        // 2. Strict JSON fallback
         try {
           const parsed = JSON.parse(text);
           if (Array.isArray(parsed)) {
@@ -469,7 +588,7 @@
               Array.isArray(parsed[0]) &&
               Array.isArray(parsed[0][0])
             ) {
-              return parsed
+              result.chains = parsed
                 .map((chain) =>
                   chain
                     .filter((pt) => Array.isArray(pt) && pt.length >= 2)
@@ -477,19 +596,22 @@
                     .filter((pt) => Number.isFinite(pt.x) && Number.isFinite(pt.y))
                 )
                 .filter((chain) => chain.length > 0);
+              return result;
             }
             if (parsed.length > 0 && Array.isArray(parsed[0])) {
               const pts = parsed
                 .filter((pt) => Array.isArray(pt) && pt.length >= 2)
                 .map((pt) => ({ x: Number(pt[0]), y: Number(pt[1]) }))
                 .filter((pt) => Number.isFinite(pt.x) && Number.isFinite(pt.y));
-              return pts.length ? [pts] : [];
+              if (pts.length) result.chains = [pts];
+              return result;
             }
             if (parsed.length > 0 && typeof parsed[0] === 'object' && parsed[0] !== null) {
               const pts = parsed
                 .map((pt) => ({ x: Number(pt.x), y: Number(pt.y) }))
                 .filter((pt) => Number.isFinite(pt.x) && Number.isFinite(pt.y));
-              return pts.length ? [pts] : [];
+              if (pts.length) result.chains = [pts];
+              return result;
             }
             if (parsed.length >= 2 && typeof parsed[0] === 'number') {
               const pts = [];
@@ -498,14 +620,14 @@
                 const y = Number(parsed[i + 1]);
                 if (Number.isFinite(x) && Number.isFinite(y)) pts.push({ x, y });
               }
-              return pts.length ? [pts] : [];
+              if (pts.length) result.chains = [pts];
+              return result;
             }
           }
         } catch (_) {}
 
+        // 3. Generic tuple list fallback
         const rawChains = text.split(/;|\r?\n\s*\r?\n/);
-        const chains = [];
-
         for (const chunk of rawChains) {
           const cleaned = chunk.replace(/[\[\]\(\)\{\}]/g, ' ').trim();
           if (!cleaned) continue;
@@ -527,26 +649,78 @@
           for (let i = 0; i < nums.length; i += 2) {
             pts.push({ x: nums[i], y: nums[i + 1] });
           }
-          if (pts.length > 0) chains.push(pts);
+          if (pts.length > 0) result.chains.push(pts);
         }
 
-        return chains;
+        return result;
       }
 
-      function formatCanonicalSDJ(chains) {
-        if (!chains.length) return '';
-        return chains
-          .map((c) => '[LINE] ' + c.map((p) => p.x + ' ' + p.y).join(' ') + ' T:0')
-          .join('\n');
+      /**
+       * Expands a [WALL] centerline + thickness into a closed 4-corner perimeter polygon.
+       */
+      function wallToPolygon(wall) {
+        const pts = wall.pts;
+        const half = Math.abs(wall.thickness) / 2;
+        if (pts.length < 2) return pts;
+        if (half === 0) return pts;
+
+        const leftSide = [];
+        const rightSide = [];
+
+        for (let i = 0; i < pts.length - 1; i++) {
+          const p1 = pts[i];
+          const p2 = pts[i + 1];
+          const dx = p2.x - p1.x;
+          const dy = p2.y - p1.y;
+          const len = Math.hypot(dx, dy) || 1;
+          const nx = -dy / len;
+          const ny = dx / len;
+
+          if (i === 0) {
+            leftSide.push({ x: p1.x + nx * half, y: p1.y + ny * half });
+            rightSide.push({ x: p1.x - nx * half, y: p1.y - ny * half });
+          }
+          leftSide.push({ x: p2.x + nx * half, y: p2.y + ny * half });
+          rightSide.push({ x: p2.x - nx * half, y: p2.y - ny * half });
+        }
+
+        const poly = [...leftSide, ...rightSide.reverse()];
+        poly.push({ x: poly[0].x, y: poly[0].y });
+        return poly;
       }
 
-      function buildDXF(chains, options) {
-        const layer = (options.layer || 'WALLY_2D')
+      function formatCanonicalSDJ(parsed) {
+        const out = [];
+        parsed.chains.forEach((c) => {
+          out.push('[LINE] ' + c.map((p) => p.x + ' ' + p.y).join(' ') + ' T:0');
+        });
+        parsed.walls.forEach((w) => {
+          out.push('[WALL] ' + w.pts.map((p) => p.x + ' ' + p.y).join(' ') + ' T:' + w.thickness);
+        });
+        parsed.circles.forEach((c) => {
+          out.push('[CIRCLE] ' + c.cx + ' ' + c.cy + ' ' + c.r);
+        });
+        parsed.arcs.forEach((a) => {
+          out.push('[ARC] ' + a.cx + ' ' + a.cy + ' ' + a.r + ' ' + a.startAngle + ' ' + a.endAngle);
+        });
+        parsed.texts.forEach((t) => {
+          out.push('[TEXT] ' + t.x + ' ' + t.y + ' T:' + t.height + ' "' + t.value + '"');
+        });
+        return out.join('
+');
+      }
+
+      function buildDXF(parsed, options) {
+        const baseLayer = (options.layer || 'WALLY_2D')
           .toUpperCase()
           .replace(/[^A-Z0-9_-]/g, '_') || 'WALLY_2D';
         const mode = options.mode || 'LINE';
         const closeLoop = Boolean(options.closeLoop);
         const includePoints = Boolean(options.includePoints);
+
+        // Combine standard chains + expanded wall polygons for bounds & geometry
+        const wallPolys = parsed.walls.map(wallToPolygon);
+        const allChains = [...parsed.chains, ...wallPolys];
 
         let minX = Infinity,
           minY = Infinity,
@@ -555,12 +729,16 @@
         let totalVertices = 0;
         let totalLength = 0;
 
-        chains.forEach((chain) => {
+        const expandBounds = (x, y) => {
+          if (x < minX) minX = x;
+          if (y < minY) minY = y;
+          if (x > maxX) maxX = x;
+          if (y > maxY) maxY = y;
+        };
+
+        allChains.forEach((chain) => {
           chain.forEach((p, idx) => {
-            if (p.x < minX) minX = p.x;
-            if (p.y < minY) minY = p.y;
-            if (p.x > maxX) maxX = p.x;
-            if (p.y > maxY) maxY = p.y;
+            expandBounds(p.x, p.y);
             totalVertices++;
             if (idx > 0) {
               const prev = chain[idx - 1];
@@ -576,6 +754,16 @@
           }
         });
 
+        parsed.texts.forEach((t) => expandBounds(t.x, t.y));
+        parsed.circles.forEach((c) => {
+          expandBounds(c.cx - c.r, c.cy - c.r);
+          expandBounds(c.cx + c.r, c.cy + c.r);
+        });
+        parsed.arcs.forEach((a) => {
+          expandBounds(a.cx - a.r, a.cy - a.r);
+          expandBounds(a.cx + a.r, a.cy + a.r);
+        });
+
         if (!Number.isFinite(minX)) {
           minX = minY = maxX = maxY = 0;
         }
@@ -586,6 +774,7 @@
           lines.push(String(val));
         };
 
+        // HEADER
         add(0, 'SECTION');
         add(2, 'HEADER');
         add(9, '$ACADVER');
@@ -604,36 +793,52 @@
         add(30, '0.0');
         add(0, 'ENDSEC');
 
+        // TABLES
         add(0, 'SECTION');
         add(2, 'TABLES');
         add(0, 'TABLE');
         add(2, 'LAYER');
-        add(70, 2);
+        add(70, 4);
+        // Layer 0
         add(0, 'LAYER');
         add(2, '0');
         add(70, 0);
         add(62, 7);
         add(6, 'CONTINUOUS');
+        // Primary Geometry Layer
         add(0, 'LAYER');
-        add(2, layer);
+        add(2, baseLayer);
         add(70, 0);
         add(62, 3);
+        add(6, 'CONTINUOUS');
+        // Wall Layer
+        add(0, 'LAYER');
+        add(2, 'WALLY_WALL');
+        add(70, 0);
+        add(62, 1);
+        add(6, 'CONTINUOUS');
+        // Text Layer
+        add(0, 'LAYER');
+        add(2, 'WALLY_TEXT');
+        add(70, 0);
+        add(62, 2);
         add(6, 'CONTINUOUS');
         add(0, 'ENDTAB');
         add(0, 'ENDSEC');
 
+        // ENTITIES
         add(0, 'SECTION');
         add(2, 'ENTITIES');
 
         let entitiesGenerated = 0;
 
-        chains.forEach((chain) => {
+        const emitChain = (chain, targetLayer, forceClose) => {
           if (chain.length === 0) return;
 
           if (includePoints || chain.length === 1) {
             chain.forEach((p) => {
               add(0, 'POINT');
-              add(8, layer);
+              add(8, targetLayer);
               add(10, p.x.toFixed(6));
               add(20, p.y.toFixed(6));
               add(30, '0.0');
@@ -642,15 +847,16 @@
           }
 
           if (chain.length >= 2) {
+            const shouldClose = Boolean(forceClose || closeLoop);
             if (mode === 'POLYLINE') {
               const alreadyClosed =
                 chain.length > 2 &&
                 chain[0].x === chain[chain.length - 1].x &&
                 chain[0].y === chain[chain.length - 1].y;
-              const flag = closeLoop || alreadyClosed ? 1 : 0;
+              const flag = shouldClose || alreadyClosed ? 1 : 0;
 
               add(0, 'POLYLINE');
-              add(8, layer);
+              add(8, targetLayer);
               add(66, 1);
               add(10, '0.0');
               add(20, '0.0');
@@ -658,25 +864,25 @@
               add(70, flag);
 
               const ptsToEmit =
-                alreadyClosed && closeLoop ? chain.slice(0, -1) : chain;
+                alreadyClosed && shouldClose ? chain.slice(0, -1) : chain;
 
               ptsToEmit.forEach((p) => {
                 add(0, 'VERTEX');
-                add(8, layer);
+                add(8, targetLayer);
                 add(10, p.x.toFixed(6));
                 add(20, p.y.toFixed(6));
                 add(30, '0.0');
               });
 
               add(0, 'SEQEND');
-              add(8, layer);
+              add(8, targetLayer);
               entitiesGenerated++;
             } else {
               for (let i = 0; i < chain.length - 1; i++) {
                 const p1 = chain[i];
                 const p2 = chain[i + 1];
                 add(0, 'LINE');
-                add(8, layer);
+                add(8, targetLayer);
                 add(10, p1.x.toFixed(6));
                 add(20, p1.y.toFixed(6));
                 add(30, '0.0');
@@ -685,12 +891,12 @@
                 add(31, '0.0');
                 entitiesGenerated++;
               }
-              if (closeLoop && chain.length > 2) {
+              if (shouldClose && chain.length > 2) {
                 const first = chain[0];
                 const last = chain[chain.length - 1];
                 if (first.x !== last.x || first.y !== last.y) {
                   add(0, 'LINE');
-                  add(8, layer);
+                  add(8, targetLayer);
                   add(10, last.x.toFixed(6));
                   add(20, last.y.toFixed(6));
                   add(30, '0.0');
@@ -702,6 +908,42 @@
               }
             }
           }
+        };
+
+        parsed.chains.forEach((chain) => emitChain(chain, baseLayer, false));
+        wallPolys.forEach((poly) => emitChain(poly, 'WALLY_WALL', true));
+
+        parsed.circles.forEach((c) => {
+          add(0, 'CIRCLE');
+          add(8, baseLayer);
+          add(10, c.cx.toFixed(6));
+          add(20, c.cy.toFixed(6));
+          add(30, '0.0');
+          add(40, c.r.toFixed(6));
+          entitiesGenerated++;
+        });
+
+        parsed.arcs.forEach((a) => {
+          add(0, 'ARC');
+          add(8, baseLayer);
+          add(10, a.cx.toFixed(6));
+          add(20, a.cy.toFixed(6));
+          add(30, '0.0');
+          add(40, a.r.toFixed(6));
+          add(50, a.startAngle.toFixed(6));
+          add(51, a.endAngle.toFixed(6));
+          entitiesGenerated++;
+        });
+
+        parsed.texts.forEach((t) => {
+          add(0, 'TEXT');
+          add(8, 'WALLY_TEXT');
+          add(10, t.x.toFixed(6));
+          add(20, t.y.toFixed(6));
+          add(30, '0.0');
+          add(40, t.height.toFixed(6));
+          add(1, t.value);
+          entitiesGenerated++;
         });
 
         add(0, 'ENDSEC');
@@ -710,6 +952,7 @@
         const crlf = String.fromCharCode(13, 10);
         return {
           dxf: lines.join(crlf) + crlf,
+          wallPolys,
           stats: {
             minX,
             minY,
@@ -722,9 +965,15 @@
         };
       }
 
-      function renderPreview(chains, stats, closeLoop) {
+      function renderPreview(parsed, wallPolys, stats, closeLoop) {
         viewport.innerHTML = '';
-        if (!chains.length) return;
+        const hasAny =
+          parsed.chains.length ||
+          wallPolys.length ||
+          parsed.texts.length ||
+          parsed.circles.length ||
+          parsed.arcs.length;
+        if (!hasAny) return;
 
         const spanX = Math.max(stats.maxX - stats.minX, 1);
         const spanY = Math.max(stats.maxY - stats.minY, 1);
@@ -737,13 +986,14 @@
 
         viewport.setAttribute('viewBox', vbX + ' ' + vbY + ' ' + vbW + ' ' + vbH);
 
-        const strokeW = Math.max(spanX, spanY) * 0.006;
-        const nodeR = Math.max(spanX, spanY) * 0.009;
+        const strokeW = Math.max(spanX, spanY) * 0.005;
+        const nodeR = Math.max(spanX, spanY) * 0.007;
 
         const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
         g.setAttribute('transform', 'scale(1, -1)');
 
-        const axisLen = Math.max(spanX, spanY) * 0.05;
+        // Origin crosshair (0,0)
+        const axisLen = Math.max(spanX, spanY) * 0.045;
         const originX = document.createElementNS('http://www.w3.org/2000/svg', 'line');
         originX.setAttribute('x1', -axisLen);
         originX.setAttribute('y1', 0);
@@ -762,7 +1012,20 @@
         originY.setAttribute('stroke-width', strokeW * 0.75);
         g.appendChild(originY);
 
-        chains.forEach((chain) => {
+        // Render [WALL] polygons
+        wallPolys.forEach((poly) => {
+          if (poly.length < 2) return;
+          const ptsStr = poly.map((p) => p.x + ',' + p.y).join(' ');
+          const el = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+          el.setAttribute('points', ptsStr);
+          el.setAttribute('fill', 'rgba(248, 113, 113, 0.16)');
+          el.setAttribute('stroke', '#f87171');
+          el.setAttribute('stroke-width', strokeW * 1.1);
+          g.appendChild(el);
+        });
+
+        // Render [LINE] / [POLY] chains
+        parsed.chains.forEach((chain) => {
           if (chain.length >= 2) {
             const ptsStr = chain.map((p) => p.x + ',' + p.y).join(' ');
             const el = document.createElementNS(
@@ -788,17 +1051,43 @@
           });
         });
 
+        // Render [CIRCLE]
+        parsed.circles.forEach((c) => {
+          const el = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          el.setAttribute('cx', c.cx);
+          el.setAttribute('cy', c.cy);
+          el.setAttribute('r', c.r);
+          el.setAttribute('fill', 'none');
+          el.setAttribute('stroke', '#2dd4bf');
+          el.setAttribute('stroke-width', strokeW);
+          g.appendChild(el);
+        });
+
+        // Render [TEXT] labels (un-flip Y locally so letters read upright)
+        parsed.texts.forEach((t) => {
+          const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          txt.setAttribute('x', t.x);
+          txt.setAttribute('y', -t.y);
+          txt.setAttribute('transform', 'scale(1, -1)');
+          txt.setAttribute('fill', '#fde047');
+          txt.setAttribute('font-family', 'ui-monospace, Menlo, monospace');
+          txt.setAttribute('font-size', Math.max(t.height * 4.5, Math.max(spanX, spanY) * 0.022));
+          txt.textContent = t.value;
+          g.appendChild(txt);
+        });
+
         viewport.appendChild(g);
       }
 
       function runConversion() {
         try {
-          const chains = parseSDJ(sdjInput.value);
-          if (!chains.length) {
-            throw new Error('No valid coordinate pairs found.');
+          const parsed = parseSDJ(sdjInput.value);
+          const totalChains = parsed.chains.length + parsed.walls.length;
+          if (!totalChains && !parsed.texts.length && !parsed.circles.length && !parsed.arcs.length) {
+            throw new Error('No valid SDJ entities found.');
           }
 
-          const res = buildDXF(chains, {
+          const res = buildDXF(parsed, {
             layer: layerNameInput.value,
             mode: entityModeSelect.value,
             closeLoop: closeLoopCheck.checked,
@@ -809,11 +1098,13 @@
           entityCount.textContent = res.stats.entitiesGenerated + ' ENTITIES';
           vertexReadout.textContent =
             res.stats.totalVertices +
-            ' VERTICES (' +
-            chains.length +
-            ' CHAIN' +
-            (chains.length > 1 ? 'S' : '') +
-            ')';
+            ' VERTICES | ' +
+            parsed.chains.length +
+            ' LINE | ' +
+            parsed.walls.length +
+            ' WALL | ' +
+            parsed.texts.length +
+            ' TEXT';
           boundsReadout.textContent =
             'BOUNDS: X[' +
             res.stats.minX +
@@ -826,17 +1117,19 @@
             ']';
           lengthReadout.textContent = 'TOTAL PATH: ' + res.stats.totalLength.toFixed(4);
 
-          renderPreview(chains, res.stats, closeLoopCheck.checked);
+          renderPreview(parsed, res.wallPolys, res.stats, closeLoopCheck.checked);
 
           statusBar.classList.remove('error');
           statusBar.textContent =
             'Converted ' +
             res.stats.totalVertices +
-            ' vertices across ' +
-            chains.length +
-            ' chains into ' +
+            ' vertices, ' +
+            parsed.walls.length +
+            ' walls, and ' +
+            parsed.texts.length +
+            ' text labels into ' +
             res.stats.entitiesGenerated +
-            ' DXF entities (R12 ASCII).';
+            ' DXF entities.';
         } catch (err) {
           statusBar.classList.add('error');
           statusBar.textContent = 'Parse Error: ' + err.message;
@@ -848,9 +1141,8 @@
 
       document.getElementById('btnNormalize').addEventListener('click', () => {
         try {
-          const chains = parseSDJ(sdjInput.value);
-          if (!chains.length) throw new Error('Nothing to format.');
-          sdjInput.value = formatCanonicalSDJ(chains);
+          const parsed = parseSDJ(sdjInput.value);
+          sdjInput.value = formatCanonicalSDJ(parsed);
           runConversion();
         } catch (err) {
           statusBar.classList.add('error');
@@ -860,9 +1152,13 @@
 
       document.getElementById('btnSample').addEventListener('click', () => {
         sdjInput.value =
-          '[LINE] -6 102 -6 114 198 114 198 44 T:0\n' +
-          '[LINE] 198 18 198 -6 -6 -6 -6 72 T:0\n' +
-          '[LINE] 0 0 6 0 6 6 0 6 0 0 T:0';
+          '[LINE] -6 102 -6 114 198 114 198 44 T:0
+' +
+          '[WALL] -24 116 -24 -42 T:36
+' +
+          '[LINE] 95 0 119 0 119 16 95 16 95 0 T:0
+' +
+          '[TEXT] 95 18 T:0.5 "DRESSER"';
         runConversion();
       });
 
@@ -905,8 +1201,8 @@
 
       document.getElementById('btnCopySdj').addEventListener('click', () => {
         try {
-          const chains = parseSDJ(sdjInput.value);
-          const clean = formatCanonicalSDJ(chains);
+          const parsed = parseSDJ(sdjInput.value);
+          const clean = formatCanonicalSDJ(parsed);
           if (!clean) return;
           navigator.clipboard?.writeText(clean);
           statusBar.classList.remove('error');
