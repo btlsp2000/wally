@@ -313,7 +313,7 @@
   <div class="meta-strip">
     <div class="meta-inner">
       <span>ENGINE: WALLY-CORE STANDALONE</span>
-      <span>INPUT: SDJ / JSON / TUPLES</span>
+      <span>INPUT: WALLY SDJ ([LINE]...T:0) / JSON / TUPLES</span>
       <span>OUTPUT: ASCII .DXF + VECTOR PREVIEW</span>
     </div>
   </div>
@@ -324,14 +324,10 @@
       <section class="panel accent-teal">
         <div class="panel-head">
           <span class="panel-title">01 // SDJ Coordinate Input</span>
-          <span class="panel-sub">SPACE OR COMMA DELIMITED</span>
+          <span class="panel-sub">WALLY SDJ / JSON / PAIRS</span>
         </div>
 
-        <textarea id="sdjInput" spellcheck="false" placeholder="Enter SDJ string, JSON array, or X,Y pairs...
-Examples:
-[[0,0],[100,0],[100,50],[0,50],[0,0]]
-0 0  100 0  100 50  0 50  0 0
-[0,0, 48,0, 48,36, 0,36]">[[0,0],[100,0],[100,50],[0,50],[0,0]]</textarea>
+        <textarea id="sdjInput" spellcheck="false" placeholder="Paste Wally SDJ ([LINE] x1 y1 x2 y2 ... T:0), JSON array, or X Y pairs...">[LINE] -6 102 -6 114 198 114 198 44 T:0 [LINE] 198 18 198 -6 -6 -6 -6 72 T:0 [LINE] 0 0 6 0 6 6 0 6 0 0 T:0</textarea>
 
         <div class="opt-row">
           <label>
@@ -422,19 +418,62 @@ Examples:
       const viewport = document.getElementById('viewport');
 
       /**
-       * Parses Wally SDJ strings, nested JSON arrays, flat numeric lists,
-       * or whitespace/comma delimited coordinate pairs into [{x, y}, ...].
-       * Supports multi-polyline breaks via ";" or blank lines.
+       * Parses:
+       * 1. Native Wally SDJ strings: [LINE] x1 y1 x2 y2 ... T:0 [POLY] ... T:1
+       * 2. Strict JSON arrays (nested chains, [[x,y]], [{x,y}], or flat [x,y,...])
+       * 3. Delimited X Y pairs separated by whitespace, commas, semicolons, or blank lines
        */
       function parseSDJ(raw) {
         const text = (raw || '').trim();
         if (!text) return [];
 
-        // 1. Try strict JSON parse first
+        // 1. Native Wally SDJ command blocks: [LINE] ... T:0 / [POLY] ... T:1 / [PLINE] ...
+        if (/\[(LINE|POLY|PLINE|POINT)\]/i.test(text) || /T:\s*[01]/i.test(text)) {
+          const chains = [];
+          // Split on [LINE]/[POLY]/[PLINE]/[POINT] tags or T:0/T:1 terminators
+          const blocks = text.split(/(?=\[(?:LINE|POLY|PLINE|POINT)\])|T:\s*[01]/i);
+
+          for (const block of blocks) {
+            const trimmed = block.trim();
+            if (!trimmed) continue;
+
+            // Detect entity tag if present
+            const tagMatch = trimmed.match(/^\[(LINE|POLY|PLINE|POINT)\]/i);
+            const tag = tagMatch ? tagMatch[1].toUpperCase() : 'LINE';
+
+            // Check if block explicitly had T:1 (closed)
+            const body = trimmed
+              .replace(/^\[(LINE|POLY|PLINE|POINT)\]/i, '')
+              .replace(/[\[\]\(\)\{\},]/g, ' ')
+              .trim();
+
+            if (!body) continue;
+
+            const tokens = body.split(/\s+/).filter(Boolean);
+            const nums = tokens.map(Number);
+
+            if (nums.some((n) => !Number.isFinite(n))) {
+              throw new Error(`Invalid coordinate token in ${tag} block.`);
+            }
+            if (nums.length % 2 !== 0) {
+              throw new Error(`Odd coordinate count (${nums.length}) in ${tag} block.`);
+            }
+
+            const pts = [];
+            for (let i = 0; i < nums.length; i += 2) {
+              pts.push({ x: nums[i], y: nums[i + 1] });
+            }
+            if (pts.length > 0) {
+              chains.push(pts);
+            }
+          }
+          return chains;
+        }
+
+        // 2. Strict JSON parse
         try {
           const parsed = JSON.parse(text);
           if (Array.isArray(parsed)) {
-            // Array of polylines: [[[x,y],[x,y]], [[x,y],[x,y]]]
             if (
               parsed.length > 0 &&
               Array.isArray(parsed[0]) &&
@@ -449,7 +488,6 @@ Examples:
                 )
                 .filter((chain) => chain.length > 0);
             }
-            // Array of [x, y] pairs: [[x,y], [x,y]]
             if (parsed.length > 0 && Array.isArray(parsed[0])) {
               const pts = parsed
                 .filter((pt) => Array.isArray(pt) && pt.length >= 2)
@@ -457,14 +495,12 @@ Examples:
                 .filter((pt) => Number.isFinite(pt.x) && Number.isFinite(pt.y));
               return pts.length ? [pts] : [];
             }
-            // Array of {x, y} objects
             if (parsed.length > 0 && typeof parsed[0] === 'object' && parsed[0] !== null) {
               const pts = parsed
                 .map((pt) => ({ x: Number(pt.x), y: Number(pt.y) }))
                 .filter((pt) => Number.isFinite(pt.x) && Number.isFinite(pt.y));
               return pts.length ? [pts] : [];
             }
-            // Flat numeric array: [x1, y1, x2, y2, ...]
             if (parsed.length >= 2 && typeof parsed[0] === 'number') {
               const pts = [];
               for (let i = 0; i + 1 < parsed.length; i += 2) {
@@ -476,11 +512,10 @@ Examples:
             }
           }
         } catch (_) {
-          // Fall through to flexible SDJ / delimiter parser
+          // Fall through to generic tuple parser
         }
 
-        // 2. Flexible SDJ / whitespace / comma / bracket parser
-        // Split chains on semicolons or double newlines
+        // 3. Generic whitespace / comma / semicolon / blank-line tuple parser
         const rawChains = text.split(/;|
 ?
 \s*
@@ -516,19 +551,12 @@ Examples:
       }
 
       /**
-       * Formats coordinate chains back into canonical Wally SDJ notation.
+       * Formats coordinate chains into native Wally SDJ ([LINE] x1 y1 x2 y2 ... T:0).
        */
       function formatCanonicalSDJ(chains) {
         if (!chains.length) return '';
-        if (chains.length === 1) {
-          return (
-            '[' +
-            chains[0].map((p) => `[${p.x},${p.y}]`).join(' ') +
-            ']'
-          );
-        }
         return chains
-          .map((c) => '[' + c.map((p) => `[${p.x},${p.y}]`).join(' ') + ']')
+          .map((c) => '[LINE] ' + c.map((p) => `${p.x} ${p.y}`).join(' ') + ' T:0')
           .join('
 ');
       }
@@ -544,7 +572,6 @@ Examples:
         const closeLoop = Boolean(options.closeLoop);
         const includePoints = Boolean(options.includePoints);
 
-        // Compute bounding box
         let minX = Infinity,
           minY = Infinity,
           maxX = -Infinity,
@@ -602,19 +629,17 @@ Examples:
         add(30, '0.0');
         add(0, 'ENDSEC');
 
-        // TABLES SECTION (Layer definition)
+        // TABLES SECTION
         add(0, 'SECTION');
         add(2, 'TABLES');
         add(0, 'TABLE');
         add(2, 'LAYER');
         add(70, 2);
-        // Layer 0
         add(0, 'LAYER');
         add(2, '0');
         add(70, 0);
         add(62, 7);
         add(6, 'CONTINUOUS');
-        // Target Layer
         add(0, 'LAYER');
         add(2, layer);
         add(70, 0);
@@ -674,7 +699,6 @@ Examples:
               add(8, layer);
               entitiesGenerated++;
             } else {
-              // LINE segments
               for (let i = 0; i < chain.length - 1; i++) {
                 const p1 = chain[i];
                 const p2 = chain[i + 1];
@@ -744,15 +768,14 @@ Examples:
 
         viewport.setAttribute('viewBox', `${vbX} ${vbY} ${vbW} ${vbH}`);
 
-        const strokeW = Math.max(spanX, spanY) * 0.008;
-        const nodeR = Math.max(spanX, spanY) * 0.014;
+        const strokeW = Math.max(spanX, spanY) * 0.006;
+        const nodeR = Math.max(spanX, spanY) * 0.009;
 
-        // Flip Y for North-Up CAD orientation
         const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
         g.setAttribute('transform', 'scale(1, -1)');
 
         // Origin crosshair (0,0)
-        const axisLen = Math.max(spanX, spanY) * 0.06;
+        const axisLen = Math.max(spanX, spanY) * 0.05;
         const originX = document.createElementNS('http://www.w3.org/2000/svg', 'line');
         originX.setAttribute('x1', -axisLen);
         originX.setAttribute('y1', 0);
@@ -823,7 +846,7 @@ Examples:
           renderPreview(chains, stats, closeLoopCheck.checked);
 
           statusBar.classList.remove('error');
-          statusBar.textContent = `Converted ${stats.totalVertices} vertices into ${stats.entitiesGenerated} DXF entities (R12 ASCII).`;
+          statusBar.textContent = `Converted ${stats.totalVertices} vertices across ${chains.length} chains into ${stats.entitiesGenerated} DXF entities (R12 ASCII).`;
         } catch (err) {
           statusBar.classList.add('error');
           statusBar.textContent = `Parse Error: ${err.message}`;
@@ -831,6 +854,9 @@ Examples:
       }
 
       document.getElementById('btnConvert').addEventListener('click', runConversion);
+
+      // Auto-convert on paste or typing
+      sdjInput.addEventListener('paste', () => setTimeout(runConversion, 10));
 
       document.getElementById('btnNormalize').addEventListener('click', () => {
         try {
@@ -846,9 +872,9 @@ Examples:
 
       document.getElementById('btnSample').addEventListener('click', () => {
         sdjInput.value =
-          '[[0,0] [100,0] [100,50] [0,50] [0,0]]
-
-[[20,18] [72,26] [100,50]]';
+          '[LINE] -6 102 -6 114 198 114 198 44 T:0
+[LINE] 198 18 198 -6 -6 -6 -6 72 T:0
+[LINE] 0 0 6 0 6 6 0 6 0 0 T:0';
         runConversion();
       });
 
@@ -896,19 +922,17 @@ Examples:
           if (!clean) return;
           navigator.clipboard?.writeText(clean);
           statusBar.classList.remove('error');
-          statusBar.textContent = 'Canonical SDJ string copied to clipboard.';
+          statusBar.textContent = 'Canonical Wally SDJ string copied to clipboard.';
         } catch (err) {
           statusBar.classList.add('error');
           statusBar.textContent = `Copy Error: ${err.message}`;
         }
       });
 
-      // Live re-convert on option toggle
       [layerNameInput, entityModeSelect, closeLoopCheck, includePointsCheck].forEach(
         (el) => el.addEventListener('change', runConversion)
       );
 
-      // Initial render
       runConversion();
     })();
   </script>
