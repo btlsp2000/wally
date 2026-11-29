@@ -76,6 +76,22 @@
       color: #0284c7;
       margin-top: 2rem;
     }
+
+    /* Diagram Container */
+    .diagram-box {
+      margin: 1.5rem 0;
+      padding: 1rem;
+      background-color: #fafafa;
+      border: 1px solid #eaeaea;
+    }
+
+    .diagram-caption {
+      margin-top: 0.5rem;
+      margin-bottom: 0;
+      font-size: 0.82rem;
+      color: #666;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
   </style>
 </head>
 <body>
@@ -104,6 +120,42 @@
     <h2>II. The Illusion of Mechanics</h2>
     <p>WE LOOK PAST SHOT MECHANICS, seeing them as devoid of real importance. When we rely on spectacular mechanical saves, we are merely confessing a failure in anticipation.</p>
     <p>The total play is to be orchestrated delicately, with our intent focused solely on constructing the optimally best of ease and easy scenarios. Every stroke becomes a calculated placement, designed to render the next shot effortless. Through a flawless mapping of positions, shots, and placements, mechanical heroics dissolve into obsolescence. The true calculus lies in anticipating the variables so beautifully that the sequence practically resolves itself.</p>
+
+    <div class="diagram-box">
+      <svg viewBox="0 0 320 176" width="100%" height="auto" role="img" aria-label="Alvin's Pool Drill diagram showing cue ball shooting straight into object ball toward upper-right corner pocket with no post-contact path">
+        <defs>
+          <marker id="arrow-cb" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+            <polygon points="0 0, 7 3.5, 0 7" fill="#111" />
+          </marker>
+          <marker id="arrow-ob" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+            <polygon points="0 0, 7 3.5, 0 7" fill="#0284c7" />
+          </marker>
+        </defs>
+        <!-- Table Frame & Bed (2:1 ratio, 100" x 50" scale) -->
+        <rect x="6" y="6" width="308" height="164" rx="6" fill="#222" />
+        <rect x="16" y="16" width="288" height="144" fill="#fff" stroke="#333" stroke-width="1.5" />
+        <!-- 6 Pockets -->
+        <circle cx="18" cy="18" r="8" fill="#222" />
+        <circle cx="160" cy="15" r="7" fill="#222" />
+        <circle cx="302" cy="18" r="8" fill="#222" />
+        <circle cx="18" cy="158" r="8" fill="#222" />
+        <circle cx="160" cy="161" r="7" fill="#222" />
+        <circle cx="302" cy="158" r="8" fill="#222" />
+        <!-- Label -->
+        <text x="64" y="76" font-family="ui-monospace, Menlo, monospace" font-size="11" font-weight="700" fill="#444" letter-spacing="1">CUE BALL</text>
+        <!-- Cue Ball (Left) -->
+        <circle cx="72" cy="106" r="6" fill="#fff" stroke="#111" stroke-width="2" />
+        <!-- Shot Line CB -> OB -->
+        <line x1="80" y1="104" x2="212" y2="86" stroke="#111" stroke-width="1.8" marker-end="url(#arrow-cb)" />
+        <!-- Object Ball (Upper Right Approach) -->
+        <circle cx="222" cy="84" r="6" fill="#0284c7" stroke="#111" stroke-width="1.5" />
+        <!-- OB Line into Upper-Right Pocket -->
+        <line x1="229" y1="78" x2="291" y2="27" stroke="#0284c7" stroke-width="1.8" stroke-dasharray="4 2" marker-end="url(#arrow-ob)" />
+      </svg>
+      <p class="diagram-caption">FIG. 1 — ALVIN'S POOL DRILL: THE FALLACY. Linear pocket trajectory with zero mapped post-contact tangent line or landing zone.</p>
+    </div>
+
+    <p>Consider the standard practice routine: a player sets a cue ball on the left side of the bed and drives it straight into an object ball toward the upper-right corner pocket. Alvin is intent on making balls, concluding that shot-making is pool. On that diagram, the line ends at the pocket. There is no tangent line mapped after contact, no speed control, and no landing zone plotted for the next ball in the series. Concluding that shot-making is pool is a fundamental fallacy. Pocketing a ball in isolation is target practice; real table play begins with Priority 1 position—controlling where the cue ball arrives after contact so the inning continues seamlessly toward the 8-ball.</p>
 
     <h2>III. The Obsolescence of Defense</h2>
     <p>WE ALLOW THE IDEA OF defensive placement to quietly fade away. A reactive safety shot is a concession—a whispered admission that our geometric pathways have collapsed and control has slipped through our fingers.</p>
