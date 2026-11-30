@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>WALLY V1.0.15 | THE RENO/KLAMATH ENGINE</title>
+    <script src="https://unpkg.com/jspdf@latest/dist/jspdf.umd.min.js"></script>
+    <style>
+        :root { --bg: #222; --cad-bg: #121212; --cmd-bg: #333; --accent: #61afef; --text: #eee; --dim: #888; --sel: #98c379; --print: #e5c07b; --tb: #c678dd; }
+        body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Consolas', monospace; display: flex; flex-direction: column; height: 100vh; overflow: hidden; user-select: none; }
+        
+        #toolbar { height: 40px; background: #2c2c2c; border-bottom: 1px solid #444; display: flex; align-items: center; padding: 0 10px; gap: 5px; flex-shrink: 0; z-index: 1000; position: relative; }
+        .menu-btn { cursor: pointer; color: var(--accent); font-size: 20px; font-weight: bold; padding: 0 5px; }
+        
+        #workspace { flex-grow: 1; display: flex; position: relative; overflow: hidden; }
+        #sidebar { width: 260px; background: #252526; border-right: 1px solid #444; display: flex; flex-direction: column; z-index: 2; overflow-y: auto; }
+        #canvas-area { flex-grow: 1; position: relative; background: var(--cad-bg); cursor: crosshair; }
+        
+        #cmd-bar { height: 30px; background: var(--cmd-bg); border-top: 1px solid #555; display: flex; align-items: center; padding: 0 5px; font-size: 12px; flex-shrink: 0; }
+        
+        button { background: #444; border: 1px solid #555; color: #ddd; padding: 4px 8px; font-family: inherit; font-size: 11px; cursor: pointer; transition: 0.2s; }
+        button:hover { background: #555; border-color: var(--accent); }
+        button.highlight { color: #222; background: var(--print); border-color: #d19a66; font-weight: bold; }
+        button.highlight:hover { background: #d19a66; }
+        button.tb-btn { color: var(--tb); border-color: var(--tb); width: 100%; margin-top: 5px; font-weight: bold; }
+        button.tb-btn:hover { background: var(--tb); color: #000; }
+        
+        .panel { padding: 10px; border-bottom: 1px solid #333; }
+        .panel-title { font-size: 11px; font-weight: bold; color: var(--accent); margin-bottom: 8px; text-transform: uppercase; }
+        .control-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; gap: 5px; }
+        
+        input, select, textarea { background: #111; border: 1px solid #444; color: var(--accent); padding: 4px; font-family: inherit; font-size: 11px; width: 100%; box-sizing: border-box; }
+        
+        #nice-title { position: fixed; background: #1e1e1e; color: var(--accent); border: 1px solid #444; padding: 5px 8px; font-family: monospace; font-size: 11px; font-weight: bold; pointer-events: none; z-index: 10000; display: none; box-shadow: 2px 2px 5px rgba(0,0,0,0.8); }
+        .list-row { padding: 4px; border-bottom: 1px solid #333; font-size: 11px; cursor: pointer; display: flex; justify-content: space-between; }
+        .list-row:hover { background: #333; }
+        .list-row.selected { background: #444; border-left: 3px solid var(--sel); }
+        .del-btn { color: #e06c75; background: none; border: none; cursor: pointer; padding: 0 4px; font-weight: bold; }
+        .del-btn:hover { color: #fff; background: #e06c75; }
+
+        /* =========================================
+           WALLYCAD PRINT/PDF EXPORT RULES
+           Strict monochrome for Washoe/Klamath
+           ========================================= */
+        @media print {
+            @page { size: 8.5in 11in; margin: 0; }
+            body { background: white !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            #toolbar, #sidebar, #cmd-bar, #nice-title { display: none !important; }
+            #workspace { 
+                position: absolute; top: 0; left: 0; 
+                width: 8.5in; height: 11in; 
+                margin: 0; padding: 0.25in; 
+                display: block; background: white !important; 
+                box-sizing: border-box;
+            }
+            #canvas-area { width: 100%; height: 100%; background: white !important; }
+            canvas { background: white !important; }
+        }
+    </style>
+</head>
+<body>
+    <div id="toolbar">
+        <div class="menu-btn" onclick="log('MENU')">☰</div>
+        <span style="font-weight:bold; color:var(--accent); margin-right:10px;">WALLY v1.0.15</span>
+        <button onclick="fileNew()">NEW</button>
+        <button onclick="fileSave()">SAVE</button>
+        <button onclick="fileLoad()">LOAD</button>
+        <span style="width:1px; height:20px; background:#444; margin:0 5px;"></span>
+        <button onclick="exec('WALL')">WALL</button>
+        <button onclick="exec('LINE')">LINE</button>
+        <button onclick="exec('CIRCLE')">CIRCLE</button>
+        <button onclick="exec('TEXT')" style="color: var(--tb); border-color: var(--tb);">TEXT</button>
+        <span style="width:1px; height:20px; background:#444; margin:0 5px;"></span>
+        <button onclick="centerView()">ZOOM E</button>
+        <button onclick="exec('HAL')">HAL VIEW</button>
+        <button class="highlight" onclick="printPDF()" style="margin-left:auto;">PRINT PDF</button>
+    </div>
+
+    <div id="workspace">
+        <div id="sidebar">
+            <div class="panel">
+                <div class="panel-title" style="color:var(--print);">JSON PROTOCOL</div>
+                <div class="control-row">
+                    <button onclick="exportJSON()" style="flex:1;">EXPORT .WALLY</button>
+                    <button onclick="importJSON()" style="flex:1;">IMPORT .WALLY</button>
+                </div>
+            </div>
+            
+            <div class="panel">
+                <div class="panel-title">PROPERTIES</div>
+                <div class="control-row">
+                    <span style="font-size:10px; color:#888; width: 40px;">Type</span>
+                    <select id="prop-type" onchange="updateProp()">
+                        <option value="WALL">Wall</option>
+                        <option value="LINE">Line</option>
+                        <option value="CIRCLE">Circle</option>
+                        <option value="TEXT">Text</option>
+                    </select>
+                </div>
+                <div class="control-row">
+                    <span id="label-thick" style="font-size:10px; color:#888; width: 40px;">Width</span>
+                    <input id="prop-thick" type="number" step="0.1" oninput="updateProp()">
+                </div>
+                <div class="control-row" id="text-input-container">
+                    <span style="font-size:10px; color:#888; width: 40px;">Text</span>
+                    <input id="prop-text" type="text" oninput="updateProp()" placeholder="String value...">
+                </div>
+                <textarea id="prop-geo" style="height:120px; margin-top: 5px;" oninput="updateProp()" placeholder="X,Y coords..."></textarea>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title" style="color: var(--tb);">TITLE BLOCK DATA</div>
+                <div class="control-row"><span style="font-size:10px; color:#888; width: 40px;">Proj</span><input id="tb-project" type="text" value="605 NIXON AVE, RENO NV"></div>
+                <div class="control-row"><span style="font-size:10px; color:#888; width: 40px;">APN</span><input id="tb-apn" type="text" value="011-202-07"></div>
+                <div class="control-row"><span style="font-size:10px; color:#888; width: 40px;">Zone</span><input id="tb-zone" type="text" value="MF-14 / 4,792 SQ FT"></div>
+                <div class="control-row"><span style="font-size:10px; color:#888; width: 40px;">Title</span><input id="tb-title" type="text" value="PRELIMINARY SITE PLAN"></div>
+                <div class="control-row"><span style="font-size:10px; color:#888; width: 40px;">Scale</span><input id="tb-scale" type="text" value="1&quot; = 10'"></div>
+                <button class="tb-btn" onclick="generateTitleBlock()">PLOT TITLE BLOCK</button>
+                <button class="tb-btn" onclick="plotMarginData()" style="color: #98c379; border-color: #98c379;">PLOT MARGIN DATA</button>
+            </div>
+            
+            <div class="panel" style="flex-grow:1; display:flex; flex-direction:column;">
+                <div class="panel-title">ENTITIES</div>
+                <div id="ent-list" style="overflow-y:auto; flex-grow:1;"></div>
+            </div>
+        </div>
+        
+        <div id="canvas-area"><canvas id="canvas"></canvas></div>
+    </div>
+
+    <div id="cmd-bar">
+        <span id="cmd-prompt">COMMAND:</span>
+        <input id="cmd-input" type="text" autocomplete="off" style="width: 300px; margin-left: 5px; background: #222; border: 1px solid #444;">
+        <span id="cmd-history" style="color:#666; margin-left:10px;"></span>
+    </div>
+    
+    <input type="file" id="protocol-input" style="display:none" onchange="handleProtocol(this)">
+
+<script>
+// ==========================================
+// CORE STATE & MATH ENGINE
+// ==========================================
+let state = { ents: [], view: { x: 0, y: 0, scale: 5, panStart: null }, mouse: { worldX: 0, worldY: 0 }, osnap: null };
+
+class M { 
+    constructor(x,y){this.x=x;this.y=y} 
+    add(v){return new M(this.x+v.x,this.y+v.y)} 
+    sub(v){return new M(this.x-v.x,this.y-v.y)} 
+    mul(s){return new M(this.x*s,this.y*s)} 
+    div(s){return new M(this.x/s,this.y/s)} 
+    cross(v){return (this.x*v.y)-(this.y*v.x)} 
+    dot(v){return (this.x*v.x)+(this.y*v.y)} 
+    mag(){return Math.sqrt(this.x**2+this.y**2)} 
+    norm(){const m=this.mag();return m===0?new M(0,0):this.div(m)} 
+    perp(){return new M(-this.y,this.x)} 
+}
+
+function VIA(P1,v1,P2,v2,th){ 
+    const det=v1.cross(v2); if(Math.abs(det)<1e-9)return null; 
+    const t=(P2.sub(P1).x*v2.y-P2.sub(P1).y*v2.x)/det; 
+    const I=P1.add(v1.mul(t)); 
+    const mv=v1.mul(-1).add(v2).norm(); 
+    let sm=(th/2)/Math.sqrt(Math.max(0,1-v1.mul(-1).dot(mv)**2)); 
+    if(sm>th*5)sm=th*5; 
+    return {I, In:I.add(mv.mul(sm)), Out:I.sub(mv.mul(sm)), Turn:det>0?'L':'R'}; 
+}
+
+function parseBlocks(txt) { 
+    let blocks = []; let current = []; 
+    txt.split('\n').forEach(l => { 
+        const p = l.trim().replace(/,/g, ' ').split(/\s+/); 
+        if (p.length >= 2) { 
+            let x=parseFloat(p[0]),y=parseFloat(p[1]); 
+            if(!isNaN(x)&&!isNaN(y)) current.push(new M(x,y)); 
+        } else if (current.length > 0) { 
+            blocks.push(current); current=[]; 
+        } 
+    }); 
+    if(current.length>0) blocks.push(current); 
+    return blocks; 
+}
+
+function ComputeGeometry(pts, th) { 
+    if(pts.length<2)return null; const j=[]; 
+    for(let i=0;i<pts.length;i++){ 
+        let pp=i===0?null:pts[i-1], pn=i===pts.length-1?null:pts[i+1], vin, vout, res; 
+        if(pp) vin=pts[i].sub(pp).norm(); if(pn) vout=pn.sub(pts[i]).norm(); 
+        if(pp&&pn){ 
+            const v=VIA(pp,vin,pts[i],vout,th); 
+            if(v) res=v.Turn==='L'?{L:v.In,R:v.Out}:{L:v.Out,R:v.In}; 
+            else{const p=vin.perp(); res={L:pts[i].add(p.mul(th/2)),R:pts[i].sub(p.mul(th/2))}} 
+        } else if(!pp){const p=vout.perp(); res={L:pts[i].add(p.mul(th/2)),R:pts[i].sub(p.mul(th/2))}} 
+        else{const p=vin.perp(); res={L:pts[i].add(p.mul(th/2)),R:pts[i].sub(p.mul(th/2))}} 
+        j.push(res); 
+    } return {points:pts, joints:j}; 
+}
+
+// ==========================================
+// INITIALIZATION & EVENT LISTENERS
+// ==========================================
+window.onload=()=>{ 
+    resize(); window.addEventListener('resize',resize); 
+    const cvs=document.getElementById('canvas'); 
+    cvs.addEventListener('mousedown',onDown); 
+    window.addEventListener('mousemove',onMove); 
+    window.addEventListener('mouseup',onUp); 
+    cvs.addEventListener('wheel',onWheel); 
+    document.getElementById('cmd-input').addEventListener('keydown',e=>{
+        if(e.key==='Enter'){exec(e.target.value);e.target.value='';}
+    }); 
+    log("WALLY V1.0.15 READY."); 
+};
+
+function log(txt){document.getElementById('cmd-history').innerText=txt;}
+
+function exec(c){ 
+    const cmd=c.trim().toUpperCase(); 
+    if(cmd==='WALL') createEnt('WALL',"0,0\n20,0",5); 
+    else if(cmd==='LINE') createEnt('LINE',"0,0\n20,0",0); 
+    else if(cmd==='CIRCLE') createEnt('CIRCLE',"0,0",5); 
+    else if(cmd==='TEXT') createEnt('TEXT', "0,0", 1.5, "TEXT");
+    else if(cmd==='HAL') { document.body.classList.toggle('hal-mode'); draw(); }
+    else log("UNKNOWN COMMAND");
+}
+
+// ==========================================
+// RENDERING & INTERACTION
+// ==========================================
+function draw(){    
+    const cvs=document.getElementById('canvas'); 
+    const ctx=cvs.getContext('2d'); 
+    const isPrint = document.body.classList.contains('print-mode');
+    
+    ctx.fillStyle = isPrint ? '#ffffff' : (document.body.classList.contains('hal-mode') ? '#000' : '#121212'); 
+    ctx.fillRect(0,0,cvs.width,cvs.height);    
+    ctx.save(); 
+    ctx.translate(state.view.x,state.view.y); 
+    ctx.scale(state.view.scale,-state.view.scale);    
+    
+    state.ents.forEach(ent=>{        
+        const isSel=state.selection===ent; 
+        const col=isPrint ? '#000000' : (isSel?'#98c379':(document.body.classList.contains('hal-mode')?'red':'#fff'));        
+        const blocks = parseBlocks(ent.geo);        
+        
+        blocks.forEach(pts => {            
+            if(ent.type==='CIRCLE'){ 
+                ctx.strokeStyle=col; ctx.lineWidth=1/state.view.scale; 
+                ctx.beginPath(); ctx.arc(pts[0].x,pts[0].y,ent.thick,0,Math.PI*2); ctx.stroke(); 
+                return; 
+            }
+            if(ent.type==='TEXT'){
+                ctx.save();
+                ctx.translate(pts[0].x, pts[0].y);
+                ctx.scale(1, -1); // Flip Y so text reads upright
+                ctx.fillStyle = col;
+                ctx.font = (ent.thick || 1.5) + "px Consolas";
+                ctx.fillText(ent.text || "TEXT", 0, 0);
+                ctx.restore();
+                return;
+            }            
+            if(ent.thick>0 && ent.type==='WALL'){                
+                const geo=ComputeGeometry(pts,ent.thick); if(!geo)return; 
+                ctx.strokeStyle=col; ctx.lineWidth=1/state.view.scale;                
+                const dp=(a)=>{ctx.beginPath();a.forEach((p,i)=>i===0?ctx.moveTo(p.x,p.y):ctx.lineTo(p.x,p.y));ctx.stroke();};                
+                dp(geo.joints.map(j=>j.L)); dp(geo.joints.map(j=>j.R));            
+            } else {                
+                ctx.strokeStyle=col; ctx.lineWidth=1/state.view.scale; 
+                ctx.beginPath(); pts.forEach((p,i)=>i===0?ctx.moveTo(p.x,p.y):ctx.lineTo(p.x,p.y)); ctx.stroke();            
+            }        
+        });    
+    });    
+    if(state.osnap && !isPrint){ 
+        ctx.strokeStyle='yellow'; ctx.lineWidth=2/state.view.scale; 
+        let s=6/state.view.scale; ctx.strokeRect(state.osnap.x-s/2,state.osnap.y-s/2,s,s); 
+    }    
+    ctx.restore();
+}
+
+function onDown(e){    
+    if(e.button===1||e.button===2||(e.button===0&&e.altKey)){ 
+        state.view.panStart={x:e.clientX,y:e.clientY,vx:state.view.x,vy:state.view.y}; 
+    }    
+    else if(e.button===0){ 
+        const r=cvsRect(); 
+        const mx=((e.clientX-r.left)-state.view.x)/state.view.scale; 
+        const my=-((e.clientY-r.top)-state.view.y)/state.view.scale;        
+        const hit=state.ents.find(ent=>parseBlocks(ent.geo).some(pts=>pts.some(p=>Math.hypot(p.x-mx,p.y-my)<2))); 
+        selectEnt(hit);    
+    }
+}
+
+function onMove(e){    
+    if(state.view.panStart){ 
+        state.view.x=state.view.panStart.vx+(e.clientX-state.view.panStart.x); 
+        state.view.y=state.view.panStart.vy+(e.clientY-state.view.panStart.y); 
+        draw(); return; 
+    }    
+    const r=cvsRect(); 
+    state.mouse.worldX=((e.clientX-r.left)-state.view.x)/state.view.scale; 
+    state.mouse.worldY=-((e.clientY-r.top)-state.view.y)/state.view.scale;    
+    state.osnap = null; 
+    state.ents.forEach(ent=>{ 
+        parseBlocks(ent.geo).forEach(pts=>pts.forEach(p=>{
+            if(Math.hypot(p.x-state.mouse.worldX,p.y-state.mouse.worldY)<15/state.view.scale) state.osnap=p;
+        })); 
+    });    
+    const tt=document.getElementById('nice-title')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'nice-title'}));    
+    tt.innerText=`X:${state.mouse.worldX.toFixed(2)} Y:${state.mouse.worldY.toFixed(2)}`; 
+    tt.style.display=(e.target.id==='canvas'?'block':'none'); 
+    tt.style.left=(e.clientX+15)+'px'; tt.style.top=(e.clientY+15)+'px'; 
+    draw();
+}
+
+function onUp(){state.view.panStart=null;} 
+function onWheel(e){state.view.scale*=e.deltaY<0?1.1:0.9;draw();}
+function resize(){const c=document.getElementById('canvas'),p=document.getElementById('canvas-area');c.width=p.clientWidth;c.height=p.clientHeight;draw();}
+function cvsRect(){return document.getElementById('canvas').getBoundingClientRect();}
+
+// ==========================================
+// ENTITY MANAGEMENT & PROPERTIES
+// ==========================================
+function createEnt(type,geo,thick,textStr=""){ 
+    const ent={id:Date.now() + Math.random(),type,geo,thick,text:textStr}; 
+    state.ents.push(ent); 
+    selectEnt(ent); 
+    renderList(); 
+}
+
+function deleteEnt(id) {
+    state.ents = state.ents.filter(e => e.id !== id);
+    if(state.selection && state.selection.id === id) selectEnt(null);
+    renderList(); draw();
+}
+
+function selectEnt(e){ 
+    state.selection=e; 
+    const thickLabel = document.getElementById('label-thick');
+    
+    if(e){ 
+        document.getElementById('prop-type').value=e.type; 
+        document.getElementById('prop-thick').value=e.thick; 
+        document.getElementById('prop-geo').value=e.geo; 
+        document.getElementById('prop-text').value=e.text || "";
+        
+        // Dynamic Label Switching
+        if(e.type === 'TEXT') {
+            thickLabel.innerText = "Size";
+            document.getElementById('prop-thick').step = "0.25";
+        } else {
+            thickLabel.innerText = "Width";
+            document.getElementById('prop-thick').step = "0.1";
+        }
+    } 
+    renderList(); draw(); 
+}
+
+function updateProp(){ 
+    if(!state.selection)return; 
+    state.selection.type=document.getElementById('prop-type').value; 
+    state.selection.thick=parseFloat(document.getElementById('prop-thick').value)||0; 
+    state.selection.geo=document.getElementById('prop-geo').value; 
+    state.selection.text=document.getElementById('prop-text').value;
+    
+    if(state.selection.type === 'TEXT') document.getElementById('label-thick').innerText = "Size";
+    else document.getElementById('label-thick').innerText = "Width";
+    
+    draw(); 
+}
+
+function renderList(){ 
+    const l=document.getElementById('ent-list'); 
+    l.innerHTML=''; 
+    state.ents.forEach(e=>{ 
+        const r=document.createElement('div'); 
+        r.className='list-row'+(state.selection===e?' selected':''); 
+        
+        const label = document.createElement('span');
+        label.innerText = `${e.type} [${e.type==='TEXT'?e.text.substring(0,8):e.thick}]`; 
+        label.onclick = () => selectEnt(e);
+        label.style.flexGrow = "1";
+        
+        const delBtn = document.createElement('button');
+        delBtn.className = 'del-btn';
+        delBtn.innerText = 'X';
+        delBtn.onclick = (ev) => { ev.stopPropagation(); deleteEnt(e.id); };
+        
+        r.appendChild(label);
+        r.appendChild(delBtn);
+        l.appendChild(r); 
+    }); 
+}
+
+function getExtents(){ 
+    let mX=Infinity,MX=-Infinity,mY=Infinity,MY=-Infinity,v=false; 
+    state.ents.forEach(e=>{ 
+        parseBlocks(e.geo).forEach(pts=>pts.forEach(p=>{
+            mX=Math.min(mX,p.x);MX=Math.max(MX,p.x);mY=Math.min(mY,p.y);MY=Math.max(MY,p.y);v=true;
+        })); 
+    }); 
+    return v?{mX,MX,mY,MY,w:MX-mX||1,h:MY-mY||1,cx:(mX+MX)/2,cy:(mY+MY)/2}:null; 
+}
+
+function centerView(){ 
+    const ext=getExtents(); if(!ext)return; 
+    const cvs=document.getElementById('canvas'); 
+    state.view.scale=Math.min((cvs.width-50)/ext.w,(cvs.height-50)/ext.h); 
+    state.view.x=(cvs.width/2)-(ext.cx*state.view.scale); 
+    state.view.y=(cvs.height/2)+(ext.cy*state.view.scale); 
+    draw(); 
+}
+
+
+// ==========================================
+// AUTOMATION MACROS
+// ==========================================
+function generateTitleBlock() {
+    // 1. Pull data from the UI
+    const proj  = document.getElementById('tb-project').value.toUpperCase();
+    const apn   = document.getElementById('tb-apn').value.toUpperCase();
+    const zone  = document.getElementById('tb-zone').value.toUpperCase();
+    const title = document.getElementById('tb-title').value.toUpperCase();
+    const scale = document.getElementById('tb-scale').value.toUpperCase();
+    const date = new Date().toLocaleDateString();
+
+    // 2. Set the V.15 Bottom-Right Anchor (x,y)
+    const anchorX = 70;  // Pushed right of the subject drawing
+    const anchorY = -25; // Pushed below into the margin
+    const boxW = 45; 
+    const boxH = 20;
+
+    // 3. Draw the Bounding Box
+    const boxGeo = `${anchorX},${anchorY}\n${anchorX+boxW},${anchorY}\n${anchorX+boxW},${anchorY+boxH}\n${anchorX},${anchorY+boxH}\n${anchorX},${anchorY}`;
+    createEnt('LINE', boxGeo, 0);
+
+    // 4. Map Text Inside the Box (Calculating from the top edge moving down)
+    const textX = anchorX + 2; // Indent slightly from the left line
+    let textY = (anchorY + boxH) - 3; // Start near the top of the box
+    
+    const spacing = 3;
+    const titleSize = 1.5;
+    const stdSize = 1.0;
+
+    // Push Text Entities
+    createEnt('TEXT', `${textX},${textY}`, titleSize, `PROJECT: ${proj}`);
+    createEnt('TEXT', `${textX},${textY - spacing}`, stdSize, `APN: ${apn}`);
+    createEnt('TEXT', `${textX},${textY - (spacing * 2)}`, stdSize, `ZONING: ${zone}`);
+    createEnt('TEXT', `${textX},${textY - (spacing * 3)}`, titleSize, `SHEET: ${title}`);
+    createEnt('TEXT', `${textX},${textY - (spacing * 4)}`, stdSize, `SCALE: ${scale}`);
+    createEnt('TEXT', `${textX},${textY - (spacing * 5)}`, stdSize, `DATE: ${date}`);
+    createEnt('TEXT', `${textX},${textY - (spacing * 6)}`, stdSize, `DRAFTED BY: WALLYCAD V1.0.15`);
+    
+    centerView();
+    log("V.15 TITLE BLOCK PLOTTED.");
+}
+
+function plotMarginData() {
+    // Anchor point for the bottom-left margin
+    const baseX = -10;
+    const baseY = -25;
+    
+    // --- GRAPHIC SCALE (0 - 5 - 10) ---
+    // Horizontal base line (10 Cartesian units / feet long)
+    createEnt('LINE', `${baseX},${baseY}\n${baseX+10},${baseY}`, 0);
+    
+    // Vertical tick marks
+    createEnt('LINE', `${baseX},${baseY}\n${baseX},${baseY+1}`, 0);
+    createEnt('LINE', `${baseX+5},${baseY}\n${baseX+5},${baseY+1}`, 0);
+    createEnt('LINE', `${baseX+10},${baseY}\n${baseX+10},${baseY+1}`, 0);
+    
+    // Scale Text Labels
+    const textSize = 0.75;
+    createEnt('TEXT', `${baseX-0.5},${baseY-1}`, textSize, "0");
+    createEnt('TEXT', `${baseX+4.5},${baseY-1}`, textSize, "5");
+    createEnt('TEXT', `${baseX+9.5},${baseY-1}`, textSize, "10");
+    createEnt('TEXT', `${baseX+2.5},${baseY-2.5}`, textSize, "SCALE: 1\" = 10'");
+
+    // --- NORTH ARROW ---
+    // Shifted to the right of the graphic scale
+    const arrowX = baseX + 25;
+    const arrowY = baseY;
+    
+    // Arrow geometry (Shaft pointing up, capped with a triangle)
+    const nGeo = `${arrowX},${arrowY}\n${arrowX},${arrowY+5}\n${arrowX-1.5},${arrowY+3}\n${arrowX+1.5},${arrowY+3}\n${arrowX},${arrowY+5}`;
+    createEnt('LINE', nGeo, 0);
+    
+    // North Text
+    createEnt('TEXT', `${arrowX-1.5},${arrowY-1.5}`, 1.25, "NORTH");
+    
+    centerView();
+    log("MARGIN DATA PLOTTED.");
+}
+
+function printPDF() {
+    log("GENERATING PDF EXPORT...");
+    document.body.classList.add('print-mode');
+    draw(); 
+    setTimeout(() => {
+        window.print();
+        document.body.classList.remove('print-mode');
+        draw(); 
+        log("PDF EXPORT COMPLETE.");
+    }, 100); 
+}
+
+// ==========================================
+// PROTOCOL I/O
+// ==========================================
+function fileSave(){ localStorage.setItem('wally_protocol', JSON.stringify(state.ents)); log("DWG SAVED TO CACHE"); }
+function fileLoad(){ 
+    const d=localStorage.getItem('wally_protocol'); 
+    if(d){ state.ents=JSON.parse(d); selectEnt(state.ents[0]); centerView(); log("DWG LOADED FROM CACHE"); } 
+}
+function fileNew(){ 
+    if(confirm("Clear Workspace?")){ state.ents=[]; selectEnt(null); draw(); } 
+}
+function exportJSON() {    
+    const data = JSON.stringify(state.ents, null, 2);    
+    const blob = new Blob([data], {type: 'application/json'});    
+    const a = document.createElement('a');    
+    a.href = URL.createObjectURL(blob);    
+    a.download = 'project_v15.wally';    
+    a.click();    
+    log("EXPORTED .WALLY FILE");
+}
+function importJSON() { document.getElementById('protocol-input').click(); }
+function handleProtocol(input) {    
+    const reader = new FileReader();    
+    reader.onload = (e) => {        
+        try {            
+            const data = JSON.parse(e.target.result);            
+            state.ents = data;            
+            selectEnt(state.ents[0]);            
+            centerView();            
+            log("IMPORTED .WALLY FILE");        
+        } catch(err) { log("ERROR: INVALID JSON"); }    
+    };    
+    reader.readAsText(input.files[0]);
+}
+</script>
+</body>
+</html>
