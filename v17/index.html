@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>WALLY V1.0.17 | SDJ STRING PARSER & FLATTENER ADDED</title>
+    <title>WALLY V1.0.17 | SDJ STRING PARSER & TITLE BLOCK</title>
     <script src="https://unpkg.com/jspdf@latest/dist/jspdf.umd.min.js"></script>
     <style>
         #catalogue-modal { display: none; position: absolute; top: 40px; left: 10px; background: #000; border: 1px solid var(--accent); padding: 15px; z-index: 2000; box-shadow: 2px 2px 10px rgba(0,0,0,0.8); width: 300px; }
@@ -12,7 +12,7 @@
         .catalogue-item h4 { margin: 0 0 3px 0; color: var(--accent); font-size: 12px; }
         .catalogue-item p { margin: 0 0 5px 0; font-size: 10px; color: #aaa; }
         .catalogue-item button { width: 100%; text-align: left; padding: 5px; border-left: 2px solid var(--accent); }
-        :root { --bg: #222; --cad-bg: #121212; --cmd-bg: #333; --accent: #61afef; --text: #eee; --dim: #888; --sel: #98c379; --print: #e5c07b; }
+        :root { --bg: #222; --cad-bg: #121212; --cmd-bg: #333; --accent: #61afef; --text: #eee; --dim: #888; --sel: #98c379; --print: #e5c07b; --tb: #c678dd; }
         body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Consolas', monospace; display: flex; flex-direction: column; height: 100vh; overflow: hidden; user-select: none; }
         #toolbar { height: 40px; background: #2c2c2c; border-bottom: 1px solid #444; display: flex; align-items: center; padding: 0 10px; gap: 5px; flex-shrink: 0; z-index: 1000; position: relative; }
         .menu-btn { cursor: pointer; color: var(--accent); font-size: 20px; font-weight: bold; padding: 0 5px; }
@@ -22,6 +22,8 @@
         #cmd-bar { height: 30px; background: var(--cmd-bg); border-top: 1px solid #555; display: flex; align-items: center; padding: 0 5px; font-size: 12px; flex-shrink: 0; }
         button { background: #444; border: 1px solid #555; color: #ddd; padding: 4px 8px; font-family: inherit; font-size: 11px; cursor: pointer; transition: 0.2s; }
         button:hover { background: #555; border-color: var(--accent); }
+        button.tb-btn { color: var(--tb); border-color: var(--tb); width: 100%; margin-top: 5px; font-weight: bold; }
+        button.tb-btn:hover { background: var(--tb); color: #000; }
         .panel { padding: 10px; border-bottom: 1px solid #333; }
         .panel-title { font-size: 11px; font-weight: bold; color: var(--accent); margin-bottom: 8px; text-transform: uppercase; }
         input, select, textarea { background: #111; border: 1px solid #444; color: var(--accent); padding: 4px; font-family: inherit; font-size: 11px; width: 100%; box-sizing: border-box; }
@@ -73,7 +75,7 @@
         <button onclick="centerView()">ZOOM E</button>
         <button onclick="exec('HAL')">HAL VIEW</button>
         <button onclick="exec('WATERMARK')">WATERMARK</button>
-        <button onclick="exec('BORDER')">BORDER</button>
+        <button onclick="exec('BORDER')" style="color:var(--tb); border-color:var(--tb);">TITLE BLOCK</button>
         <button onclick="exportPDF()" style="background:#e5c07b; color:#000; font-weight:bold;">PRINT PDF</button>
     </div>
     
@@ -89,6 +91,7 @@
                     <button onclick="importSDJ()" style="flex:1; margin-top:5px; background:#10b981; color:#000; font-weight:bold;">PASTE SDJ STRING</button>
                 </div>
             </div>
+
             <div class="panel">
                 <div class="panel-title">PROPERTIES</div>
                 <div class="control-row">
@@ -112,9 +115,21 @@
                     <span style="font-size:10px; color:#888; width: 40px;">String</span>
                     <input id="prop-txt" type="text" oninput="updateProp()">
                 </div>
-                <textarea id="prop-geo" style="height:200px; margin-top: 5px;" oninput="updateProp()" placeholder="X,Y coords..."></textarea>
+                <textarea id="prop-geo" style="height:150px; margin-top: 5px;" oninput="updateProp()" placeholder="X,Y coords..."></textarea>
                 <button onclick="exec('DELETE')" style="width:100%; margin-top:5px; background:#d32f2f; color:#fff; font-weight:bold;">DELETE SELECTED</button>
             </div>
+
+            <div class="panel">
+                <div class="panel-title" style="color: var(--tb);">TITLE BLOCK DATA</div>
+                <div class="control-row"><span style="font-size:10px; color:#888; width: 40px;">Proj</span><input id="tb-project" type="text" value="605 NIXON AVE, RENO NV"></div>
+                <div class="control-row"><span style="font-size:10px; color:#888; width: 40px;">APN</span><input id="tb-apn" type="text" value="011-202-07"></div>
+                <div class="control-row"><span style="font-size:10px; color:#888; width: 40px;">Zone</span><input id="tb-zone" type="text" value="MF-14 / 4,792 SQ FT"></div>
+                <div class="control-row"><span style="font-size:10px; color:#888; width: 40px;">Title</span><input id="tb-title" type="text" value="PRELIMINARY SITE PLAN"></div>
+                <div class="control-row"><span style="font-size:10px; color:#888; width: 40px;">Scale</span><input id="tb-scale" type="text" value="1&quot; = 10'"></div>
+                <button class="tb-btn" onclick="generateTitleBlock()">PLOT TITLE BLOCK</button>
+                <button class="tb-btn" onclick="plotMarginData()" style="color: #98c379; border-color: #98c379;">PLOT MARGIN DATA</button>
+            </div>
+
             <div class="panel" style="flex-grow:1; display:flex; flex-direction:column;">
                 <div class="panel-title">ENTITIES</div>
                 <div id="ent-list" style="overflow-y:auto; flex-grow:1;"></div>
@@ -136,23 +151,13 @@ const DIM_FONT_SIZE = 12;
 
 window.addEventListener('keydown', e => {        
     if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') {            
-        
-        // Standard delete/backspace logic
         if (e.key === 'Delete' || e.key === 'Backspace') {                
             if (state.selection) exec('DELETE');            
         }
-        
-        // --- CORRECTED SNAP TO CLIPBOARD LOGIC ---
         if (e.key.toLowerCase() === 'c') {
-            
-            // Pull from the engine's native state object
             let cartX = state.osnap ? state.osnap.x : state.mouse.worldX;
             let cartY = state.osnap ? state.osnap.y : state.mouse.worldY;
-            
-            // Format into standard space-delimited string
             const clipboardString = `${cartX.toFixed(4)} ${cartY.toFixed(4)}`;
-            
-            // Execute copy
             navigator.clipboard.writeText(clipboardString).then(() => {
                 log(`COPIED: ${clipboardString}`);
             }).catch(err => {
@@ -245,14 +250,6 @@ window.onload=()=>{
             e.target.value='';
         }
     });
-    
-    window.addEventListener('keydown', e => {
-        if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') {
-            if (e.key === 'Delete' || e.key === 'Backspace') {
-                if (state.selection) exec('DELETE');
-            }
-        }
-    });
 
     log("PROTOCOL V1.0.17 READY."); 
 };
@@ -284,7 +281,7 @@ function exec(c){
             } 
             else if (mode === 'S' || mode === 'SNAP') {
                 x = state.osnap ? state.osnap.x : state.mouse.worldX;
-                y = state.osnap ? state.osnap.y : state.osnap ? state.osnap.y : state.mouse.worldY;
+                y = state.osnap ? state.osnap.y : state.mouse.worldY;
                 createEnt('TEXT', `${x.toFixed(4)},${y.toFixed(4)}`, 1, textStr);
             } 
             else if (mode.includes(',')) {
@@ -299,45 +296,25 @@ function exec(c){
             log("ERROR: NO ELEMENT SELECTED TO ANNOTATE");
             return;
         }
-        
         const rawParts = c.trim().split(' ');
         const textStr = rawParts.slice(1).join(' ') || "ANNOTATION";
-        
         const blocks = parseBlocks(state.selection.geo);
         const ptsArray = blocks.flat();
-        
         if (ptsArray.length > 0) {
             const aabb = calculateAABB(ptsArray);
-            const anchorX = aabb.minX;
-            const anchorY = aabb.maxY;
-            const offsetY = 4; 
-            
-            createEnt('TEXT', `${anchorX.toFixed(4)},${(anchorY + offsetY).toFixed(4)}`, 1, textStr);
+            createEnt('TEXT', `${aabb.minX.toFixed(4)},${(aabb.maxY + 4).toFixed(4)}`, 1, textStr);
             log(`LABEL APPENDED AT UPPER-LEFT NODE`);
         } else {
             log("ERROR: ELEMENT HAS NO VALID NODES");
         }
     }
-    else if(cmd === 'DIMBORDER' || cmd === 'DB' || cmd === 'BORDER') {
-        const w = 110; 
-        const h = 85; 
-        const tbX = w - 40; 
-        const tbY = 15; 
-            
-        createWallyBox(0, 0, w, h, 1);
-        
-        createEnt('LINE', `${tbX},0\n${tbX},${tbY}\n${w},${tbY}`, 0);
-        createEnt('LINE', `${tbX},10\n${w},10`, 0);
-        createEnt('LINE', `${tbX},5\n${w},5`, 0);
-        createEnt('LINE', `${tbX+20},0\n${tbX+20},5`, 0);
-        
-        createEnt('TEXT', `${tbX+1.5},11.5`, 1.2, "PROJECT: ");
-        createEnt('TEXT', `${tbX+1.5},6.5`, 1.2, "CLIENT: ");
-        createEnt('TEXT', `${tbX+1.5},1.5`, 1.2, "DATE: 10/2026");
-        createEnt('TEXT', `${tbX+21.5},1.5`, 1.2, "DWN: BEI");
-        
-        centerView();
-        log("STANDARD TITLE BLOCK INSERTED");
+    else if(cmd === 'DIMBORDER' || cmd === 'DB' || cmd === 'BORDER' || cmd === 'TB') {
+        generateTitleBlock();
+        return;
+    }
+    else if(cmd === 'MARGIN') {
+        plotMarginData();
+        return;
     }
     else if(cmd === 'DIM' || cmd === 'DIMH' || cmd === 'DIMV' || cmd === 'DIM H' || cmd === 'DIM V') {
         let dimType = 'DIM';
@@ -370,11 +347,9 @@ function exec(c){
                 return; 
             }
         }
-        
         createEnt(dimType, "0,0\n30,20", 15); 
         log(`${dimType} TEMPLATE CREATED`);
     }
-    // --- MEASURE (DIST) COMMAND ---
     else if(cmd === 'DIST') {
         state.isMeasuring = true;
         state.measureStart = null;
@@ -410,6 +385,71 @@ function exec(c){
         }
     }
     draw();
+}
+
+// ==========================================
+// TITLE BLOCK & MARGIN MACROS (FROM V1.0.15)
+// ==========================================
+function generateTitleBlock() {
+    const proj  = document.getElementById('tb-project').value.toUpperCase();
+    const apn   = document.getElementById('tb-apn').value.toUpperCase();
+    const zone  = document.getElementById('tb-zone').value.toUpperCase();
+    const title = document.getElementById('tb-title').value.toUpperCase();
+    const scale = document.getElementById('tb-scale').value.toUpperCase();
+    const date  = new Date().toLocaleDateString();
+
+    const anchorX = 70;
+    const anchorY = -25;
+    const boxW = 45;
+    const boxH = 20;
+
+    const boxGeo = `${anchorX},${anchorY}\n${anchorX+boxW},${anchorY}\n${anchorX+boxW},${anchorY+boxH}\n${anchorX},${anchorY+boxH}\n${anchorX},${anchorY}`;
+    createEnt('LINE', boxGeo, 0);
+
+    const textX = anchorX + 2;
+    const textY = (anchorY + boxH) - 3;
+
+    const spacing   = 3;
+    const titleSize = 0.15; // Scaled for V17 (baseFontSize 10 * 0.15 = 1.5)
+    const stdSize   = 0.1;  // Scaled for V17 (baseFontSize 10 * 0.10 = 1.0)
+
+    createEnt('TEXT', `${textX},${textY}`,               titleSize, `PROJECT: ${proj}`);
+    createEnt('TEXT', `${textX},${textY - spacing}`,     stdSize,   `APN: ${apn}`);
+    createEnt('TEXT', `${textX},${textY - spacing * 2}`, stdSize,   `ZONING: ${zone}`);
+    createEnt('TEXT', `${textX},${textY - spacing * 3}`, titleSize, `SHEET: ${title}`);
+    createEnt('TEXT', `${textX},${textY - spacing * 4}`, stdSize,   `SCALE: ${scale}`);
+    createEnt('TEXT', `${textX},${textY - spacing * 5}`, stdSize,   `DATE: ${date}`);
+    createEnt('TEXT', `${textX},${textY - spacing * 6}`, stdSize,   `DRAFTED BY: WALLYCAD V1.0.17`);
+
+    centerView();
+    log("TITLE BLOCK PLOTTED.");
+}
+
+function plotMarginData() {
+    const baseX = -10;
+    const baseY = -25;
+
+    // --- GRAPHIC SCALE (0 - 5 - 10) ---
+    createEnt('LINE', `${baseX},${baseY}\n${baseX+10},${baseY}`, 0);
+    createEnt('LINE', `${baseX},${baseY}\n${baseX},${baseY+1}`, 0);
+    createEnt('LINE', `${baseX+5},${baseY}\n${baseX+5},${baseY+1}`, 0);
+    createEnt('LINE', `${baseX+10},${baseY}\n${baseX+10},${baseY+1}`, 0);
+
+    const textSize = 0.075; // Scaled for V17 (10 * 0.075 = 0.75)
+    createEnt('TEXT', `${baseX-0.5},${baseY-1}`,   textSize, "0");
+    createEnt('TEXT', `${baseX+4.5},${baseY-1}`,   textSize, "5");
+    createEnt('TEXT', `${baseX+9.5},${baseY-1}`,   textSize, "10");
+    createEnt('TEXT', `${baseX+2.5},${baseY-2.5}`, textSize, "SCALE: 1\" = 10'");
+
+    // --- NORTH ARROW ---
+    const arrowX = baseX + 25;
+    const arrowY = baseY;
+    const nGeo = `${arrowX},${arrowY}\n${arrowX},${arrowY+5}\n${arrowX-1.5},${arrowY+3}\n${arrowX+1.5},${arrowY+3}\n${arrowX},${arrowY+5}`;
+    createEnt('LINE', nGeo, 0);
+    createEnt('TEXT', `${arrowX-1.5},${arrowY-1.5}`, 0.125, "NORTH");
+
+    centerView();
+    log("MARGIN DATA PLOTTED.");
 }
     
 function draw(){
@@ -460,43 +500,34 @@ function draw(){
                     const offsetDist = ent.thick !== 0 ? ent.thick : 15;
                     const overshoot = 3;
 
-                    let dp1, dp2, ext1Start, ext1End, ext2Start, ext2End, angle, dist;
+                    let dp1, dp2, ext1Start, ext1End, ext2Start, ext2End, dist;
 
                     if (ent.type === 'DIMV') {
                         dist = Math.abs(p2.y - p1.y);
                         const baseX = p1.x + offsetDist;
-                        
                         dp1 = { x: baseX, y: p1.y };
                         dp2 = { x: baseX, y: p2.y };
-                        
                         ext1Start = { x: p1.x + Math.sign(offsetDist)*2, y: p1.y };
                         ext1End   = { x: baseX + Math.sign(offsetDist)*overshoot, y: p1.y };
                         ext2Start = { x: p2.x + Math.sign(offsetDist)*2, y: p2.y };
                         ext2End   = { x: baseX + Math.sign(offsetDist)*overshoot, y: p2.y };
-
                     } else if (ent.type === 'DIMH') {
                         dist = Math.abs(p2.x - p1.x);
                         const baseY = p1.y + offsetDist;
-                        
                         dp1 = { x: p1.x, y: baseY };
                         dp2 = { x: p2.x, y: baseY };
-                        
                         ext1Start = { x: p1.x, y: p1.y + Math.sign(offsetDist)*2 };
                         ext1End   = { x: p1.x, y: baseY + Math.sign(offsetDist)*overshoot };
                         ext2Start = { x: p2.x, y: p2.y + Math.sign(offsetDist)*2 };
                         ext2End   = { x: p2.x, y: baseY + Math.sign(offsetDist)*overshoot };
-
                     } else {
                         const dx = p2.x - p1.x;
                         const dy = p2.y - p1.y;
                         dist = Math.sqrt(dx*dx + dy*dy);
-                        const perpAngle = Math.atan2(dy, dx);
                         const nx = -dy / dist;
                         const ny = dx / dist;
-
                         dp1 = { x: p1.x + nx * offsetDist, y: p1.y + ny * offsetDist };
                         dp2 = { x: p2.x + nx * offsetDist, y: p2.y + ny * offsetDist };
-                        
                         ext1Start = { x: p1.x + nx * 2, y: p1.y + ny * 2 };
                         ext1End   = { x: dp1.x + nx * overshoot, y: dp1.y + ny * overshoot };
                         ext2Start = { x: p2.x + nx * 2, y: p2.y + ny * 2 };
@@ -568,13 +599,11 @@ function draw(){
         });
     });
     
-    // --- DRAW MEASURE RUBBER-BAND (MOVED OUTSIDE ENTITY LOOP) ---
     if (state.isMeasuring && state.measureStart) {
         const curPt = state.osnap ? state.osnap : {x: state.mouse.worldX, y: state.mouse.worldY};
         ctx.strokeStyle = '#00ffff'; 
         ctx.lineWidth = 1 / state.view.scale;
         ctx.setLineDash([4 / state.view.scale, 4 / state.view.scale]);
-        
         ctx.beginPath();
         ctx.moveTo(state.measureStart.x, state.measureStart.y);
         ctx.lineTo(curPt.x, curPt.y);
@@ -601,33 +630,25 @@ function onDown(e){
         state.view.panStart={x:e.clientX,y:e.clientY,vx:state.view.x,vy:state.view.y}; 
     }    
     else if(e.button===0){ 
-        // --- NEW MEASURE LOGIC WITH AUTO-COPY ---
         if (state.isMeasuring) {
-            // Grab the active snap point (or raw mouse if not snapped)
             const pt = state.osnap ? {x: state.osnap.x, y: state.osnap.y} : {x: state.mouse.worldX, y: state.mouse.worldY};
-            
             if (!state.measureStart) {
                 state.measureStart = pt;
                 log(`MEASURE P1: ${pt.x.toFixed(2)}, ${pt.y.toFixed(2)} - CLICK SECOND POINT`);
             } else {
                 const dist = Math.hypot(pt.x - state.measureStart.x, pt.y - state.measureStart.y);
                 const distString = dist.toFixed(4);
-                
-                // Auto-copy to clipboard
                 navigator.clipboard.writeText(distString).then(() => {
                     log(`DISTANCE: ${distString} (COPIED)`);
                 }).catch(err => {
                     console.error("Clipboard copy failed.", err);
                     log(`DISTANCE: ${distString} (COPY FAILED)`);
                 });
-                
                 state.isMeasuring = false;
                 state.measureStart = null;
             }
-            return; // Exit so we don't accidentally select an entity
+            return;
         }
-
-        // Standard Selection Logic
         const r=cvsRect(); const mx=((e.clientX-r.left)-state.view.x)/state.view.scale; const my=-((e.clientY-r.top)-state.view.y)/state.view.scale;        
         const hit=state.ents.find(ent=>parseBlocks(ent.geo).some(pts=>pts.some(p=>Math.hypot(p.x-mx,p.y-my)<2))); selectEnt(hit);    
     }
@@ -654,7 +675,7 @@ function createWallyBox(startX, startY, width, height, thickness = 0) {
 }
 
 function createEnt(type, geo, thick, text=''){ 
-    const ent={id:Date.now(), type, geo, thick, text}; 
+    const ent={id:Date.now() + Math.random(), type, geo, thick, text}; 
     state.ents.push(ent); 
     selectEnt(ent); 
     renderList(); 
@@ -689,7 +710,7 @@ function renderList(){
     state.ents.forEach(e=>{ 
         const r=document.createElement('div'); 
         r.className='list-row'+(state.selection===e?' selected':''); 
-        r.innerText=`${e.type} [${e.thick}]`; 
+        r.innerText=`${e.type} [${e.type==='TEXT'?e.text.substring(0,8):e.thick}]`; 
         r.onclick=()=>selectEnt(e); 
         l.appendChild(r); 
     }); 
@@ -743,12 +764,11 @@ function importSDJ() {
     if (sdj) processSDJString(sdj);
 }
 
-// === NEW FLATTENER LOGIC INTEGRATED ===
 function sanitizeInput(rawString) {
     return rawString
-        .replace(/[\r\n\t]+/g, ' ') // Strip all carriage returns, newlines, and tabs
-        .replace(/\s{2,}/g, ' ')    // Collapse multiple consecutive spaces
-        .trim();                    // Trim ends
+        .replace(/[\r\n\t]+/g, ' ')
+        .replace(/\s{2,}/g, ' ')
+        .trim();
 }
 
 function processSDJString(sdjString) {
@@ -784,7 +804,7 @@ function parseWallyString(sdjString) {
         
         if (token.startsWith('[')) {
             if (currentEntity && currentEntity.coords.length > 0) entities.push(currentEntity);
-        currentEntity = { type: token.replace(/\[|\]/g, ''), coords: [], thick: 0, text: "" };
+            currentEntity = { type: token.replace(/\[|\]/g, ''), coords: [], thick: 0, text: "" };
         } 
         else if (token.startsWith('T:')) {
             if (currentEntity) currentEntity.thick = parseFloat(token.substring(2));
