@@ -387,9 +387,6 @@ function exec(c){
     draw();
 }
 
-// ==========================================
-// TITLE BLOCK & MARGIN MACROS (FROM V1.0.15)
-// ==========================================
 function generateTitleBlock() {
     const proj  = document.getElementById('tb-project').value.toUpperCase();
     const apn   = document.getElementById('tb-apn').value.toUpperCase();
@@ -398,55 +395,77 @@ function generateTitleBlock() {
     const scale = document.getElementById('tb-scale').value.toUpperCase();
     const date  = new Date().toLocaleDateString();
 
-    const anchorX = 70;
-    const anchorY = -25;
-    const boxW = 45;
-    const boxH = 20;
+    // Auto-scale and anchor to current drawing extents (fallback to feet-scale defaults)
+    const ext = getExtents();
+    const k   = ext ? Math.max(ext.w / 110, 0.5) : 1; // Scale factor relative to drawing width
 
+    const boxW = 48 * k;
+    const boxH = 24 * k; // Increased from 20 to cleanly contain all 7 lines
+    const gap  = 6 * k;
+
+    const anchorX = ext ? (ext.MX - boxW) : 70;
+    const anchorY = ext ? (ext.mY - boxH - gap) : -25;
+
+    // Bounding Box
     const boxGeo = `${anchorX},${anchorY}\n${anchorX+boxW},${anchorY}\n${anchorX+boxW},${anchorY+boxH}\n${anchorX},${anchorY+boxH}\n${anchorX},${anchorY}`;
     createEnt('LINE', boxGeo, 0);
 
-    const textX = anchorX + 2;
-    const textY = (anchorY + boxH) - 3;
+    // Text Layout (7 lines, evenly spaced inside boxH)
+    const textX     = anchorX + (2 * k);
+    const topPad    = 3.5 * k;
+    const spacing   = 3.1 * k;
+    const textY     = (anchorY + boxH) - topPad;
 
-    const spacing   = 3;
-    const titleSize = 0.15; // Scaled for V17 (baseFontSize 10 * 0.15 = 1.5)
-    const stdSize   = 0.1;  // Scaled for V17 (baseFontSize 10 * 0.10 = 1.0)
+    const titleSize = 0.16 * k;
+    const stdSize   = 0.12 * k;
 
-    createEnt('TEXT', `${textX},${textY}`,               titleSize, `PROJECT: ${proj}`);
-    createEnt('TEXT', `${textX},${textY - spacing}`,     stdSize,   `APN: ${apn}`);
-    createEnt('TEXT', `${textX},${textY - spacing * 2}`, stdSize,   `ZONING: ${zone}`);
-    createEnt('TEXT', `${textX},${textY - spacing * 3}`, titleSize, `SHEET: ${title}`);
-    createEnt('TEXT', `${textX},${textY - spacing * 4}`, stdSize,   `SCALE: ${scale}`);
-    createEnt('TEXT', `${textX},${textY - spacing * 5}`, stdSize,   `DATE: ${date}`);
-    createEnt('TEXT', `${textX},${textY - spacing * 6}`, stdSize,   `DRAFTED BY: WALLYCAD V1.0.17`);
+    const lines = [
+        [titleSize, `PROJECT: ${proj}`],
+        [stdSize,   `APN: ${apn}`],
+        [stdSize,   `ZONING: ${zone}`],
+        [titleSize, `SHEET: ${title}`],
+        [stdSize,   `SCALE: ${scale}`],
+        [stdSize,   `DATE: ${date}`],
+        [stdSize,   `DRAFTED BY: WALLYCAD V1.0.17`]
+    ];
+
+    lines.forEach(([size, label], i) => {
+        createEnt('TEXT', `${textX.toFixed(2)},${(textY - spacing * i).toFixed(2)}`, size, label);
+    });
 
     centerView();
-    log("TITLE BLOCK PLOTTED.");
+    log(`TITLE BLOCK PLOTTED (SCALE FACTOR: ${k.toFixed(2)}).`);
 }
 
 function plotMarginData() {
-    const baseX = -10;
-    const baseY = -25;
+    const ext = getExtents();
+    const k   = ext ? Math.max(ext.w / 110, 0.5) : 1;
+    const gap = 12 * k;
+
+    // Anchor bottom-left below current drawing
+    const baseX = ext ? ext.mX : -10;
+    const baseY = ext ? (ext.mY - gap) : -25;
 
     // --- GRAPHIC SCALE (0 - 5 - 10) ---
-    createEnt('LINE', `${baseX},${baseY}\n${baseX+10},${baseY}`, 0);
-    createEnt('LINE', `${baseX},${baseY}\n${baseX},${baseY+1}`, 0);
-    createEnt('LINE', `${baseX+5},${baseY}\n${baseX+5},${baseY+1}`, 0);
-    createEnt('LINE', `${baseX+10},${baseY}\n${baseX+10},${baseY+1}`, 0);
+    const barLen = 10 * k;
+    const tickH  = 1.2 * k;
+    createEnt('LINE', `${baseX},${baseY}\n${baseX + barLen},${baseY}`, 0);
+    createEnt('LINE', `${baseX},${baseY}\n${baseX},${baseY + tickH}`, 0);
+    createEnt('LINE', `${baseX + barLen/2},${baseY}\n${baseX + barLen/2},${baseY + tickH}`, 0);
+    createEnt('LINE', `${baseX + barLen},${baseY}\n${baseX + barLen},${baseY + tickH}`, 0);
 
-    const textSize = 0.075; // Scaled for V17 (10 * 0.075 = 0.75)
-    createEnt('TEXT', `${baseX-0.5},${baseY-1}`,   textSize, "0");
-    createEnt('TEXT', `${baseX+4.5},${baseY-1}`,   textSize, "5");
-    createEnt('TEXT', `${baseX+9.5},${baseY-1}`,   textSize, "10");
-    createEnt('TEXT', `${baseX+2.5},${baseY-2.5}`, textSize, "SCALE: 1\" = 10'");
+    const textSize = 0.1 * k;
+    createEnt('TEXT', `${baseX - 0.5*k},${baseY - 1.5*k}`, textSize, "0");
+    createEnt('TEXT', `${baseX + barLen/2 - 0.5*k},${baseY - 1.5*k}`, textSize, "5");
+    createEnt('TEXT', `${baseX + barLen - 0.5*k},${baseY - 1.5*k}`, textSize, "10");
+    createEnt('TEXT', `${baseX},${baseY - 3.5*k}`, textSize, `SCALE: ${document.getElementById('tb-scale').value.toUpperCase()}`);
 
     // --- NORTH ARROW ---
-    const arrowX = baseX + 25;
+    const arrowX = baseX + (22 * k);
     const arrowY = baseY;
-    const nGeo = `${arrowX},${arrowY}\n${arrowX},${arrowY+5}\n${arrowX-1.5},${arrowY+3}\n${arrowX+1.5},${arrowY+3}\n${arrowX},${arrowY+5}`;
+    const nGeo = `${arrowX},${arrowY}\n${arrowX},${arrowY + 5*k}\n${arrowX - 1.5*k},${arrowY + 3*k}\n${arrowX + 1.5*k},${arrowY + 3*k}\n${arrowX},${arrowY + 5*k}`;
     createEnt('LINE', nGeo, 0);
-    createEnt('TEXT', `${arrowX-1.5},${arrowY-1.5}`, 0.125, "NORTH");
+    createEnt('TEXT', `${arrowX - 1.8*k},${arrowY - 2*k}`, 0.14 * k, "NORTH");
 
     centerView();
     log("MARGIN DATA PLOTTED.");
