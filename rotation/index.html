@@ -451,7 +451,7 @@
     /* Bottom Grid: Roster, Standings, History */
     .bottom-grid {
       display: grid;
-      grid-template-columns: 300px 1fr;
+      grid-template-columns: 330px 1fr;
       gap: 16px;
       margin-bottom: 16px;
     }
@@ -462,44 +462,63 @@
       }
     }
 
-    /* Roster Inputs */
-    .roster-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .roster-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .roster-num {
+    /* Paste Roster Intake */
+    .roster-textarea {
+      width: 100%;
+      min-height: 158px;
       font-family: var(--font-mono);
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: var(--ink-muted);
-      width: 22px;
-      text-align: right;
-    }
-
-    .roster-input {
-      flex: 1;
-      font-family: var(--font-sans);
-      font-size: 0.9rem;
+      font-size: 0.85rem;
       font-weight: 600;
-      padding: 7px 10px;
+      line-height: 1.5;
+      padding: 10px 12px;
       border: 1.5px solid var(--border-mid);
-      border-radius: 4px;
+      border-radius: 5px;
       background: var(--bg-paper);
       color: var(--ink-primary);
+      resize: vertical;
     }
 
-    .roster-input:focus {
+    .roster-textarea:focus {
       outline: none;
       border-color: var(--border-strong);
       background: var(--bg-surface);
+    }
+
+    .roster-status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      padding: 7px 10px;
+      border-radius: 5px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .roster-status-valid {
+      background: var(--accent-green-bg);
+      color: var(--accent-green);
+      border: 1px solid var(--accent-green);
+    }
+
+    .roster-status-invalid {
+      background: var(--accent-red-bg);
+      color: var(--accent-red);
+      border: 1px solid var(--accent-red);
+    }
+
+    .roster-intake-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .roster-intake-actions button {
+      font-size: 0.78rem;
+      padding: 6px 10px;
     }
 
     /* Tables (Standings & Log) */
@@ -669,10 +688,11 @@
         margin-bottom: 14px;
       }
 
-      .roster-input {
+      .roster-textarea {
         border: none;
         background: transparent;
-        padding: 2px 0;
+        padding: 0;
+        min-height: auto;
       }
     }
   </style>
@@ -683,8 +703,8 @@
   <!-- Header -->
   <header>
     <div class="title-block">
-      <h1>7-Player Doubles Rotation</h1>
-      <div class="subtitle">KING OF THE TABLE &bull; WINNERS STAY &bull; 3-PLAYER RAIL QUEUE</div>
+      <h1 id="mainHeaderTitle">7-Player Doubles Rotation</h1>
+      <div class="subtitle" id="mainHeaderSubtitle">KING OF THE TABLE &bull; WINNERS STAY &bull; 3-PLAYER RAIL QUEUE</div>
     </div>
     <div class="header-actions no-print">
       <button type="button" id="btnUndo" onclick="undoLastRack()" disabled title="Revert the most recently recorded rack">
@@ -800,7 +820,7 @@
     <section class="card" aria-label="Waiting Queue">
       <div class="card-header">
         <div class="card-title">The Rail (Waiting Queue)</div>
-        <span class="badge" style="color: var(--ink-secondary);">3 WAITING</span>
+        <span class="badge" id="railCountBadge" style="color: var(--ink-secondary);">3 WAITING</span>
       </div>
 
       <div class="queue-list" id="queueList">
@@ -808,26 +828,54 @@
       </div>
 
       <div class="queue-note" id="queueRotationHint">
-        <strong>How the 7-player shift works:</strong> Next rack, <strong>Player 5 &amp; Player 6</strong> step up as challengers. <strong>Player 7</strong> moves to #1 on deck and will pair with the first losing player off the table.
+        <strong>How the rotation works:</strong> Next rack, <strong>Player 5 &amp; Player 6</strong> step up as challengers. <strong>Player 7</strong> moves to #1 on deck and will pair with the first losing player off the table.
       </div>
     </section>
   </div>
 
   <!-- Bottom Grid: Editable Roster + Live Standings -->
   <div class="bottom-grid">
-    <!-- 7-Player Roster -->
-    <section class="card" aria-label="Player Roster">
+    <!-- Paste-List Player Roster -->
+    <section class="card" aria-label="Player Roster Intake">
       <div class="card-header">
-        <div class="card-title">7-Player Roster</div>
+        <div class="card-title">Roster Intake (5–12)</div>
         <button type="button" class="no-print" id="btnShuffle" onclick="shufflePlayers()" style="padding: 4px 10px; font-size: 0.75rem;">
-          &#8646; Shuffle Order
+          &#8646; Shuffle
         </button>
       </div>
-      <div class="roster-list" id="rosterList">
-        <!-- Populated dynamically by JS -->
+
+      <textarea
+        id="rosterPasteInput"
+        class="roster-textarea"
+        placeholder="Paste player names here...&#10;Supports new lines, commas, or numbered lists:&#10;1. Bill&#10;2. Rick&#10;3. Art..."
+        aria-label="Paste list of 5 to 12 player names"
+        oninput="handleRosterPasteInput()"
+      ></textarea>
+
+      <div id="rosterParseStatus" class="roster-status-bar roster-status-valid no-print">
+        7 players detected — ready to rack
       </div>
-      <p style="font-size: 0.78rem; color: var(--ink-muted); margin-top: 10px;">
-        Edit any name anytime—updates live across the table, queue, and stats.
+
+      <div class="roster-intake-actions no-print">
+        <button type="button" class="btn-primary" id="btnApplyRoster" onclick="applyPastedRoster(false)" style="flex: 1;">
+          Apply &amp; Start Rack #1
+        </button>
+        <button type="button" onclick="applyPastedRoster(true)" title="Apply pasted list in randomized order">
+          Randomize &amp; Start
+        </button>
+      </div>
+
+      <div class="roster-intake-actions no-print" style="margin-top: 6px;">
+        <button type="button" onclick="fillSampleRoster()" style="flex: 1;">
+          Sample 7
+        </button>
+        <button type="button" onclick="clearRosterInput()" style="flex: 1;">
+          Clear Box
+        </button>
+      </div>
+
+      <p style="font-size: 0.76rem; color: var(--ink-muted); margin-top: 9px;">
+        Accepts newlines, commas, semicolons, or numbered/bulleted lists (e.g., <code>1. Bill, 2. Rick</code>).
       </p>
     </section>
 
@@ -887,17 +935,64 @@
 
 <script>
   /**
-   * 7-PLAYER BILLIARDS DOUBLES ROTATION ENGINE
-   * State-driven single-file implementation with localStorage persistence and undo stack.
+   * MULTI-PLAYER (5-12) BILLIARDS DOUBLES ROTATION ENGINE
+   * Defaults to 7 players; supports pasted lists, localStorage persistence, and undo stack.
    */
 
-  const STORAGE_KEY = 'billiards_7p_doubles_state_v1';
+  const STORAGE_KEY = 'billiards_7p_doubles_state_v2';
+  const MIN_PLAYERS = 5;
+  const MAX_PLAYERS = 12;
 
-  // Default initial state generator
+  const DEFAULT_NAMES = [
+    'Player 1',
+    'Player 2',
+    'Player 3',
+    'Player 4',
+    'Player 5',
+    'Player 6',
+    'Player 7'
+  ];
+
+  const SAMPLE_NAMES = [
+    'Bill',
+    'Rick',
+    'Art',
+    'Sam',
+    'Elena',
+    'Marcus',
+    'Devon'
+  ];
+
+  /**
+   * Parses raw pasted text into clean individual player names.
+   * Handles newline-separated, comma/semicolon-separated, and numbered/bulleted lists.
+   */
+  function parsePlayerList(rawText) {
+    if (!rawText || typeof rawText !== 'string') return [];
+
+    // Split on newlines, commas, or semicolons
+    const roughTokens = rawText.split(/[\r\n,;]+/);
+
+    const cleaned = roughTokens
+      .map(token => {
+        return token
+          // Strip leading bullets or numbering like "1.", "1)", "#1", "- ", "* ", "• "
+          .replace(/^\s*(?:[#*-•]+\s*|\d+[\.\)\-:]\s*)/, '')
+          .trim()
+          // Collapse internal extra whitespace
+          .replace(/\s+/g, ' ');
+      })
+      .filter(name => name.length > 0)
+      .map(name => name.slice(0, 24));
+
+    return cleaned;
+  }
+
+  // Default initial state generator for N players (5..12)
   function createInitialState(existingNames = null) {
-    const names = existingNames && existingNames.length === 7
+    const names = (Array.isArray(existingNames) && existingNames.length >= MIN_PLAYERS && existingNames.length <= MAX_PLAYERS)
       ? existingNames
-      : ['Player 1', 'Player 2', 'Player 3', 'Player 4', 'Player 5', 'Player 6', 'Player 7'];
+      : [...DEFAULT_NAMES];
 
     const players = names.map((name, idx) => ({
       id: idx,
@@ -908,20 +1003,25 @@
       bestStreak: 0
     }));
 
+    // Seats 0,1 = Team A; Seats 2,3 = Team B; Seats 4..N-1 = Waiting Queue
+    const queue = [];
+    for (let i = 4; i < players.length; i++) {
+      queue.push(i);
+    }
+
     return {
       players,
-      // Indices into players array:
       teamA: [0, 1],
       teamB: [2, 3],
-      queue: [4, 5, 6], // [On Deck 1, On Deck 2, Waiting 3]
+      queue,
       teamAStreak: 0,
       teamBStreak: 0,
       rackNumber: 1,
       nextBreakSide: 'A', // 'A' or 'B'
       breakRule: 'winner', // 'winner' | 'challenger' | 'alternate'
       useThreeWinCap: false,
-      history: [], // Array of completed rack summaries
-      undoStack: [] // Snapshots prior to each rack for reliable Undo
+      history: [],
+      undoStack: []
     };
   }
 
@@ -932,7 +1032,15 @@
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed && Array.isArray(parsed.players) && parsed.players.length === 7) {
+        if (
+          parsed &&
+          Array.isArray(parsed.players) &&
+          parsed.players.length >= MIN_PLAYERS &&
+          parsed.players.length <= MAX_PLAYERS &&
+          Array.isArray(parsed.teamA) && parsed.teamA.length === 2 &&
+          Array.isArray(parsed.teamB) && parsed.teamB.length === 2 &&
+          Array.isArray(parsed.queue) && parsed.queue.length === parsed.players.length - 4
+        ) {
           return parsed;
         }
       }
@@ -950,7 +1058,7 @@
     }
   }
 
-  // Deep clone helper for undo snapshots (excluding undoStack itself to keep memory lean)
+  // Deep clone helper for undo snapshots
   function createSnapshot() {
     return JSON.parse(JSON.stringify({
       players: state.players,
@@ -968,11 +1076,10 @@
   }
 
   /**
-   * Core Rotation Logic when a rack ends.
+   * Core Rotation Logic when a rack ends (works seamlessly for 5 to 12 players).
    * @param {'A'|'B'} winningSide
    */
   function recordWin(winningSide) {
-    // Save snapshot for Undo
     state.undoStack.push(createSnapshot());
 
     const winners = winningSide === 'A' ? [...state.teamA] : [...state.teamB];
@@ -994,50 +1101,32 @@
       p.currentStreak = 0;
     });
 
-    // Calculate new streak for the winning pair
     const newPairStreak = (winningSide === 'A' ? state.teamAStreak : state.teamBStreak) + 1;
 
-    // Capture matchup strings before rotating players
     const teamANames = `${state.players[state.teamA[0]].name} & ${state.players[state.teamA[1]].name}`;
     const teamBNames = `${state.players[state.teamB[0]].name} & ${state.players[state.teamB[1]].name}`;
     const winnerNames = `${state.players[winners[0]].name} & ${state.players[winners[1]].name}`;
 
-    // Check optional 3-Win Table Cap house rule
     const hitCap = state.useThreeWinCap && newPairStreak >= 3;
 
-    // Next 2 challengers come from front of queue: queue[0] and queue[1]
-    // queue[2] remains at the front of the queue!
-    const incomingChallengers = [state.queue[0], state.queue[1]];
-    const remainingWaiter = state.queue[2];
-
-    let statusNote = '';
+    // Combine waiting rail + losers in FIFO order:
+    // Front 2 from rail step up as incoming challengers; remaining waiters stay ahead of outgoing losers.
+    const railAndLosers = [...state.queue, ...losers];
+    const incomingChallengers = [railAndLosers[0], railAndLosers[1]];
+    const remainingPool = railAndLosers.slice(2); // Length is N - 4
 
     if (hitCap) {
-      // House rule: Winners hit 3 straight! Both pairs rotate off so no two sharks lock the table.
-      // Incoming challengers take Team A; remaining waiter + first winner take Team B; other winner + losers go to queue.
-      // Specifically: to keep rotation fair, outgoing winners go to the very back of the queue after losers,
-      // or winners split. Here we rotate the 3-win pair off to the back of the queue and bring in the waiting queue!
-      const allWaiting = [remainingWaiter, ...losers, ...winners]; // 5 players waiting
-      state.teamA = [allWaiting[0], allWaiting[1]];
-      state.teamB = [allWaiting[2], allWaiting[3]];
-      // Wait—with 7 players total, 4 are on table and 3 in queue:
-      // allWaiting has 5 players: [0,1] -> Team A, [2,3] -> Team B, [4] -> Queue? No, 4 on table + 3 in queue = 7!
-      // Let's verify: 2 (Team A) + 2 (Team B) + 3 (Queue) = 7 players exact!
-      state.teamA = [allWaiting[0], allWaiting[1]];
-      state.teamB = [allWaiting[2], allWaiting[3]];
-      // Wait: 2 + 2 = 4, leaving 1 in allWaiting? No!
-      // remainingWaiter (1) + losers (2) + winners (2) = 5 players!
-      // Plus 2 incomingChallengers = 7 players total!
-      // So: incomingChallengers (2) become Team A, [remainingWaiter, losers[0]] become Team B, and [losers[1], winners[0], winners[1]] become the 3-player Queue!
+      // 3-Win Cap: Winning pair also rotates to the very back of the rail!
+      // Next matchup pulls the top 4 available players from [remainingPool..., winners...]
+      const capPool = [...remainingPool, ...winners];
       state.teamA = incomingChallengers;
-      state.teamB = [remainingWaiter, losers[0]];
-      state.queue = [losers[1], winners[0], winners[1]];
+      state.teamB = [capPool[0], capPool[1]];
+      state.queue = capPool.slice(2);
       state.teamAStreak = 0;
       state.teamBStreak = 0;
-      statusNote = `3-Win Cap! ${winnerNames} rotated off after 3 straight.`;
-      showToast(statusNote);
+      showToast(`3-Win Cap! ${winnerNames} rotated off after 3 straight.`);
     } else {
-      // Standard King of the Table: Winning pair stays in their slot, losing pair goes to back of queue
+      // Standard King of the Table: Winning pair stays, incoming challengers take loser's side
       if (winningSide === 'A') {
         state.teamA = winners;
         state.teamAStreak = newPairStreak;
@@ -1049,8 +1138,7 @@
         state.teamA = incomingChallengers;
         state.teamAStreak = 0;
       }
-      // Queue shifts: [remainingWaiter, loser1, loser2]
-      state.queue = [remainingWaiter, losers[0], losers[1]];
+      state.queue = remainingPool;
     }
 
     // Determine who breaks next rack
@@ -1077,20 +1165,14 @@
 
     state.rackNumber += 1;
     saveState();
-    render();
+    renderDynamicViews();
   }
 
   function undoLastRack() {
     if (!state.undoStack || state.undoStack.length === 0) return;
     const prev = state.undoStack.pop();
-    const currentNames = state.players.map(p => p.name);
 
     state.players = prev.players;
-    // Preserve any name edits made since the snapshot
-    state.players.forEach((p, idx) => {
-      p.name = currentNames[idx];
-    });
-
     state.teamA = prev.teamA;
     state.teamB = prev.teamB;
     state.queue = prev.queue;
@@ -1105,16 +1187,87 @@
     showToast(`Reverted back to Rack #${state.rackNumber}.`);
   }
 
-  function updatePlayerName(index, newName) {
-    const trimmed = newName.trim();
-    state.players[index].name = trimmed || `Player ${index + 1}`;
+  /**
+   * Live-parses the textarea as the user types or pastes, updating the status pill.
+   */
+  function handleRosterPasteInput() {
+    const textarea = document.getElementById('rosterPasteInput');
+    const statusEl = document.getElementById('rosterParseStatus');
+    const applyBtn = document.getElementById('btnApplyRoster');
+    const parsed = parsePlayerList(textarea.value);
+    const count = parsed.length;
+
+    if (count >= MIN_PLAYERS && count <= MAX_PLAYERS) {
+      statusEl.className = 'roster-status-bar roster-status-valid no-print';
+      statusEl.textContent = `${count} player${count === 1 ? '' : 's'} detected — ready to rack`;
+      applyBtn.disabled = false;
+    } else if (count < MIN_PLAYERS) {
+      const needed = MIN_PLAYERS - count;
+      statusEl.className = 'roster-status-bar roster-status-invalid no-print';
+      statusEl.textContent = `${count} player${count === 1 ? '' : 's'} detected — add ${needed} more (min ${MIN_PLAYERS})`;
+      applyBtn.disabled = true;
+    } else {
+      const over = count - MAX_PLAYERS;
+      statusEl.className = 'roster-status-bar roster-status-invalid no-print';
+      statusEl.textContent = `${count} players detected — remove ${over} (max ${MAX_PLAYERS})`;
+      applyBtn.disabled = true;
+    }
+  }
+
+  /**
+   * Applies the parsed list from the textarea to start a fresh rotation session.
+   * @param {boolean} randomizeOrder
+   */
+  function applyPastedRoster(randomizeOrder = false) {
+    const textarea = document.getElementById('rosterPasteInput');
+    let parsed = parsePlayerList(textarea.value);
+
+    if (parsed.length < MIN_PLAYERS || parsed.length > MAX_PLAYERS) {
+      showToast(`Please enter between ${MIN_PLAYERS} and ${MAX_PLAYERS} players.`);
+      return;
+    }
+
+    if (randomizeOrder) {
+      for (let i = parsed.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [parsed[i], parsed[j]] = [parsed[j], parsed[i]];
+      }
+    }
+
+    const preserveBreakRule = state.breakRule;
+    const preserveCap = state.useThreeWinCap;
+
+    state = createInitialState(parsed);
+    state.breakRule = preserveBreakRule;
+    state.useThreeWinCap = preserveCap;
+
     saveState();
-    renderDynamicViews();
+    cancelReset();
+    render();
+    showToast(
+      randomizeOrder
+        ? `Randomized ${parsed.length} players and started Rack #1.`
+        : `Loaded ${parsed.length} players and started Rack #1.`
+    );
+  }
+
+  function fillSampleRoster() {
+    const textarea = document.getElementById('rosterPasteInput');
+    textarea.value = SAMPLE_NAMES.join('\n');
+    handleRosterPasteInput();
+    textarea.focus();
+  }
+
+  function clearRosterInput() {
+    const textarea = document.getElementById('rosterPasteInput');
+    textarea.value = '';
+    handleRosterPasteInput();
+    textarea.focus();
   }
 
   function shufflePlayers() {
-    // Fisher-Yates shuffle on seat assignments
-    const order = [0, 1, 2, 3, 4, 5, 6];
+    const count = state.players.length;
+    const order = Array.from({ length: count }, (_, i) => i);
     for (let i = order.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [order[i], order[j]] = [order[j], order[i]];
@@ -1126,14 +1279,14 @@
 
     state.teamA = [order[0], order[1]];
     state.teamB = [order[2], order[3]];
-    state.queue = [order[4], order[5], order[6]];
+    state.queue = order.slice(4);
     state.teamAStreak = 0;
     state.teamBStreak = 0;
     state.nextBreakSide = 'A';
 
     saveState();
-    render();
-    showToast('Shuffled player positions across Table and Rail.');
+    renderDynamicViews();
+    showToast(`Shuffled all ${count} players across Table and Rail.`);
   }
 
   function updateSettings() {
@@ -1153,11 +1306,17 @@
 
   function confirmReset() {
     const currentNames = state.players.map(p => p.name);
+    const preserveBreakRule = state.breakRule;
+    const preserveCap = state.useThreeWinCap;
+
     state = createInitialState(currentNames);
+    state.breakRule = preserveBreakRule;
+    state.useThreeWinCap = preserveCap;
+
     saveState();
     cancelReset();
     render();
-    showToast('Session reset to Rack #1 (player names kept).');
+    showToast('Session reset to Rack #1 (current roster kept).');
   }
 
   function showToast(msg) {
@@ -1177,26 +1336,24 @@
     return div.innerHTML;
   }
 
-  // Render roster inputs separately so typing never loses input focus
-  function renderRosterInputs() {
-    const rosterEl = document.getElementById('rosterList');
-    rosterEl.innerHTML = state.players.map((p, idx) => `
-      <div class="roster-row">
-        <span class="roster-num">#${idx + 1}</span>
-        <input
-          type="text"
-          class="roster-input"
-          value="${escapeHtml(p.name)}"
-          maxlength="24"
-          aria-label="Player ${idx + 1} name"
-          oninput="updatePlayerName(${idx}, this.value)"
-        />
-      </div>
-    `).join('');
+  // Sync textarea with active player list
+  function renderRosterTextarea() {
+    const textarea = document.getElementById('rosterPasteInput');
+    textarea.value = state.players.map(p => p.name).join('\n');
+    handleRosterPasteInput();
   }
 
-  // Render everything except roster input boxes
+  // Render everything except the roster textarea
   function renderDynamicViews() {
+    const totalPlayers = state.players.length;
+    const railCount = state.queue.length;
+
+    // Dynamic Header Title & Subtitle
+    document.getElementById('mainHeaderTitle').textContent = `${totalPlayers}-Player Doubles Rotation`;
+    document.getElementById('mainHeaderSubtitle').innerHTML =
+      `KING OF THE TABLE &bull; WINNERS STAY &bull; ${railCount}-PLAYER RAIL QUEUE`;
+    document.getElementById('railCountBadge').textContent = `${railCount} WAITING`;
+
     // Header Undo button
     document.getElementById('btnUndo').disabled = !state.undoStack || state.undoStack.length === 0;
 
@@ -1234,7 +1391,7 @@
             <span class="queue-name">${escapeHtml(p.name)}</span>
           </div>
           <span class="queue-status ${isOnDeck ? 'status-deck' : 'status-wait'}">
-            ${isOnDeck ? 'ON DECK (NEXT UP)' : 'WAITING'}
+            ${isOnDeck ? 'ON DECK (NEXT UP)' : `WAITING #${idx + 1}`}
           </span>
         </div>
       `;
@@ -1242,9 +1399,14 @@
 
     const q0 = escapeHtml(state.players[state.queue[0]].name);
     const q1 = escapeHtml(state.players[state.queue[1]].name);
-    const q2 = escapeHtml(state.players[state.queue[2]].name);
-    document.getElementById('queueRotationHint').innerHTML =
-      `<strong>Next Rotation:</strong> <strong>${q0} &amp; ${q1}</strong> step on as challengers. <strong>${q2}</strong> moves to #1 On Deck and pairs with the first losing player off the table.`;
+    if (state.queue.length >= 3) {
+      const q2 = escapeHtml(state.players[state.queue[2]].name);
+      document.getElementById('queueRotationHint').innerHTML =
+        `<strong>Next Rotation:</strong> <strong>${q0} &amp; ${q1}</strong> step on as challengers. <strong>${q2}</strong> moves to #1 On Deck${state.queue.length === 3 ? ' and pairs with the first losing player off the table.' : '.'}`;
+    } else {
+      document.getElementById('queueRotationHint').innerHTML =
+        `<strong>Next Rotation (5-Player):</strong> <strong>${q0} &amp; ${q1}</strong> step on as challengers, and the 2 losing players move onto the rail.`;
+    }
 
     // Standings Table
     document.getElementById('totalRacksSummary').textContent =
@@ -1264,14 +1426,15 @@
       const winPct = total > 0 ? Math.round((p.wins / total) * 100) + '%' : '—';
 
       let statusHtml = '';
+      const queueIdx = state.queue.indexOf(p.id);
       if (state.teamA.includes(p.id)) {
         statusHtml = '<span class="status-pill pill-table">Table (A)</span>';
       } else if (state.teamB.includes(p.id)) {
         statusHtml = '<span class="status-pill pill-table">Table (B)</span>';
-      } else if (state.queue[0] === p.id || state.queue[1] === p.id) {
+      } else if (queueIdx === 0 || queueIdx === 1) {
         statusHtml = '<span class="status-pill pill-deck">On Deck</span>';
       } else {
-        statusHtml = '<span class="status-pill pill-wait">Waiting #3</span>';
+        statusHtml = `<span class="status-pill pill-wait">Waiting #${queueIdx + 1}</span>`;
       }
 
       return `
@@ -1309,7 +1472,7 @@
   }
 
   function render() {
-    renderRosterInputs();
+    renderRosterTextarea();
     renderDynamicViews();
   }
 
