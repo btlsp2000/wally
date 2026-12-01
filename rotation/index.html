@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>7-Player Billiards Doubles Rotation — King of the Table</title>
+  <style>
+    /* ==========================================================================
+       ARCHITECTURAL / DRAFTING PAPER DESIGN SYSTEM
+       Zero external dependencies, crisp high-contrast palette, print-optimized.
+       ========================================================================== */
+    :root {
+      --bg-paper: #f7f7f5;
+      --bg-surface: #ffffff;
+      --bg-subtle: #efefec;
+      --ink-primary: #141517;
+      --ink-secondary: #4e5259;
+      --ink-muted: #787d85;
+      --border-strong: #141517;
+      --border-mid: #c5c7cc;
+      --border-light: #e2e4e8;
+      --accent-green: #166534;
+      --accent-green-bg: #ecfdf5;
+      --accent-blue: #1e40af;
+      --accent-blue-bg: #eff6ff;
+      --accent-amber: #92400e;
+      --accent-amber-bg: #fffbeb;
+      --accent-red: #991b1b;
+      --accent-red-bg: #fef2f2;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-paper);
+      background-image:
+        linear-gradient(to right, rgba(20, 21, 23, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(20, 21, 23, 0.03) 1px, transparent 1px);
+      background-size: 24px 24px;
+      color: var(--ink-primary);
+      line-height: 1.45;
+      padding: 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    /* Header & Toolbar */
+    header {
+      background: var(--bg-surface);
+      border: 2px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 16px 20px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 3px 3px 0px var(--border-strong);
+    }
+
+    .title-block h1 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .title-block .subtitle {
+      font-size: 0.85rem;
+      color: var(--ink-secondary);
+      font-family: var(--font-mono);
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Buttons */
+    button {
+      font-family: var(--font-sans);
+      font-size: 0.875rem;
+      font-weight: 600;
+      border-radius: 5px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      padding: 8px 14px;
+      cursor: pointer;
+      transition: transform 0.06s ease, background-color 0.12s ease, box-shadow 0.12s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      touch-action: manipulation;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--bg-subtle);
+    }
+
+    button:active:not(:disabled) {
+      transform: translate(1px, 1px);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    button.btn-primary {
+      background: var(--ink-primary);
+      color: #ffffff;
+    }
+
+    button.btn-primary:hover:not(:disabled) {
+      background: #2b2d31;
+    }
+
+    button.btn-win-a {
+      background: var(--accent-green);
+      border-color: var(--accent-green);
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 700;
+      padding: 14px 18px;
+      width: 100%;
+      box-shadow: 2px 2px 0px var(--border-strong);
+    }
+
+    button.btn-win-a:hover:not(:disabled) {
+      background: #14532d;
+    }
+
+    button.btn-win-b {
+      background: var(--accent-blue);
+      border-color: var(--accent-blue);
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 700;
+      padding: 14px 18px;
+      width: 100%;
+      box-shadow: 2px 2px 0px var(--border-strong);
+    }
+
+    button.btn-win-b:hover:not(:disabled) {
+      background: #1e3a8a;
+    }
+
+    /* Main Grid Layout */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 860px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Section Cards */
+    .card {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 18px;
+      box-shadow: 2px 2px 0px rgba(20, 21, 23, 0.15);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1.5px solid var(--border-light);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+      border: 1px solid currentColor;
+      text-transform: uppercase;
+    }
+
+    .badge-rack {
+      background: var(--ink-primary);
+      color: #ffffff;
+      border-color: var(--ink-primary);
+    }
+
+    .badge-streak {
+      background: var(--accent-amber-bg);
+      color: var(--accent-amber);
+    }
+
+    .badge-break {
+      background: var(--bg-subtle);
+      color: var(--ink-primary);
+    }
+
+    /* Active Table Arena */
+    .table-arena {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 12px;
+      align-items: stretch;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 580px) {
+      .table-arena {
+        grid-template-columns: 1fr;
+      }
+      .vs-divider {
+        padding: 4px 0;
+      }
+    }
+
+    .team-box {
+      border: 1.5px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: var(--bg-paper);
+    }
+
+    .team-box.team-a {
+      border-top: 5px solid var(--accent-green);
+    }
+
+    .team-box.team-b {
+      border-top: 5px solid var(--accent-blue);
+    }
+
+    .team-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .team-label {
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-secondary);
+    }
+
+    .player-pair {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .active-player-chip {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-mid);
+      border-radius: 5px;
+      padding: 10px 12px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .player-seat-tag {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .vs-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+    }
+
+    /* Rule & Break Controls */
+    .table-footer-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border-mid);
+      font-size: 0.85rem;
+    }
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      user-select: none;
+    }
+
+    .toggle-label input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--ink-primary);
+      cursor: pointer;
+    }
+
+    select {
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 4px 8px;
+      border: 1.5px solid var(--border-mid);
+      border-radius: 4px;
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+    }
+
+    /* Waiting Queue ("The Rail") */
+    .queue-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .queue-slot {
+      border: 1.5px solid var(--border-mid);
+      border-radius: 6px;
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-paper);
+    }
+
+    .queue-slot.on-deck {
+      border-color: var(--border-strong);
+      background: var(--accent-amber-bg);
+    }
+
+    .queue-slot-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .queue-pos {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 800;
+      width: 26px;
+      height: 26px;
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-strong);
+    }
+
+    .queue-name {
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .queue-status {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+
+    .status-deck {
+      background: var(--ink-primary);
+      color: #ffffff;
+    }
+
+    .status-wait {
+      background: var(--bg-subtle);
+      color: var(--ink-secondary);
+      border: 1px solid var(--border-mid);
+    }
+
+    .queue-note {
+      margin-top: 12px;
+      font-size: 0.8rem;
+      color: var(--ink-secondary);
+      background: var(--bg-subtle);
+      padding: 10px 12px;
+      border-radius: 5px;
+      border-left: 3px solid var(--border-strong);
+    }
+
+    /* Bottom Grid: Roster, Standings, History */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 860px) {
+      .bottom-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Roster Inputs */
+    .roster-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .roster-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .roster-num {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      width: 22px;
+      text-align: right;
+    }
+
+    .roster-input {
+      flex: 1;
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 7px 10px;
+      border: 1.5px solid var(--border-mid);
+      border-radius: 4px;
+      background: var(--bg-paper);
+      color: var(--ink-primary);
+    }
+
+    .roster-input:focus {
+      outline: none;
+      border-color: var(--border-strong);
+      background: var(--bg-surface);
+    }
+
+    /* Tables (Standings & Log) */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+
+    th {
+      text-align: left;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-secondary);
+      background: var(--bg-subtle);
+      padding: 8px 10px;
+      border-bottom: 1.5px solid var(--border-strong);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border-light);
+      vertical-align: middle;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .num-col {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .status-pill {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 3px;
+      text-transform: uppercase;
+    }
+
+    .pill-table {
+      background: var(--accent-green-bg);
+      color: var(--accent-green);
+      border: 1px solid var(--accent-green);
+    }
+
+    .pill-deck {
+      background: var(--accent-amber-bg);
+      color: var(--accent-amber);
+      border: 1px solid var(--accent-amber);
+    }
+
+    .pill-wait {
+      background: var(--bg-subtle);
+      color: var(--ink-secondary);
+      border: 1px solid var(--border-mid);
+    }
+
+    .winner-highlight {
+      font-weight: 700;
+      color: var(--accent-green);
+    }
+
+    .empty-log {
+      text-align: center;
+      padding: 24px;
+      color: var(--ink-muted);
+      font-style: italic;
+      font-size: 0.875rem;
+    }
+
+    /* Notification Banner (Replaces alert/confirm) */
+    .toast-bar {
+      display: none;
+      background: var(--ink-primary);
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 5px;
+      margin-bottom: 14px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .toast-bar.visible {
+      display: flex;
+    }
+
+    /* Inline Confirmation Modal/Drawer */
+    .confirm-strip {
+      display: none;
+      background: var(--accent-red-bg);
+      border: 1.5px solid var(--accent-red);
+      color: var(--accent-red);
+      padding: 10px 14px;
+      border-radius: 5px;
+      margin-bottom: 14px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    .confirm-strip.visible {
+      display: flex;
+    }
+
+    .btn-danger {
+      background: var(--accent-red);
+      border-color: var(--accent-red);
+      color: #ffffff;
+    }
+
+    .btn-danger:hover {
+      background: #7f1d1d;
+    }
+
+    /* ==========================================================================
+       PRINT STYLESHEET (@media print)
+       ========================================================================== */
+    @media print {
+      body {
+        background: #ffffff !important;
+        background-image: none !important;
+        padding: 0;
+        color: #000000;
+      }
+
+      .no-print,
+      .header-actions,
+      .btn-win-a,
+      .btn-win-b,
+      .table-footer-controls,
+      .toast-bar,
+      .confirm-strip {
+        display: none !important;
+      }
+
+      header, .card {
+        box-shadow: none !important;
+        border: 1.5px solid #000000 !important;
+        break-inside: avoid;
+      }
+
+      .main-grid, .bottom-grid {
+        display: block;
+      }
+
+      .card {
+        margin-bottom: 14px;
+      }
+
+      .roster-input {
+        border: none;
+        background: transparent;
+        padding: 2px 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Header -->
+  <header>
+    <div class="title-block">
+      <h1>7-Player Doubles Rotation</h1>
+      <div class="subtitle">KING OF THE TABLE &bull; WINNERS STAY &bull; 3-PLAYER RAIL QUEUE</div>
+    </div>
+    <div class="header-actions no-print">
+      <button type="button" id="btnUndo" onclick="undoLastRack()" disabled title="Revert the most recently recorded rack">
+        &#8630; Undo Last Rack
+      </button>
+      <button type="button" onclick="window.print()" title="Print or save standings and rack log as PDF">
+        &#9113; Print / Export Chart
+      </button>
+      <button type="button" onclick="promptReset()" title="Clear stats and reset rotation">
+        &#8635; Reset Session
+      </button>
+    </div>
+  </header>
+
+  <!-- Inline Toast Banner -->
+  <div id="toastBar" class="toast-bar no-print" role="status">
+    <span id="toastMessage"></span>
+    <button type="button" onclick="hideToast()" style="padding: 2px 8px; font-size: 0.75rem;">Dismiss</button>
+  </div>
+
+  <!-- Inline Reset Confirmation Strip -->
+  <div id="confirmStrip" class="confirm-strip no-print" role="alert">
+    <span>Reset all wins, losses, and rack history back to Rack #1?</span>
+    <div style="display: flex; gap: 8px;">
+      <button type="button" class="btn-danger" onclick="confirmReset()">Yes, Reset Session</button>
+      <button type="button" onclick="cancelReset()">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Primary Live Board: Active Table + Waiting Rail -->
+  <div class="main-grid">
+    <!-- Active Table Card -->
+    <section class="card" aria-label="Active Billiards Table">
+      <div class="card-header">
+        <div class="card-title">
+          <span>Active Table</span>
+          <span class="badge badge-rack" id="rackBadge">RACK #1</span>
+        </div>
+        <span class="badge badge-break" id="breakIndicator">BREAK: TEAM A</span>
+      </div>
+
+      <div class="table-arena">
+        <!-- Team A -->
+        <div class="team-box team-a">
+          <div>
+            <div class="team-meta">
+              <span class="team-label" id="teamALabel">Team A</span>
+              <span class="badge badge-streak" id="teamAStreak">0 STREAK</span>
+            </div>
+            <div class="player-pair">
+              <div class="active-player-chip">
+                <span id="teamAP1Name">Player 1</span>
+                <span class="player-seat-tag">A1</span>
+              </div>
+              <div class="active-player-chip">
+                <span id="teamAP2Name">Player 2</span>
+                <span class="player-seat-tag">A2</span>
+              </div>
+            </div>
+          </div>
+          <button type="button" class="btn-win-a no-print" onclick="recordWin('A')">
+            &#10003; Team A Wins Rack
+          </button>
+        </div>
+
+        <div class="vs-divider">VS</div>
+
+        <!-- Team B -->
+        <div class="team-box team-b">
+          <div>
+            <div class="team-meta">
+              <span class="team-label" id="teamBLabel">Team B</span>
+              <span class="badge badge-streak" id="teamBStreak">0 STREAK</span>
+            </div>
+            <div class="player-pair">
+              <div class="active-player-chip">
+                <span id="teamBP1Name">Player 3</span>
+                <span class="player-seat-tag">B1</span>
+              </div>
+              <div class="active-player-chip">
+                <span id="teamBP2Name">Player 4</span>
+                <span class="player-seat-tag">B2</span>
+              </div>
+            </div>
+          </div>
+          <button type="button" class="btn-win-b no-print" onclick="recordWin('B')">
+            &#10003; Team B Wins Rack
+          </button>
+        </div>
+      </div>
+
+      <!-- Table Options & Break Rules -->
+      <div class="table-footer-controls no-print">
+        <div class="control-group">
+          <label for="breakRuleSelect" style="font-weight: 600; color: var(--ink-secondary);">Break Rule:</label>
+          <select id="breakRuleSelect" onchange="updateSettings()">
+            <option value="winner">Winner Breaks</option>
+            <option value="challenger">Challengers Break</option>
+            <option value="alternate">Alternate A / B</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label class="toggle-label" title="Optional house rule: if a pair wins 3 straight racks, they split/rotate out so no two players lock the table all night.">
+            <input type="checkbox" id="capToggle" onchange="updateSettings()">
+            <span>3-Win Table Cap (Rotate out after 3 straight)</span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- Waiting Queue ("The Rail") -->
+    <section class="card" aria-label="Waiting Queue">
+      <div class="card-header">
+        <div class="card-title">The Rail (Waiting Queue)</div>
+        <span class="badge" style="color: var(--ink-secondary);">3 WAITING</span>
+      </div>
+
+      <div class="queue-list" id="queueList">
+        <!-- Populated dynamically by JS -->
+      </div>
+
+      <div class="queue-note" id="queueRotationHint">
+        <strong>How the 7-player shift works:</strong> Next rack, <strong>Player 5 &amp; Player 6</strong> step up as challengers. <strong>Player 7</strong> moves to #1 on deck and will pair with the first losing player off the table.
+      </div>
+    </section>
+  </div>
+
+  <!-- Bottom Grid: Editable Roster + Live Standings -->
+  <div class="bottom-grid">
+    <!-- 7-Player Roster -->
+    <section class="card" aria-label="Player Roster">
+      <div class="card-header">
+        <div class="card-title">7-Player Roster</div>
+        <button type="button" class="no-print" id="btnShuffle" onclick="shufflePlayers()" style="padding: 4px 10px; font-size: 0.75rem;">
+          &#8646; Shuffle Order
+        </button>
+      </div>
+      <div class="roster-list" id="rosterList">
+        <!-- Populated dynamically by JS -->
+      </div>
+      <p style="font-size: 0.78rem; color: var(--ink-muted); margin-top: 10px;">
+        Edit any name anytime—updates live across the table, queue, and stats.
+      </p>
+    </section>
+
+    <!-- Live Standings Table -->
+    <section class="card" aria-label="Player Standings">
+      <div class="card-header">
+        <div class="card-title">Live Standings</div>
+        <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--ink-secondary);" id="totalRacksSummary">0 Racks Played</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Player</th>
+              <th>Status</th>
+              <th class="num-col">W</th>
+              <th class="num-col">L</th>
+              <th class="num-col">Win %</th>
+              <th class="num-col">Streak</th>
+              <th class="num-col">Best</th>
+            </tr>
+          </thead>
+          <tbody id="standingsBody">
+            <!-- Populated dynamically by JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- Chronological Rack History Log -->
+  <section class="card" aria-label="Rack History Log">
+    <div class="card-header">
+      <div class="card-title">Rack History Log</div>
+      <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--ink-secondary);">CHRONOLOGICAL CHART</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 72px;">Rack</th>
+            <th>Matchup (Team A vs Team B)</th>
+            <th>Winner</th>
+            <th>Streak</th>
+            <th>Next Rail Queue (On Deck &rarr; Wait)</th>
+          </tr>
+        </thead>
+        <tbody id="historyBody">
+          <tr>
+            <td colspan="5" class="empty-log">No racks completed yet. Click "Team A Wins Rack" or "Team B Wins Rack" above to start charting.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<script>
+  /**
+   * 7-PLAYER BILLIARDS DOUBLES ROTATION ENGINE
+   * State-driven single-file implementation with localStorage persistence and undo stack.
+   */
+
+  const STORAGE_KEY = 'billiards_7p_doubles_state_v1';
+
+  // Default initial state generator
+  function createInitialState(existingNames = null) {
+    const names = existingNames && existingNames.length === 7
+      ? existingNames
+      : ['Player 1', 'Player 2', 'Player 3', 'Player 4', 'Player 5', 'Player 6', 'Player 7'];
+
+    const players = names.map((name, idx) => ({
+      id: idx,
+      name: name,
+      wins: 0,
+      losses: 0,
+      currentStreak: 0,
+      bestStreak: 0
+    }));
+
+    return {
+      players,
+      // Indices into players array:
+      teamA: [0, 1],
+      teamB: [2, 3],
+      queue: [4, 5, 6], // [On Deck 1, On Deck 2, Waiting 3]
+      teamAStreak: 0,
+      teamBStreak: 0,
+      rackNumber: 1,
+      nextBreakSide: 'A', // 'A' or 'B'
+      breakRule: 'winner', // 'winner' | 'challenger' | 'alternate'
+      useThreeWinCap: false,
+      history: [], // Array of completed rack summaries
+      undoStack: [] // Snapshots prior to each rack for reliable Undo
+    };
+  }
+
+  let state = loadState();
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.players) && parsed.players.length === 7) {
+          return parsed;
+        }
+      }
+    } catch (err) {
+      console.warn('Could not load saved state, starting fresh:', err);
+    }
+    return createInitialState();
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (err) {
+      console.warn('Could not save state to localStorage:', err);
+    }
+  }
+
+  // Deep clone helper for undo snapshots (excluding undoStack itself to keep memory lean)
+  function createSnapshot() {
+    return JSON.parse(JSON.stringify({
+      players: state.players,
+      teamA: state.teamA,
+      teamB: state.teamB,
+      queue: state.queue,
+      teamAStreak: state.teamAStreak,
+      teamBStreak: state.teamBStreak,
+      rackNumber: state.rackNumber,
+      nextBreakSide: state.nextBreakSide,
+      breakRule: state.breakRule,
+      useThreeWinCap: state.useThreeWinCap,
+      history: state.history
+    }));
+  }
+
+  /**
+   * Core Rotation Logic when a rack ends.
+   * @param {'A'|'B'} winningSide
+   */
+  function recordWin(winningSide) {
+    // Save snapshot for Undo
+    state.undoStack.push(createSnapshot());
+
+    const winners = winningSide === 'A' ? [...state.teamA] : [...state.teamB];
+    const losers = winningSide === 'A' ? [...state.teamB] : [...state.teamA];
+
+    // Update individual player stats
+    winners.forEach(id => {
+      const p = state.players[id];
+      p.wins += 1;
+      p.currentStreak += 1;
+      if (p.currentStreak > p.bestStreak) {
+        p.bestStreak = p.currentStreak;
+      }
+    });
+
+    losers.forEach(id => {
+      const p = state.players[id];
+      p.losses += 1;
+      p.currentStreak = 0;
+    });
+
+    // Calculate new streak for the winning pair
+    const newPairStreak = (winningSide === 'A' ? state.teamAStreak : state.teamBStreak) + 1;
+
+    // Capture matchup strings before rotating players
+    const teamANames = `${state.players[state.teamA[0]].name} & ${state.players[state.teamA[1]].name}`;
+    const teamBNames = `${state.players[state.teamB[0]].name} & ${state.players[state.teamB[1]].name}`;
+    const winnerNames = `${state.players[winners[0]].name} & ${state.players[winners[1]].name}`;
+
+    // Check optional 3-Win Table Cap house rule
+    const hitCap = state.useThreeWinCap && newPairStreak >= 3;
+
+    // Next 2 challengers come from front of queue: queue[0] and queue[1]
+    // queue[2] remains at the front of the queue!
+    const incomingChallengers = [state.queue[0], state.queue[1]];
+    const remainingWaiter = state.queue[2];
+
+    let statusNote = '';
+
+    if (hitCap) {
+      // House rule: Winners hit 3 straight! Both pairs rotate off so no two sharks lock the table.
+      // Incoming challengers take Team A; remaining waiter + first winner take Team B; other winner + losers go to queue.
+      // Specifically: to keep rotation fair, outgoing winners go to the very back of the queue after losers,
+      // or winners split. Here we rotate the 3-win pair off to the back of the queue and bring in the waiting queue!
+      const allWaiting = [remainingWaiter, ...losers, ...winners]; // 5 players waiting
+      state.teamA = [allWaiting[0], allWaiting[1]];
+      state.teamB = [allWaiting[2], allWaiting[3]];
+      // Wait—with 7 players total, 4 are on table and 3 in queue:
+      // allWaiting has 5 players: [0,1] -> Team A, [2,3] -> Team B, [4] -> Queue? No, 4 on table + 3 in queue = 7!
+      // Let's verify: 2 (Team A) + 2 (Team B) + 3 (Queue) = 7 players exact!
+      state.teamA = [allWaiting[0], allWaiting[1]];
+      state.teamB = [allWaiting[2], allWaiting[3]];
+      // Wait: 2 + 2 = 4, leaving 1 in allWaiting? No!
+      // remainingWaiter (1) + losers (2) + winners (2) = 5 players!
+      // Plus 2 incomingChallengers = 7 players total!
+      // So: incomingChallengers (2) become Team A, [remainingWaiter, losers[0]] become Team B, and [losers[1], winners[0], winners[1]] become the 3-player Queue!
+      state.teamA = incomingChallengers;
+      state.teamB = [remainingWaiter, losers[0]];
+      state.queue = [losers[1], winners[0], winners[1]];
+      state.teamAStreak = 0;
+      state.teamBStreak = 0;
+      statusNote = `3-Win Cap! ${winnerNames} rotated off after 3 straight.`;
+      showToast(statusNote);
+    } else {
+      // Standard King of the Table: Winning pair stays in their slot, losing pair goes to back of queue
+      if (winningSide === 'A') {
+        state.teamA = winners;
+        state.teamAStreak = newPairStreak;
+        state.teamB = incomingChallengers;
+        state.teamBStreak = 0;
+      } else {
+        state.teamB = winners;
+        state.teamBStreak = newPairStreak;
+        state.teamA = incomingChallengers;
+        state.teamAStreak = 0;
+      }
+      // Queue shifts: [remainingWaiter, loser1, loser2]
+      state.queue = [remainingWaiter, losers[0], losers[1]];
+    }
+
+    // Determine who breaks next rack
+    if (state.breakRule === 'winner') {
+      state.nextBreakSide = hitCap ? 'A' : winningSide;
+    } else if (state.breakRule === 'challenger') {
+      state.nextBreakSide = hitCap ? 'B' : (winningSide === 'A' ? 'B' : 'A');
+    } else {
+      state.nextBreakSide = state.nextBreakSide === 'A' ? 'B' : 'A';
+    }
+
+    // Log rack result
+    const nextQueueNames = state.queue.map(id => state.players[id].name);
+    state.history.unshift({
+      rack: state.rackNumber,
+      teamANames,
+      teamBNames,
+      winningSide,
+      winnerNames,
+      streak: newPairStreak,
+      hitCap,
+      nextQueueNames
+    });
+
+    state.rackNumber += 1;
+    saveState();
+    render();
+  }
+
+  function undoLastRack() {
+    if (!state.undoStack || state.undoStack.length === 0) return;
+    const prev = state.undoStack.pop();
+    const currentNames = state.players.map(p => p.name);
+
+    state.players = prev.players;
+    // Preserve any name edits made since the snapshot
+    state.players.forEach((p, idx) => {
+      p.name = currentNames[idx];
+    });
+
+    state.teamA = prev.teamA;
+    state.teamB = prev.teamB;
+    state.queue = prev.queue;
+    state.teamAStreak = prev.teamAStreak;
+    state.teamBStreak = prev.teamBStreak;
+    state.rackNumber = prev.rackNumber;
+    state.nextBreakSide = prev.nextBreakSide;
+    state.history = prev.history;
+
+    saveState();
+    render();
+    showToast(`Reverted back to Rack #${state.rackNumber}.`);
+  }
+
+  function updatePlayerName(index, newName) {
+    const trimmed = newName.trim();
+    state.players[index].name = trimmed || `Player ${index + 1}`;
+    saveState();
+    renderDynamicViews();
+  }
+
+  function shufflePlayers() {
+    // Fisher-Yates shuffle on seat assignments
+    const order = [0, 1, 2, 3, 4, 5, 6];
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+
+    if (state.history.length > 0) {
+      state.undoStack.push(createSnapshot());
+    }
+
+    state.teamA = [order[0], order[1]];
+    state.teamB = [order[2], order[3]];
+    state.queue = [order[4], order[5], order[6]];
+    state.teamAStreak = 0;
+    state.teamBStreak = 0;
+    state.nextBreakSide = 'A';
+
+    saveState();
+    render();
+    showToast('Shuffled player positions across Table and Rail.');
+  }
+
+  function updateSettings() {
+    state.breakRule = document.getElementById('breakRuleSelect').value;
+    state.useThreeWinCap = document.getElementById('capToggle').checked;
+    saveState();
+    renderDynamicViews();
+  }
+
+  function promptReset() {
+    document.getElementById('confirmStrip').classList.add('visible');
+  }
+
+  function cancelReset() {
+    document.getElementById('confirmStrip').classList.remove('visible');
+  }
+
+  function confirmReset() {
+    const currentNames = state.players.map(p => p.name);
+    state = createInitialState(currentNames);
+    saveState();
+    cancelReset();
+    render();
+    showToast('Session reset to Rack #1 (player names kept).');
+  }
+
+  function showToast(msg) {
+    const bar = document.getElementById('toastBar');
+    document.getElementById('toastMessage').textContent = msg;
+    bar.classList.add('visible');
+  }
+
+  function hideToast() {
+    document.getElementById('toastBar').classList.remove('visible');
+  }
+
+  // Escape HTML safely for user-entered player names
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  // Render roster inputs separately so typing never loses input focus
+  function renderRosterInputs() {
+    const rosterEl = document.getElementById('rosterList');
+    rosterEl.innerHTML = state.players.map((p, idx) => `
+      <div class="roster-row">
+        <span class="roster-num">#${idx + 1}</span>
+        <input
+          type="text"
+          class="roster-input"
+          value="${escapeHtml(p.name)}"
+          maxlength="24"
+          aria-label="Player ${idx + 1} name"
+          oninput="updatePlayerName(${idx}, this.value)"
+        />
+      </div>
+    `).join('');
+  }
+
+  // Render everything except roster input boxes
+  function renderDynamicViews() {
+    // Header Undo button
+    document.getElementById('btnUndo').disabled = !state.undoStack || state.undoStack.length === 0;
+
+    // Settings controls sync
+    document.getElementById('breakRuleSelect').value = state.breakRule;
+    document.getElementById('capToggle').checked = state.useThreeWinCap;
+
+    // Rack & Break badges
+    document.getElementById('rackBadge').textContent = `RACK #${state.rackNumber}`;
+    const breakTeamName = state.nextBreakSide === 'A'
+      ? `${state.players[state.teamA[0]].name} & ${state.players[state.teamA[1]].name}`
+      : `${state.players[state.teamB[0]].name} & ${state.players[state.teamB[1]].name}`;
+    document.getElementById('breakIndicator').textContent = `BREAK: TEAM ${state.nextBreakSide} (${breakTeamName})`;
+
+    // Team A & B active players
+    document.getElementById('teamAP1Name').textContent = state.players[state.teamA[0]].name;
+    document.getElementById('teamAP2Name').textContent = state.players[state.teamA[1]].name;
+    document.getElementById('teamAStreak').textContent = `${state.teamAStreak} ${state.teamAStreak === 1 ? 'WIN' : 'STREAK'}`;
+    document.getElementById('teamALabel').textContent = state.teamAStreak > 0 ? 'Team A (Defending)' : 'Team A';
+
+    document.getElementById('teamBP1Name').textContent = state.players[state.teamB[0]].name;
+    document.getElementById('teamBP2Name').textContent = state.players[state.teamB[1]].name;
+    document.getElementById('teamBStreak').textContent = `${state.teamBStreak} ${state.teamBStreak === 1 ? 'WIN' : 'STREAK'}`;
+    document.getElementById('teamBLabel').textContent = state.teamBStreak > 0 ? 'Team B (Defending)' : 'Team B';
+
+    // Waiting Queue ("The Rail")
+    const queueEl = document.getElementById('queueList');
+    queueEl.innerHTML = state.queue.map((playerId, idx) => {
+      const p = state.players[playerId];
+      const isOnDeck = idx < 2;
+      return `
+        <div class="queue-slot ${isOnDeck ? 'on-deck' : ''}">
+          <div class="queue-slot-left">
+            <span class="queue-pos">${idx + 1}</span>
+            <span class="queue-name">${escapeHtml(p.name)}</span>
+          </div>
+          <span class="queue-status ${isOnDeck ? 'status-deck' : 'status-wait'}">
+            ${isOnDeck ? 'ON DECK (NEXT UP)' : 'WAITING'}
+          </span>
+        </div>
+      `;
+    }).join('');
+
+    const q0 = escapeHtml(state.players[state.queue[0]].name);
+    const q1 = escapeHtml(state.players[state.queue[1]].name);
+    const q2 = escapeHtml(state.players[state.queue[2]].name);
+    document.getElementById('queueRotationHint').innerHTML =
+      `<strong>Next Rotation:</strong> <strong>${q0} &amp; ${q1}</strong> step on as challengers. <strong>${q2}</strong> moves to #1 On Deck and pairs with the first losing player off the table.`;
+
+    // Standings Table
+    document.getElementById('totalRacksSummary').textContent =
+      `${state.history.length} ${state.history.length === 1 ? 'Rack' : 'Racks'} Played`;
+
+    const sortedPlayers = [...state.players].sort((a, b) => {
+      if (b.wins !== a.wins) return b.wins - a.wins;
+      const aPct = (a.wins + a.losses) > 0 ? a.wins / (a.wins + a.losses) : 0;
+      const bPct = (b.wins + b.losses) > 0 ? b.wins / (b.wins + b.losses) : 0;
+      if (bPct !== aPct) return bPct - aPct;
+      return a.id - b.id;
+    });
+
+    const standingsBody = document.getElementById('standingsBody');
+    standingsBody.innerHTML = sortedPlayers.map(p => {
+      const total = p.wins + p.losses;
+      const winPct = total > 0 ? Math.round((p.wins / total) * 100) + '%' : '—';
+
+      let statusHtml = '';
+      if (state.teamA.includes(p.id)) {
+        statusHtml = '<span class="status-pill pill-table">Table (A)</span>';
+      } else if (state.teamB.includes(p.id)) {
+        statusHtml = '<span class="status-pill pill-table">Table (B)</span>';
+      } else if (state.queue[0] === p.id || state.queue[1] === p.id) {
+        statusHtml = '<span class="status-pill pill-deck">On Deck</span>';
+      } else {
+        statusHtml = '<span class="status-pill pill-wait">Waiting #3</span>';
+      }
+
+      return `
+        <tr>
+          <td style="font-weight: 700;">${escapeHtml(p.name)}</td>
+          <td>${statusHtml}</td>
+          <td class="num-col">${p.wins}</td>
+          <td class="num-col">${p.losses}</td>
+          <td class="num-col">${winPct}</td>
+          <td class="num-col">${p.currentStreak > 0 ? p.currentStreak + 'W' : '0'}</td>
+          <td class="num-col">${p.bestStreak > 0 ? p.bestStreak + 'W' : '0'}</td>
+        </tr>
+      `;
+    }).join('');
+
+    // Rack History Log
+    const historyBody = document.getElementById('historyBody');
+    if (state.history.length === 0) {
+      historyBody.innerHTML = `
+        <tr>
+          <td colspan="5" class="empty-log">No racks completed yet. Click "Team A Wins Rack" or "Team B Wins Rack" above to start charting.</td>
+        </tr>
+      `;
+    } else {
+      historyBody.innerHTML = state.history.map(item => `
+        <tr>
+          <td style="font-family: var(--font-mono); font-weight: 700;">#${item.rack}</td>
+          <td>${escapeHtml(item.teamANames)} <span style="color: var(--ink-muted);">vs</span> ${escapeHtml(item.teamBNames)}</td>
+          <td class="winner-highlight">${escapeHtml(item.winnerNames)} (Team ${item.winningSide})</td>
+          <td style="font-family: var(--font-mono);">${item.streak}W${item.hitCap ? ' (Cap Split)' : ''}</td>
+          <td style="font-size: 0.82rem; color: var(--ink-secondary);">${item.nextQueueNames.map(escapeHtml).join(' &rarr; ')}</td>
+        </tr>
+      `).join('');
+    }
+  }
+
+  function render() {
+    renderRosterInputs();
+    renderDynamicViews();
+  }
+
+  // Initialize on load
+  render();
+</script>
+
+</body>
+</html>
