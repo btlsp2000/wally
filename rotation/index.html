@@ -132,6 +132,10 @@
   }
 
   select#presetSelect {
+    flex: 1 1 220px;
+    width: 100%;
+    max-width: 100%;
+    text-overflow: ellipsis;
     font-family: 'Courier New', Courier, monospace;
     font-size: 0.8rem;
     font-weight: bold;
@@ -365,7 +369,7 @@
   }
 
   /* =========================================================
-     3. STANDINGS & MATCH LOG TABLES
+     3. STANDINGS & MATCH LOG TABLES (RESPONSIVE SCROLL)
      ========================================================= */
   .bottom-grid {
     display: grid;
@@ -377,6 +381,12 @@
     .bottom-grid {
       grid-template-columns: 1fr;
     }
+  }
+
+  .table-scroll {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
   }
 
   table {
@@ -392,12 +402,14 @@
     padding: 6px 8px;
     border: 1.5px solid var(--border);
     text-transform: uppercase;
+    white-space: nowrap;
   }
 
   td {
     padding: 6px 8px;
     border: 1.5px solid var(--border);
     background: #ffffff;
+    white-space: nowrap;
   }
 
   tr:nth-child(even) td {
@@ -426,10 +438,32 @@
     border-bottom: none;
   }
 
+  /* =========================================================
+     4. COMPACT PORTRAIT PHONE REFINEMENTS (<= 480px)
+     ========================================================= */
+  @media (max-width: 480px) {
+    header h1 {
+      font-size: 1.1rem;
+    }
+    .btn-row button {
+      flex: 1 1 auto;
+      text-align: center;
+    }
+    .slot-tag {
+      min-width: 52px;
+      font-size: 0.72rem;
+    }
+    th, td {
+      padding: 5px 6px;
+      font-size: 0.76rem;
+    }
+  }
+
   @media print {
     body { background: #ffffff; }
     .no-print { display: none !important; }
     .card { box-shadow: none; break-inside: avoid; }
+    .table-scroll { overflow: visible; }
   }
 </style>
 </head>
@@ -560,20 +594,22 @@
         <span class="section-title">3. Player Standings (All 7 Slots)</span>
         <span class="badge-live">LIVE TOTALS</span>
       </div>
-      <table>
-        <thead>
-          <tr>
-            <th>Slot</th>
-            <th>Player Name</th>
-            <th class="num">GP</th>
-            <th class="num">W</th>
-            <th class="num">L</th>
-            <th class="num">Win%</th>
-            <th>Status</th>
-          </tr>
-        </thead>
-        <tbody id="standingsBody"></tbody>
-      </table>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Slot</th>
+              <th>Player Name</th>
+              <th class="num">GP</th>
+              <th class="num">W</th>
+              <th class="num">L</th>
+              <th class="num">Win%</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="standingsBody"></tbody>
+        </table>
+      </div>
     </div>
 
     <div class="card">
@@ -590,7 +626,7 @@
 </main>
 
 <script>
-  const STORAGE_KEY = 'wallycad_doubles7_blank_v3';
+  const STORAGE_KEY = 'wallycad_doubles7_blank_v4';
 
   const PREDEFINED_ROSTERS = {
     heritage: ['Bill', 'Rick', 'Art', 'Ken', 'Dave', 'Alvin', 'Vince'],
@@ -598,7 +634,8 @@
     numbered: ['Player 1', 'Player 2', 'Player 3', 'Player 4', 'Player 5', 'Player 6', 'Player 7']
   };
 
-  // Default state starts completely blank across all 7 slots
+  // Default state starts completely blank across all 7 slots;
+  // history stores exact pre-move snapshots for lossless [UNDO LAST GAME].
   let state = {
     names: ['', '', '', '', '', '', ''],
     kings: [0, 1],
@@ -626,7 +663,6 @@
     } catch (e) {}
   }
 
-  // Displays entered name if present, or clean fallback "Slot X" while blank
   function playerName(slotIdx) {
     const val = (state.names[slotIdx] || '').trim();
     return val || `Slot ${slotIdx + 1}`;
@@ -748,6 +784,14 @@
     const enforceCap = document.getElementById('threeWinCap').checked;
     const gameNum = state.history.length + 1;
 
+    // Capture exact pre-game snapshot so [UNDO LAST GAME] preserves swaps/shuffles
+    const prevSnapshot = {
+      kings: [...state.kings],
+      challengers: [...state.challengers],
+      queue: [...state.queue],
+      kingStreak: state.kingStreak
+    };
+
     if (winnerSide === 'kings') {
       const winSlots = [...state.kings];
       const loseSlots = [...state.challengers];
@@ -768,7 +812,7 @@
         state.kingStreak = newStreak;
       }
 
-      state.history.push({ gameNum, winnerSide: 'KINGS', winSlots, loseSlots, capRotated });
+      state.history.push({ gameNum, winnerSide: 'KINGS', winSlots, loseSlots, capRotated, prevSnapshot });
     } else {
       const winSlots = [...state.challengers];
       const loseSlots = [...state.kings];
@@ -779,7 +823,7 @@
       state.queue = [nextQueue[2], nextQueue[3], nextQueue[4]];
       state.kingStreak = 1;
 
-      state.history.push({ gameNum, winnerSide: 'CHALLENGERS', winSlots, loseSlots, capRotated: false });
+      state.history.push({ gameNum, winnerSide: 'CHALLENGERS', winSlots, loseSlots, capRotated: false, prevSnapshot });
     }
 
     saveState();
@@ -788,20 +832,16 @@
 
   function undoLastGame() {
     if (!state.history.length) return;
-    const savedHistory = state.history.slice(0, -1);
-
-    state.kings = [0, 1];
-    state.challengers = [2, 3];
-    state.queue = [4, 5, 6];
-    state.kingStreak = 0;
-    state.history = [];
-
-    savedHistory.forEach(entry => {
-      recordWin(entry.winnerSide === 'KINGS' ? 'kings' : 'challengers');
-    });
-
+    const lastEntry = state.history.pop();
+    if (lastEntry && lastEntry.prevSnapshot) {
+      state.kings = [...lastEntry.prevSnapshot.kings];
+      state.challengers = [...lastEntry.prevSnapshot.challengers];
+      state.queue = [...lastEntry.prevSnapshot.queue];
+      state.kingStreak = lastEntry.prevSnapshot.kingStreak;
+    }
     saveState();
     renderAll();
+    document.getElementById('syncStatus').textContent = `UNDID GAME #${lastEntry.gameNum}`;
   }
 
   function resetMatchScores() {
