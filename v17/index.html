@@ -7,6 +7,7 @@
     <script src="https://unpkg.com/jspdf@latest/dist/jspdf.umd.min.js"></script>
     <style>
         #catalogue-modal { display: none; position: absolute; top: 40px; left: 10px; background: #000; border: 1px solid var(--accent); padding: 15px; z-index: 2000; box-shadow: 2px 2px 10px rgba(0,0,0,0.8); width: 300px; }
+        #script-modal { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #181818; border: 1px solid var(--accent); padding: 15px; z-index: 3000; box-shadow: 0 8px 24px rgba(0,0,0,0.9); width: 480px; max-width: 92vw; }
         .catalogue-title { color: #fff; font-weight: bold; border-bottom: 1px solid #444; padding-bottom: 5px; margin-bottom: 10px; font-size: 14px; text-transform: uppercase; }
         .catalogue-item { margin-bottom: 15px; }
         .catalogue-item h4 { margin: 0 0 3px 0; color: var(--accent); font-size: 12px; }
@@ -35,6 +36,18 @@
     </style>
 </head>
 <body>
+    <div id="script-modal">
+        <div class="catalogue-title">SCRIPT RUNNER &amp; EXPORTER (CLI / SDJ)</div>
+        <textarea id="script-textarea" style="height:240px; resize:vertical; line-height:1.4; user-select:text;" placeholder="Paste multi-line CLI commands or [SDJ] strings here...&#10;Example:&#10;BORDER W:30 H:25&#10;BOX 0 10.25 16 11&#10;ZOOM E"></textarea>
+        <div class="control-row" style="margin-top:8px; margin-bottom:0;">
+            <button onclick="executeScriptModal()" style="flex:1.4; background:#10b981; color:#000; font-weight:bold;">RUN SCRIPT</button>
+            <button onclick="copyScriptModal()" style="flex:1; color:var(--print); border-color:var(--print);">COPY</button>
+            <button onclick="downloadScriptModal()" style="flex:1;">SAVE .TXT</button>
+            <button onclick="document.getElementById('script-textarea').value=''" style="flex:0.8;">CLEAR</button>
+            <button onclick="closeScriptModal()" style="flex:0.8; background:#222;">CLOSE</button>
+        </div>
+    </div>
+
     <div id="toolbar">
         <div id="catalogue-modal">
             <div class="catalogue-title">STANDALONE CATALOGUE</div>
@@ -71,6 +84,7 @@
         <button onclick="exec('CIRCLE')">CIRCLE</button>
         <button onclick="exec('TEXT')">TEXT</button>
         <button onclick="exec('DIM')">DIM</button>
+        <button onclick="openScriptModal()" style="color:#10b981; border-color:#10b981; font-weight:bold;">SCRIPT</button>
         <span style="width:1px; height:20px; background:#444; margin:0 5px;"></span>
         <button onclick="centerView()">ZOOM E</button>
         <button onclick="exec('HAL')">HAL VIEW</button>
@@ -88,7 +102,11 @@
                     <button onclick="importJSON()" style="flex:1;">IMPORT .WALLY</button>
                 </div>
                 <div class="control-row">
-                    <button onclick="importSDJ()" style="flex:1; margin-top:5px; background:#10b981; color:#000; font-weight:bold;">PASTE SDJ STRING</button>
+                    <button onclick="importSDJ()" style="flex:1; margin-top:3px; background:#10b981; color:#000; font-weight:bold;">PASTE SDJ</button>
+                    <button onclick="openScriptModal()" style="flex:1; margin-top:3px; background:var(--accent); color:#000; font-weight:bold;">RUN SCRIPT</button>
+                </div>
+                <div class="control-row" style="margin-bottom:0;">
+                    <button onclick="exportScript()" style="width:100%; margin-top:3px; color:var(--print); border-color:var(--print); font-weight:bold;">EXPORT SCRIPT</button>
                 </div>
             </div>
 
@@ -140,7 +158,7 @@
     
     <div id="cmd-bar">
         <span id="cmd-prompt">COMMAND:</span>
-        <input id="cmd-input" type="text" autocomplete="off" placeholder="Type command or paste [SDJ] string...">
+        <input id="cmd-input" type="text" autocomplete="off" placeholder="Type command, SCRIPT, or paste multi-line script / [SDJ] string...">
         <span id="cmd-history" style="color:#666; margin-left:10px;"></span>
     </div>
     <input type="file" id="protocol-input" style="display:none" onchange="handleProtocol(this)">
@@ -150,6 +168,10 @@ let state = { ents: [], view: { x: 0, y: 0, scale: 5, panStart: null }, mouse: {
 const DIM_FONT_SIZE = 12;
 
 window.addEventListener('keydown', e => {        
+    if (e.key === 'Escape') {
+        closeScriptModal();
+        document.getElementById('catalogue-modal').style.display = 'none';
+    }
     if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') {            
         if (e.key === 'Delete' || e.key === 'Backspace') {                
             if (state.selection) exec('DELETE');            
@@ -240,14 +262,25 @@ window.onload=()=>{
     cvs.addEventListener('mousedown',onDown); window.addEventListener('mousemove',onMove); 
     window.addEventListener('mouseup',onUp); cvs.addEventListener('wheel',onWheel); 
     
-    document.getElementById('cmd-input').addEventListener('keydown',e=>{
+    const cmdInput = document.getElementById('cmd-input');
+    cmdInput.addEventListener('keydown',e=>{
         if(e.key==='Enter'){
-            if(e.target.value.trim().startsWith('[')) {
-                processSDJString(e.target.value);
-            } else {
-                exec(e.target.value);
-            }
+            const val = e.target.value;
             e.target.value='';
+            if(val.trim().startsWith('[')) {
+                processSDJString(val);
+            } else {
+                exec(val);
+            }
+        }
+    });
+
+    cmdInput.addEventListener('paste', e => {
+        const pasted = (e.clipboardData || window.clipboardData).getData('text');
+        if (pasted && /[\r\n;]/.test(pasted.trim())) {
+            e.preventDefault();
+            cmdInput.value = '';
+            runScript(pasted);
         }
     });
 
@@ -256,39 +289,295 @@ window.onload=()=>{
 
 function log(txt){document.getElementById('cmd-history').innerText=txt;}
 
-function exec(c){
-    const cmd=c.trim().toUpperCase();
-    if(cmd.startsWith('[')){ processSDJString(c); return; }
+function openScriptModal() {
+    document.getElementById('script-modal').style.display = 'block';
+    document.getElementById('script-textarea').focus();
+}
 
-    if(cmd==='WALL')createEnt('WALL',"0,0\n20,0",5);
-    else if(cmd==='LINE')createEnt('LINE',"0,0\n20,0",0);
-    else if(cmd==='CIRCLE')createEnt('CIRCLE',"0,0",5);
-    else if(cmd.startsWith('TEXT')) {
-        const rawParts = c.trim().split(' ');
-        if(rawParts.length === 1) {
-            createEnt('TEXT', "0,0", 1, "SAMPLE TEXT");
-            log("TEXT CREATED AT ORIGIN");
+function closeScriptModal() {
+    document.getElementById('script-modal').style.display = 'none';
+}
+
+function executeScriptModal() {
+    const raw = document.getElementById('script-textarea').value;
+    if (!raw.trim()) {
+        log("ERROR: SCRIPT BUFFER EMPTY");
+        return;
+    }
+    closeScriptModal();
+    runScript(raw);
+}
+
+function copyScriptModal() {
+    const txt = document.getElementById('script-textarea').value;
+    if (!txt.trim()) { log("ERROR: SCRIPT BUFFER EMPTY"); return; }
+    navigator.clipboard.writeText(txt).then(() => {
+        log("SCRIPT COPIED TO CLIPBOARD");
+    }).catch(() => {
+        document.getElementById('script-textarea').select();
+        log("SELECTED SCRIPT (PRESS CTRL+C)");
+    });
+}
+
+function downloadScriptModal() {
+    const txt = document.getElementById('script-textarea').value;
+    if (!txt.trim()) { log("ERROR: SCRIPT BUFFER EMPTY"); return; }
+    const blob = new Blob([txt], { type: 'text/plain' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'wallycad_script.txt';
+    a.click();
+    log("EXPORTED WALLYCAD_SCRIPT.TXT");
+}
+
+function fmtNum(n) {
+    return Number(n.toFixed(4)).toString();
+}
+
+function isAxisAlignedBox(pts) {
+    if (pts.length !== 5) return false;
+    if (Math.hypot(pts[0].x - pts[4].x, pts[0].y - pts[4].y) > 1e-6) return false;
+    let prevHoriz = null;
+    for (let i = 0; i < 4; i++) {
+        const dx = Math.abs(pts[i + 1].x - pts[i].x);
+        const dy = Math.abs(pts[i + 1].y - pts[i].y);
+        const isHoriz = dy < 1e-6 && dx > 1e-6;
+        const isVert = dx < 1e-6 && dy > 1e-6;
+        if (!isHoriz && !isVert) return false;
+        if (prevHoriz !== null && isHoriz === prevHoriz) return false;
+        prevHoriz = isHoriz;
+    }
+    return true;
+}
+
+function serializeCanvasToScript() {
+    const lines = [];
+    state.ents.forEach(ent => {
+        const blocks = parseBlocks(ent.geo);
+        blocks.forEach(pts => {
+            if (!pts || pts.length === 0) return;
+
+            if ((ent.type === 'LINE' || ent.type === 'WALL') && isAxisAlignedBox(pts)) {
+                const aabb = calculateAABB(pts);
+                const tSuffix = ent.thick > 0 ? ` T:${fmtNum(ent.thick)}` : '';
+                lines.push(`BOX ${fmtNum(aabb.minX)} ${fmtNum(aabb.minY)} ${fmtNum(aabb.maxX)} ${fmtNum(aabb.maxY)}${tSuffix}`);
+            }
+            else if (ent.type === 'LINE') {
+                const coords = pts.map(p => `${fmtNum(p.x)} ${fmtNum(p.y)}`).join(' ');
+                const tSuffix = ent.thick > 0 ? ` T:${fmtNum(ent.thick)}` : '';
+                lines.push(`LINE ${coords}${tSuffix}`);
+            }
+            else if (ent.type === 'WALL') {
+                const coords = pts.map(p => `${fmtNum(p.x)} ${fmtNum(p.y)}`).join(' ');
+                const wSuffix = ent.thick > 0 ? ` W:${fmtNum(ent.thick)}` : '';
+                lines.push(`WALL ${coords}${wSuffix}`);
+            }
+            else if (ent.type === 'CIRCLE') {
+                lines.push(`CIRCLE ${fmtNum(pts[0].x)} ${fmtNum(pts[0].y)} ${fmtNum(ent.thick)}`);
+            }
+            else if (ent.type === 'TEXT') {
+                const safeText = (ent.text || '').replace(/"/g, "'");
+                const hSuffix = (ent.thick && ent.thick !== 1) ? ` H:${fmtNum(ent.thick)}` : '';
+                lines.push(`TEXT ${fmtNum(pts[0].x)} ${fmtNum(pts[0].y)} "${safeText}"${hSuffix}`);
+            }
+            else if (ent.type === 'SQFONT') {
+                const safeText = (ent.text || '').replace(/"/g, "'");
+                const sSuffix = (ent.thick && ent.thick !== 1) ? ` S:${fmtNum(ent.thick)}` : '';
+                lines.push(`SQFONT ${fmtNum(pts[0].x)} ${fmtNum(pts[0].y)} "${safeText}"${sSuffix}`);
+            }
+            else if (ent.type.startsWith('DIM') && pts.length >= 2) {
+                const offSuffix = ent.thick !== 15 ? ` OFFSET:${fmtNum(ent.thick)}` : '';
+                const lblSuffix = ent.text ? ` "${ent.text.replace(/"/g, "'")}"` : '';
+                lines.push(`${ent.type} ${fmtNum(pts[0].x)} ${fmtNum(pts[0].y)} ${fmtNum(pts[1].x)} ${fmtNum(pts[1].y)}${offSuffix}${lblSuffix}`);
+            }
+        });
+    });
+    if (lines.length > 0) lines.push('ZOOM E');
+    return lines.join('\n');
+}
+
+function exportScript() {
+    if (state.ents.length === 0) {
+        log("ERROR: WORKSPACE EMPTY");
+        return;
+    }
+    const scriptText = serializeCanvasToScript();
+    const ta = document.getElementById('script-textarea');
+    ta.value = scriptText;
+    openScriptModal();
+    navigator.clipboard.writeText(scriptText).then(() => {
+        log(`EXPORTED ${state.ents.length} ENTITIES TO SCRIPT (COPIED)`);
+    }).catch(() => {
+        ta.select();
+        log(`EXPORTED ${state.ents.length} ENTITIES TO SCRIPT`);
+    });
+}
+
+function splitScriptLines(raw) {
+    const lines = [];
+    let current = '';
+    let inQuotes = false;
+    for (let i = 0; i < raw.length; i++) {
+        const ch = raw[i];
+        if (ch === '"') {
+            inQuotes = !inQuotes;
+            current += ch;
+        } else if (!inQuotes && (ch === '\n' || ch === '\r' || ch === ';')) {
+            if (current.trim()) lines.push(current.trim());
+            current = '';
         } else {
-            const mode = rawParts[1].toUpperCase();
-            const textStr = rawParts.slice(2).join(' ') || "ANNOTATION";
-            let x = 0, y = 0;
+            current += ch;
+        }
+    }
+    if (current.trim()) lines.push(current.trim());
+    return lines;
+}
 
-            if (mode === 'R' || mode === 'RANDOM') {
+function runScript(rawScript) {
+    const trimmed = rawScript.trim();
+    if (!trimmed) return;
+
+    if (trimmed.startsWith('[')) {
+        processSDJString(trimmed);
+        return;
+    }
+
+    const lines = splitScriptLines(trimmed);
+    let executed = 0;
+    lines.forEach(line => {
+        if (!line || line.startsWith('//') || line.startsWith('#')) return;
+        exec(line, true);
+        executed++;
+    });
+    draw();
+    log(`SCRIPT EXECUTED: ${executed} COMMAND${executed === 1 ? '' : 'S'}`);
+}
+
+function parseCoordTokens(tokens) {
+    const nums = [];
+    let thick = 0;
+    tokens.forEach(tok => {
+        const up = tok.toUpperCase();
+        if (up.startsWith('T:') || up.startsWith('W:') || up.startsWith('S:')) {
+            const v = parseFloat(tok.substring(2));
+            if (!isNaN(v)) thick = v;
+        } else {
+            tok.split(',').forEach(part => {
+                if (part !== '') {
+                    const n = parseFloat(part);
+                    if (!isNaN(n)) nums.push(n);
+                }
+            });
+        }
+    });
+    return { nums, thick };
+}
+
+function exec(c, batchMode = false){
+    const raw = c.trim();
+    if (!raw) return;
+    const cmd = raw.toUpperCase();
+
+    if(cmd.startsWith('[')){ processSDJString(raw); return; }
+
+    if (cmd === 'EXPORT SCRIPT' || cmd === 'EXPORTSCRIPT') {
+        exportScript();
+        return;
+    }
+    if (cmd === 'SCRIPT' || cmd === 'SCR') {
+        openScriptModal();
+        return;
+    }
+    if (cmd.startsWith('SCRIPT ') || cmd.startsWith('SCR ')) {
+        const payload = raw.replace(/^(SCRIPT|SCR)\s+/i, '');
+        runScript(payload);
+        return;
+    }
+
+    if(cmd==='WALL') {
+        createEnt('WALL',"0,0\n20,0",5);
+    }
+    else if(cmd.startsWith('WALL ')) {
+        const { nums, thick } = parseCoordTokens(raw.split(/\s+/).slice(1));
+        if (nums.length >= 4) {
+            let geo = [];
+            for (let i = 0; i + 1 < nums.length; i += 2) geo.push(`${nums[i]},${nums[i+1]}`);
+            createEnt('WALL', geo.join('\n'), thick || 5);
+            log(`WALL CREATED (${geo.length} PTS)`);
+        }
+    }
+    else if(cmd==='LINE') {
+        createEnt('LINE',"0,0\n20,0",0);
+    }
+    else if(cmd.startsWith('LINE ')) {
+        const { nums, thick } = parseCoordTokens(raw.split(/\s+/).slice(1));
+        if (nums.length >= 4) {
+            let geo = [];
+            for (let i = 0; i + 1 < nums.length; i += 2) geo.push(`${nums[i]},${nums[i+1]}`);
+            createEnt('LINE', geo.join('\n'), thick);
+            log(`LINE CREATED (${geo.length} PTS)`);
+        }
+    }
+    else if(cmd==='CIRCLE') {
+        createEnt('CIRCLE',"0,0",5);
+    }
+    else if(cmd.startsWith('CIRCLE ')) {
+        const { nums } = parseCoordTokens(raw.split(/\s+/).slice(1));
+        if (nums.length >= 3) {
+            createEnt('CIRCLE', `${nums[0]},${nums[1]}`, nums[2]);
+            log(`CIRCLE CREATED R:${nums[2]}`);
+        }
+    }
+    else if(cmd.startsWith('TEXT') || cmd.startsWith('SQFONT')) {
+        const isSq = cmd.startsWith('SQFONT');
+        const entType = isSq ? 'SQFONT' : 'TEXT';
+        const rawParts = raw.split(/\s+/);
+        if(rawParts.length === 1) {
+            createEnt(entType, "0,0", 1, "SAMPLE TEXT");
+            log(`${entType} CREATED AT ORIGIN`);
+        } else {
+            let heightScale = 1;
+            let cleaned = raw.replace(/^(TEXT|SQFONT)\s+/i, '');
+            cleaned = cleaned.replace(/\b[HS]:([0-9]*\.?[0-9]+)\b/gi, (_, hVal) => {
+                const parsedH = parseFloat(hVal);
+                if (!isNaN(parsedH)) heightScale = parsedH;
+                return '';
+            }).trim();
+
+            let extractedQuote = null;
+            cleaned = cleaned.replace(/"([^"]*)"/, (_, qStr) => {
+                extractedQuote = qStr;
+                return ' ';
+            }).trim();
+
+            const tokens = cleaned.split(/\s+/).filter(Boolean);
+            const firstUpper = (tokens[0] || '').toUpperCase();
+
+            if (firstUpper === 'R' || firstUpper === 'RANDOM') {
                 const ext = getExtents();
-                x = (ext ? ext.mX : 0) + Math.random() * ((ext ? ext.MX : 100) - (ext ? ext.mX : 0));
-                y = (ext ? ext.mY : 0) + Math.random() * ((ext ? ext.MY : 100) - (ext ? ext.mY : 0));
-                createEnt('TEXT', `${x.toFixed(4)},${y.toFixed(4)}`, 1, textStr);
+                const x = (ext ? ext.mX : 0) + Math.random() * ((ext ? ext.MX : 100) - (ext ? ext.mX : 0));
+                const y = (ext ? ext.mY : 0) + Math.random() * ((ext ? ext.MY : 100) - (ext ? ext.mY : 0));
+                const textStr = extractedQuote !== null ? extractedQuote : (tokens.slice(1).join(' ') || "ANNOTATION");
+                createEnt(entType, `${x.toFixed(4)},${y.toFixed(4)}`, heightScale, textStr);
             } 
-            else if (mode === 'S' || mode === 'SNAP') {
-                x = state.osnap ? state.osnap.x : state.mouse.worldX;
-                y = state.osnap ? state.osnap.y : state.mouse.worldY;
-                createEnt('TEXT', `${x.toFixed(4)},${y.toFixed(4)}`, 1, textStr);
+            else if (firstUpper === 'S' || firstUpper === 'SNAP') {
+                const x = state.osnap ? state.osnap.x : state.mouse.worldX;
+                const y = state.osnap ? state.osnap.y : state.mouse.worldY;
+                const textStr = extractedQuote !== null ? extractedQuote : (tokens.slice(1).join(' ') || "ANNOTATION");
+                createEnt(entType, `${x.toFixed(4)},${y.toFixed(4)}`, heightScale, textStr);
             } 
-            else if (mode.includes(',')) {
-                const coords = mode.split(',');
-                x = parseFloat(coords[0]); y = parseFloat(coords[1]);
-                if(!isNaN(x) && !isNaN(y)) createEnt('TEXT', `${x},${y}`, 1, textStr);
-            } 
+            else if (firstUpper.includes(',')) {
+                const coords = tokens[0].split(',');
+                const x = parseFloat(coords[0]); const y = parseFloat(coords[1]);
+                const textStr = extractedQuote !== null ? extractedQuote : (tokens.slice(1).join(' ') || "ANNOTATION");
+                if(!isNaN(x) && !isNaN(y)) createEnt(entType, `${x},${y}`, heightScale, textStr);
+            }
+            else if (tokens.length >= 2 && !isNaN(parseFloat(tokens[0])) && !isNaN(parseFloat(tokens[1]))) {
+                const x = parseFloat(tokens[0]);
+                const y = parseFloat(tokens[1]);
+                const textStr = extractedQuote !== null ? extractedQuote : (tokens.slice(2).join(' ') || "ANNOTATION");
+                createEnt(entType, `${x},${y}`, heightScale, textStr);
+            }
         }
     }
     else if(cmd.startsWith('LABEL')) {
@@ -296,8 +585,8 @@ function exec(c){
             log("ERROR: NO ELEMENT SELECTED TO ANNOTATE");
             return;
         }
-        const rawParts = c.trim().split(' ');
-        const textStr = rawParts.slice(1).join(' ') || "ANNOTATION";
+        const rawParts = raw.split(/\s+/);
+        const textStr = rawParts.slice(1).join(' ').replace(/^"|"$/g, '') || "ANNOTATION";
         const blocks = parseBlocks(state.selection.geo);
         const ptsArray = blocks.flat();
         if (ptsArray.length > 0) {
@@ -308,7 +597,24 @@ function exec(c){
             log("ERROR: ELEMENT HAS NO VALID NODES");
         }
     }
-    else if(cmd === 'DIMBORDER' || cmd === 'DB' || cmd === 'BORDER' || cmd === 'TB') {
+    else if(cmd.startsWith('BORDER')) {
+        const wMatch = cmd.match(/\bW:([0-9]*\.?[0-9]+)/);
+        const hMatch = cmd.match(/\bH:([0-9]*\.?[0-9]+)/);
+        const dimMatch = cmd.match(/\b([0-9]*\.?[0-9]+)X([0-9]*\.?[0-9]+)\b/);
+        if (wMatch && hMatch) {
+            const bw = parseFloat(wMatch[1]), bh = parseFloat(hMatch[1]);
+            createWallyBox(0, 0, bw, bh, 0);
+            log(`SHEET BORDER CREATED: ${bw}x${bh}`);
+        } else if (dimMatch) {
+            const bw = parseFloat(dimMatch[1]), bh = parseFloat(dimMatch[2]);
+            createWallyBox(0, 0, bw, bh, 0);
+            log(`SHEET BORDER CREATED: ${bw}x${bh}`);
+        } else {
+            generateTitleBlock();
+            return;
+        }
+    }
+    else if(cmd === 'DIMBORDER' || cmd === 'DB' || cmd === 'TB') {
         generateTitleBlock();
         return;
     }
@@ -316,10 +622,40 @@ function exec(c){
         plotMarginData();
         return;
     }
-    else if(cmd === 'DIM' || cmd === 'DIMH' || cmd === 'DIMV' || cmd === 'DIM H' || cmd === 'DIM V') {
+    else if(cmd === 'ZOOM E' || cmd === 'ZE') {
+        centerView();
+        log("ZOOM EXTENTS");
+        return;
+    }
+    else if(cmd.startsWith('DIM')) {
+        const tokens = raw.split(/\s+/);
+        const head = tokens[0].toUpperCase();
         let dimType = 'DIM';
-        if (cmd.includes('H')) dimType = 'DIMH';
-        if (cmd.includes('V')) dimType = 'DIMV';
+        if (head === 'DIMH' || (head === 'DIM' && tokens[1] && tokens[1].toUpperCase() === 'H')) dimType = 'DIMH';
+        if (head === 'DIMV' || (head === 'DIM' && tokens[1] && tokens[1].toUpperCase() === 'V')) dimType = 'DIMV';
+
+        // Support parameterized script form: DIM[H|V] x1 y1 x2 y2 [OFFSET:d] ["label"]
+        if (tokens.length >= 5 && tokens[1].toUpperCase() !== 'H' && tokens[1].toUpperCase() !== 'V') {
+            let offset = 15;
+            let cleaned = raw.replace(/^DIM[HV]?\s+/i, '');
+            cleaned = cleaned.replace(/\bOFFSET:(-?[0-9]*\.?[0-9]+)\b/gi, (_, oVal) => {
+                const parsedO = parseFloat(oVal);
+                if (!isNaN(parsedO)) offset = parsedO;
+                return '';
+            }).trim();
+            let labelStr = '';
+            cleaned = cleaned.replace(/"([^"]*)"/, (_, qStr) => {
+                labelStr = qStr;
+                return ' ';
+            }).trim();
+            const { nums } = parseCoordTokens(cleaned.split(/\s+/).filter(Boolean));
+            if (nums.length >= 4) {
+                createEnt(dimType, `${nums[0]},${nums[1]}\n${nums[2]},${nums[3]}`, offset, labelStr);
+                log(`${dimType} CREATED`);
+                if (!batchMode) draw();
+                return;
+            }
+        }
         
         if (state.selection && state.selection.type !== 'DIM' && state.selection.type !== 'TEXT') {
             const blocks = parseBlocks(state.selection.geo);
@@ -343,7 +679,7 @@ function exec(c){
                 
                 createEnt(dimType, geoStr, offset);
                 log(`AUTO-${dimType} GENERATED FOR SELECTION`);
-                draw();
+                if (!batchMode) draw();
                 return; 
             }
         }
@@ -372,19 +708,23 @@ function exec(c){
         log(state.showWatermark ? "WATERMARK: ON" : "WATERMARK: OFF");
     }
     else if(cmd.startsWith('BOX')) {
-        const parts = cmd.split(' ');
-        if(parts.length >= 4) {
-            const coords = parts[1].split(',');
-            const x = parseFloat(coords[0]); const y = parseFloat(coords[1]);
-            const w = parseFloat(parts[2]); const h = parseFloat(parts[3]);
-            const t = parts[4] ? parseFloat(parts[4]) : 0;
-            if(!isNaN(x) && !isNaN(y) && !isNaN(w) && !isNaN(h)) {
-                createWallyBox(x, y, w, h, t);
-                log(`BOX CREATED: ${w}x${h} AT ${x},${y}`);
-            }
+        const parts = raw.split(/\s+/);
+        const { nums, thick } = parseCoordTokens(parts.slice(1));
+        if (parts[1] && parts[1].includes(',') && nums.length === 4 && !parts[2].includes(',')) {
+            const x = nums[0], y = nums[1], w = nums[2], h = nums[3];
+            const t = parts[4] ? (parseFloat(parts[4].replace(/^T:/i, '')) || 0) : thick;
+            createWallyBox(x, y, w, h, t);
+            log(`BOX CREATED: ${w}x${h} AT ${x},${y}`);
+        } else if (nums.length >= 4) {
+            const minX = Math.min(nums[0], nums[2]);
+            const minY = Math.min(nums[1], nums[3]);
+            const w = Math.abs(nums[2] - nums[0]);
+            const h = Math.abs(nums[3] - nums[1]);
+            createWallyBox(minX, minY, w, h, thick);
+            log(`BOX CREATED: ${w}x${h} AT ${minX},${minY}`);
         }
     }
-    draw();
+    if (!batchMode) draw();
 }
 
 function generateTitleBlock() {
@@ -395,22 +735,19 @@ function generateTitleBlock() {
     const scale = document.getElementById('tb-scale').value.toUpperCase();
     const date  = new Date().toLocaleDateString();
 
-    // Auto-scale and anchor to current drawing extents (fallback to feet-scale defaults)
     const ext = getExtents();
-    const k   = ext ? Math.max(ext.w / 110, 0.5) : 1; // Scale factor relative to drawing width
+    const k   = ext ? Math.max(ext.w / 110, 0.5) : 1;
 
     const boxW = 48 * k;
-    const boxH = 24 * k; // Increased from 20 to cleanly contain all 7 lines
+    const boxH = 24 * k;
     const gap  = 6 * k;
 
     const anchorX = ext ? (ext.MX - boxW) : 70;
     const anchorY = ext ? (ext.mY - boxH - gap) : -25;
 
-    // Bounding Box
     const boxGeo = `${anchorX},${anchorY}\n${anchorX+boxW},${anchorY}\n${anchorX+boxW},${anchorY+boxH}\n${anchorX},${anchorY+boxH}\n${anchorX},${anchorY}`;
     createEnt('LINE', boxGeo, 0);
 
-    // Text Layout (7 lines, evenly spaced inside boxH)
     const textX     = anchorX + (2 * k);
     const topPad    = 3.5 * k;
     const spacing   = 3.1 * k;
@@ -442,11 +779,9 @@ function plotMarginData() {
     const k   = ext ? Math.max(ext.w / 110, 0.5) : 1;
     const gap = 12 * k;
 
-    // Anchor bottom-left below current drawing
     const baseX = ext ? ext.mX : -10;
     const baseY = ext ? (ext.mY - gap) : -25;
 
-    // --- GRAPHIC SCALE (0 - 5 - 10) ---
     const barLen = 10 * k;
     const tickH  = 1.2 * k;
     createEnt('LINE', `${baseX},${baseY}\n${baseX + barLen},${baseY}`, 0);
@@ -460,7 +795,6 @@ function plotMarginData() {
     createEnt('TEXT', `${baseX + barLen - 0.5*k},${baseY - 1.5*k}`, textSize, "10");
     createEnt('TEXT', `${baseX},${baseY - 3.5*k}`, textSize, `SCALE: ${document.getElementById('tb-scale').value.toUpperCase()}`);
 
-    // --- NORTH ARROW ---
     const arrowX = baseX + (22 * k);
     const arrowY = baseY;
     const nGeo = `${arrowX},${arrowY}\n${arrowX},${arrowY + 5*k}\n${arrowX - 1.5*k},${arrowY + 3*k}\n${arrowX + 1.5*k},${arrowY + 3*k}\n${arrowX},${arrowY + 5*k}`;
@@ -486,7 +820,7 @@ function draw(){
         blocks.forEach(pts => {
             if(!pts || pts.length === 0) return;
             
-            if(ent.type==='TEXT'){ 
+            if(ent.type==='TEXT' || ent.type==='SQFONT'){ 
                 const baseFontSize = 10;
                 const scaleMultiplier = ent.thick > 0 ? ent.thick : 1;
                 const fontSize = baseFontSize * scaleMultiplier;
@@ -605,7 +939,7 @@ function draw(){
                 ctx.stroke();
             }
 
-            if(isSel && ent.type !== 'TEXT' && ent.type !== 'CIRCLE') {
+            if(isSel && ent.type !== 'TEXT' && ent.type !== 'SQFONT' && ent.type !== 'CIRCLE') {
                 const aabb = calculateAABB(pts);
                 ctx.save();
                 ctx.strokeStyle = 'rgba(152, 195, 121, 0.4)'; 
@@ -707,7 +1041,7 @@ function selectEnt(e){
         document.getElementById('prop-thick').value=e.thick; 
         document.getElementById('prop-geo').value=e.geo; 
         document.getElementById('prop-txt').value=e.text || '';
-        document.getElementById('row-txt').style.display = e.type === 'TEXT' ? 'flex' : 'none';
+        document.getElementById('row-txt').style.display = (e.type === 'TEXT' || e.type === 'SQFONT' || e.type.startsWith('DIM')) ? 'flex' : 'none';
     } else {
         document.getElementById('row-txt').style.display = 'none';
     }
@@ -720,7 +1054,7 @@ function updateProp(){
     state.selection.thick=parseFloat(document.getElementById('prop-thick').value)||0; 
     state.selection.geo=document.getElementById('prop-geo').value; 
     state.selection.text=document.getElementById('prop-txt').value;
-    document.getElementById('row-txt').style.display = state.selection.type === 'TEXT' ? 'flex' : 'none';
+    document.getElementById('row-txt').style.display = (state.selection.type === 'TEXT' || state.selection.type === 'SQFONT' || state.selection.type.startsWith('DIM')) ? 'flex' : 'none';
     draw(); 
 }
 
@@ -729,7 +1063,7 @@ function renderList(){
     state.ents.forEach(e=>{ 
         const r=document.createElement('div'); 
         r.className='list-row'+(state.selection===e?' selected':''); 
-        r.innerText=`${e.type} [${e.type==='TEXT'?e.text.substring(0,8):e.thick}]`; 
+        r.innerText=`${e.type} [${(e.type==='TEXT'||e.type==='SQFONT')?e.text.substring(0,8):e.thick}]`; 
         r.onclick=()=>selectEnt(e); 
         l.appendChild(r); 
     }); 
@@ -785,26 +1119,40 @@ function importSDJ() {
 
 function sanitizeInput(rawString) {
     return rawString
-        .replace(/[\r\n\t]+/g, ' ')
-        .replace(/\s{2,}/g, ' ')
+        .replace(/[\r\n\t]+/g, '  ')
+        .replace(/ {2,}/g, ' __GAP__ ')
         .trim();
 }
 
 function processSDJString(sdjString) {
     const cleanSdj = sanitizeInput(sdjString);
     const parsed = parseWallyString(cleanSdj);
+    let count = 0;
+
     if (parsed.length > 0) {
         parsed.forEach(p => {
-            let geoStr = "";
-            for(let i=0; i<p.coords.length; i+=2) {
-                if(p.coords[i] !== undefined && p.coords[i+1] !== undefined) {
-                    geoStr += `${p.coords[i]},${p.coords[i+1]}\n`;
+            if (p.type === 'BOX' && p.coords.length >= 4) {
+                for (let i = 0; i + 3 < p.coords.length; i += 4) {
+                    const x1 = p.coords[i], y1 = p.coords[i+1];
+                    const x2 = p.coords[i+2], y2 = p.coords[i+3];
+                    createWallyBox(Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1), p.thick);
+                    count++;
+                }
+            } else {
+                let geoStr = "";
+                for(let i=0; i<p.coords.length; i+=2) {
+                    if(p.coords[i] !== undefined && p.coords[i+1] !== undefined) {
+                        geoStr += `${p.coords[i]},${p.coords[i+1]}\n`;
+                    }
+                }
+                if (geoStr.trim()) {
+                    createEnt(p.type, geoStr.trim(), p.thick, p.text);
+                    count++;
                 }
             }
-            createEnt(p.type, geoStr.trim(), p.thick, p.text);
         });
         centerView();
-        log(`IMPORTED ${parsed.length} SDJ ENTITIES`);
+        log(`IMPORTED ${count} SDJ ENTITIES`);
         draw();
     } else {
         log("ERROR: NO ENTITIES PARSED");
@@ -821,11 +1169,17 @@ function parseWallyString(sdjString) {
     for (let i = 0; i < tokens.length; i++) {
         const token = tokens[i];
         
-        if (token.startsWith('[')) {
+        if (token === '__GAP__') {
+            if (currentEntity && currentEntity.coords.length > 0) {
+                entities.push(currentEntity);
+                currentEntity = { type: currentEntity.type, coords: [], thick: currentEntity.thick, text: "" };
+            }
+        }
+        else if (token.startsWith('[')) {
             if (currentEntity && currentEntity.coords.length > 0) entities.push(currentEntity);
-            currentEntity = { type: token.replace(/\[|\]/g, ''), coords: [], thick: 0, text: "" };
+            currentEntity = { type: token.replace(/\[|\]/g, '').toUpperCase(), coords: [], thick: 0, text: "" };
         } 
-        else if (token.startsWith('T:')) {
+        else if (token.toUpperCase().startsWith('T:')) {
             if (currentEntity) currentEntity.thick = parseFloat(token.substring(2));
         } 
         else if (currentEntity && currentEntity.type === 'TEXT' && isNaN(token)) {
