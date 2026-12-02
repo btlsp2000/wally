@@ -1,865 +1,176 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>7-Player Casual Doubles Rotation Tracker // WallyCAD</title>
-<style>
-  :root {
-    --bg: #f4f1ea;
-    --panel: #fffdf9;
-    --panel-alt: #ebe6da;
-    --ink: #1a1917;
-    --muted: #5b564d;
-    --border: #262420;
-    --felt: #1e4d3b;
-    --felt-light: #e6f2ed;
-    --accent: #9c2a20;
-    --gold: #b8860b;
-    --cad-black: #121212;
-    --cad-green: #00ff00;
-  }
-
-  * {
-    box-sizing: border-box;
-    border-radius: 0 !important;
-  }
-
-  body {
-    margin: 0;
-    padding: 0;
-    background: var(--bg);
-    color: var(--ink);
-    font-family: 'Courier New', Courier, monospace;
-    line-height: 1.45;
-  }
-
-  header {
-    background: var(--cad-black);
-    color: #ffffff;
-    border-bottom: 3px solid var(--accent);
-    padding: 14px 18px;
-  }
-
-  .header-inner {
-    max-width: 1120px;
-    margin: 0 auto;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-
-  header h1 {
-    margin: 0;
-    font-size: 1.35rem;
-    letter-spacing: 0.06em;
-    color: var(--cad-green);
-    text-transform: uppercase;
-  }
-
-  header .sub {
-    font-size: 0.8rem;
-    color: #cccccc;
-  }
-
-  .wrap {
-    max-width: 1120px;
-    margin: 18px auto 36px auto;
-    padding: 0 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-  }
-
-  .card {
-    background: var(--panel);
-    border: 2px solid var(--border);
-    padding: 14px 16px;
-    box-shadow: 3px 3px 0 rgba(26, 25, 23, 0.14);
-  }
-
-  .section-bar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
-    border-bottom: 1.5px solid var(--border);
-    padding-bottom: 6px;
-    margin-bottom: 12px;
-  }
-
-  .section-title {
-    font-size: 0.92rem;
-    font-weight: bold;
-    text-transform: uppercase;
-    background: var(--cad-black);
-    color: #ffffff;
-    padding: 2px 8px;
-  }
-
-  .badge-live {
-    font-size: 0.78rem;
-    font-weight: bold;
-    padding: 2px 7px;
-    border: 1px solid var(--border);
-    background: var(--panel-alt);
-  }
-
-  /* =========================================================
-     1. COPY/PASTE ROSTER & 7-SLOT SYNC ENGINE
-     ========================================================= */
-  .roster-grid {
-    display: grid;
-    grid-template-columns: 1.15fr 1fr;
-    gap: 16px;
-  }
-
-  @media (max-width: 820px) {
-    .roster-grid {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  textarea#pasteRoster {
-    width: 100%;
-    min-height: 92px;
-    font-family: 'Courier New', Courier, monospace;
-    font-size: 0.9rem;
-    font-weight: bold;
-    padding: 8px 10px;
-    border: 2px solid var(--border);
-    background: #ffffff;
-    color: var(--ink);
-    resize: vertical;
-  }
-
-  .hint {
-    font-size: 0.76rem;
-    color: var(--muted);
-    margin: 5px 0 9px 0;
-  }
-
-  .btn-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  button {
-    font-family: 'Courier New', Courier, monospace;
-    font-size: 0.8rem;
-    font-weight: bold;
-    padding: 6px 11px;
-    border: 1.5px solid var(--border);
-    background: var(--panel-alt);
-    color: var(--ink);
-    cursor: pointer;
-    text-transform: uppercase;
-  }
-
-  button:hover {
-    background: var(--cad-black);
-    color: var(--cad-green);
-  }
-
-  button.primary {
-    background: var(--felt);
-    color: #ffffff;
-  }
-
-  button.primary:hover {
-    background: var(--cad-black);
-    color: var(--cad-green);
-  }
-
-  button.danger {
-    background: var(--accent);
-    color: #ffffff;
-  }
-
-  button.danger:hover {
-    background: var(--cad-black);
-    color: #ff6b6b;
-  }
-
-  .slots-list {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-    gap: 7px;
-  }
-
-  .slot-row {
-    display: flex;
-    align-items: center;
-    border: 1.5px solid var(--border);
-    background: var(--panel-alt);
-  }
-
-  .slot-tag {
-    padding: 5px 8px;
-    font-size: 0.78rem;
-    font-weight: bold;
-    background: var(--cad-black);
-    color: var(--cad-green);
-    min-width: 58px;
-    text-align: center;
-  }
-
-  .slot-row input {
-    width: 100%;
-    border: none;
-    background: #ffffff;
-    font-family: 'Courier New', Courier, monospace;
-    font-size: 0.86rem;
-    font-weight: bold;
-    padding: 5px 8px;
-    color: var(--ink);
-  }
-
-  .slot-row input:focus {
-    outline: 2px solid var(--felt);
-    background: var(--felt-light);
-  }
-
-  /* =========================================================
-     2. ACTIVE TABLE & QUEUE STAGE
-     ========================================================= */
-  .court-grid {
-    display: grid;
-    grid-template-columns: 1.5fr 1fr;
-    gap: 16px;
-  }
-
-  @media (max-width: 820px) {
-    .court-grid {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  .match-box {
-    border: 2px solid var(--felt);
-    background: var(--felt-light);
-    padding: 12px 14px;
-  }
-
-  .teams-row {
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    gap: 10px;
-    align-items: stretch;
-    margin: 10px 0 12px 0;
-  }
-
-  @media (max-width: 600px) {
-    .teams-row {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  .team-card {
-    border: 2px solid var(--border);
-    background: #ffffff;
-    padding: 10px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 8px;
-  }
-
-  .team-card.kings {
-    border-top: 5px solid var(--gold);
-  }
-
-  .team-card.challengers {
-    border-top: 5px solid var(--felt);
-  }
-
-  .team-label {
-    font-size: 0.75rem;
-    font-weight: bold;
-    text-transform: uppercase;
-    color: var(--muted);
-    display: flex;
-    justify-content: space-between;
-  }
-
-  .pair-names {
-    font-size: 1.05rem;
-    font-weight: bold;
-    color: var(--ink);
-  }
-
-  .pair-slots {
-    font-size: 0.74rem;
-    color: var(--muted);
-  }
-
-  .vs-badge {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: bold;
-    font-size: 1rem;
-    color: var(--accent);
-  }
-
-  .queue-box {
-    border: 2px solid var(--border);
-    background: var(--panel-alt);
-    padding: 12px 14px;
-  }
-
-  .queue-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: #ffffff;
-    border: 1.5px solid var(--border);
-    padding: 6px 9px;
-    margin-bottom: 6px;
-    font-size: 0.85rem;
-    font-weight: bold;
-  }
-
-  .queue-item.next-up {
-    border-left: 5px solid var(--felt);
-  }
-
-  .rule-strip {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    font-size: 0.8rem;
-    font-weight: bold;
-    border-top: 1px dashed var(--border);
-    padding-top: 8px;
-    margin-top: 8px;
-  }
-
-  /* =========================================================
-     3. STANDINGS & MATCH LOG TABLES
-     ========================================================= */
-  .bottom-grid {
-    display: grid;
-    grid-template-columns: 1.15fr 1fr;
-    gap: 16px;
-  }
-
-  @media (max-width: 860px) {
-    .bottom-grid {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.82rem;
-  }
-
-  th {
-    background: var(--cad-black);
-    color: var(--cad-green);
-    text-align: left;
-    padding: 6px 8px;
-    border: 1.5px solid var(--border);
-    text-transform: uppercase;
-  }
-
-  td {
-    padding: 6px 8px;
-    border: 1.5px solid var(--border);
-    background: #ffffff;
-  }
-
-  tr:nth-child(even) td {
-    background: var(--panel-alt);
-  }
-
-  .num {
-    text-align: center;
-    font-weight: bold;
-  }
-
-  .log-scroll {
-    max-height: 290px;
-    overflow-y: auto;
-    border: 1.5px solid var(--border);
-    background: #ffffff;
-  }
-
-  .log-entry {
-    padding: 7px 9px;
-    border-bottom: 1px dashed var(--border);
-    font-size: 0.8rem;
-  }
-
-  .log-entry:last-child {
-    border-bottom: none;
-  }
-
-  @media print {
-    body { background: #ffffff; }
-    .no-print { display: none !important; }
-    .card { box-shadow: none; break-inside: avoid; }
-  }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QC | LNK Router</title>
+    <style>
+        body {
+            background-color: #1e1e1e; /* Matches the QC drafting pad */
+            color: #d4d4d4;
+            font-family: 'Courier New', Courier, monospace;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            box-sizing: border-box;
+        }
+        /* --- HEADER & NAVIGATION --- */
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #333;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        h2 {
+            color: #4CAF50; /* CAD Green */
+            margin: 0;
+        }
+        .back-btn {
+            background-color: #2d2d2d;
+            color: #e0e0e0;
+            text-decoration: none;
+            padding: 6px 12px;
+            border: 1px solid #555;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        .back-btn:active {
+            background-color: #555;
+        }
+        /* --- DIRECTORY GROUPS & IPAD GRID --- */
+        .link-group {
+            margin-bottom: 25px;
+        }
+        .group-label {
+            color: #888;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+            display: block;
+            border-bottom: 1px dashed #333;
+            padding-bottom: 4px;
+        }
+        .link-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 8px;
+        }
+        /* --- IPAD TOUCH TARGETS --- */
+        .vector-link {
+            display: block;
+            background-color: #121212;
+            color: #4CAF50;
+            text-decoration: none;
+            padding: 12px 15px;
+            border: 1px solid #333;
+            border-left: 4px solid #4CAF50;
+            font-size: 15px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .vector-link:active {
+            background-color: #2d2d2d;
+            border-left-color: #fff;
+            color: #fff;
+        }
+        /* Differentiator for external links */
+        .vector-link.external {
+            border-left: 4px solid #d4af37; /* Gold indicator for off-grid links */
+            color: #d4af37;
+        }
+    </style>
 </head>
 <body>
-
-<header>
-  <div class="header-inner">
-    <div>
-      <h1>7-Player Casual Doubles Rotation Tracker</h1>
-      <div class="sub">Winning Pair Keeps Table &bull; 3-Player FIFO Queue &bull; Live Paste-to-All-Slots Sync</div>
-    </div>
-    <div class="btn-row no-print">
-      <button onclick="undoLastGame()">[UNDO LAST GAME]</button>
-      <button onclick="window.print()">[PRINT SHEET]</button>
-      <button class="danger" onclick="resetMatchScores()">[RESET SCORES]</button>
-    </div>
-  </div>
-</header>
-
-<main class="wrap">
-
-  <!-- SECTION 1: COPY/PASTE ROSTER -> ALL 7 SLOTS -->
-  <section class="card no-print">
-    <div class="section-bar">
-      <span class="section-title">1. Paste Roster &rarr; Populate All Appearances</span>
-      <span class="badge-live" id="syncStatus">SYNCED: 7 SLOTS ACTIVE</span>
+    <div class="header-container">
+        <h2>LNK // ROUTER</h2>
+        <a href="/qc" class="back-btn">&lt;&lt; BACK TO QC</a>
     </div>
 
-    <div class="roster-grid">
-      <div>
-        <textarea id="pasteRoster" placeholder="Paste 7 names (one per line, comma-separated, or numbered list) — updates Slots 1–7, Table, Queue, Standings &amp; Log immediately..."></textarea>
-        <div class="hint">
-          Accepts newlines, commas, semicolons, tabs, or numbered lines (e.g., <code>1. Bill, 2. Vince, 3. Art...</code>). Populates all appearances across the entire app automatically.
+    <!-- CORE & WORKFLOW -->
+    <div class="link-group">
+        <span class="group-label">Core &amp; Workflow</span>
+        <div class="link-grid">
+            <a href="https://wallycad.com/apps" class="vector-link">APPS</a>
+            <a href="https://wallycad.com/qc/" class="vector-link">QuickClick</a>
+            <a href="https://wallycad.com/routetwo" class="vector-link">R2</a>
+            <a href="https://wallycad.com/slideshow" class="vector-link">SlideShow</a>
+            <a href="https://wallycad.com/time" class="vector-link">TIME...</a>
+            <a href="https://wallycad.com/todo" class="vector-link">TODO</a>
+            <a href="https://wallycad.com/tutor" class="vector-link">TUTOR</a>
+            <a href="https://wallycad.com/" class="vector-link">WAL</a>
         </div>
-        <div class="btn-row">
-          <button class="primary" onclick="applyPastedRoster()">[POPULATE ALL FIELDS]</button>
-          <button onclick="loadHeritageSample()">[LOAD HERITAGE 7]</button>
-          <button onclick="shuffleSlots()">[SHUFFLE SLOTS]</button>
-        </div>
-      </div>
-
-      <div>
-        <div class="slots-list" id="slotInputsContainer"></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- SECTION 2: ACTIVE TABLE & QUEUE -->
-  <section class="card">
-    <div class="section-bar">
-      <span class="section-title">2. Active Table &amp; Waiting Queue</span>
-      <span class="badge-live" id="gameCounterBadge">GAME #1</span>
     </div>
 
-    <div class="court-grid">
-      <!-- ACTIVE TABLE -->
-      <div class="match-box">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-          <strong>CURRENT TABLE MATCHUP</strong>
-          <span style="font-size:0.78rem; font-weight:bold; color:var(--felt);" id="streakLabel">KING STREAK: 0 WINS</span>
+    <!-- CAD GEOMETRY & SURVEYING -->
+    <div class="link-group">
+        <span class="group-label">CAD Geometry &amp; Surveying</span>
+        <div class="link-grid">
+            <a href="https://wallycad.com/arc" class="vector-link">ARC</a>
+            <a href="https://wallycad.com/array-polar" class="vector-link">ARRAY-POLAR</a>
+            <a href="https://wallycad.com/box" class="vector-link">BOX</a>
+            <a href="https://wallycad.com/cofp" class="vector-link">CofP</a>
+            <a href="https://wallycad.com/deck" class="vector-link">Deck</a>
+            <a href="https://wallycad.com/fan" class="vector-link">FAN</a>
+            <a href="https://wallycad.com/mir" class="vector-link">MIR</a>
+            <a href="https://wallycad.com/stair" class="vector-link">STAIR</a>
+            <a href="https://wallycad.com/trans-rot/" class="vector-link">TRANS-ROT</a>
+            <a href="https://wallycad.com/trapezoid" class="vector-link">TRAPEZOID</a>
+            <a href="https://wallycad.com/traverse/" class="vector-link">TRAVERSE</a>
+            <a href="https://wallycad.com/utm" class="vector-link">UTM</a>
         </div>
-
-        <div class="teams-row">
-          <div class="team-card kings">
-            <div>
-              <div class="team-label">
-                <span>KING PAIR (TABLE)</span>
-                <span id="kingStreakBadge">0W</span>
-              </div>
-              <div class="pair-names" id="kingNamesDisplay">Slot 1 &amp; Slot 2</div>
-              <div class="pair-slots" id="kingSlotsDisplay">[S1 + S2]</div>
-            </div>
-            <button class="primary no-print" onclick="recordWin('kings')">[KINGS WIN &amp; STAY]</button>
-          </div>
-
-          <div class="vs-badge">VS</div>
-
-          <div class="team-card challengers">
-            <div>
-              <div class="team-label">
-                <span>CHALLENGERS</span>
-                <span>NEXT IN</span>
-              </div>
-              <div class="pair-names" id="chalNamesDisplay">Slot 3 &amp; Slot 4</div>
-              <div class="pair-slots" id="chalSlotsDisplay">[S3 + S4]</div>
-            </div>
-            <button class="primary no-print" onclick="recordWin('challengers')">[CHALLENGERS WIN]</button>
-          </div>
-        </div>
-
-        <div class="rule-strip no-print">
-          <label style="cursor:pointer;">
-            <input type="checkbox" id="threeWinCap" onchange="renderAll()">
-            Enforce 3-Win Streak Cap (Both Kings rotate out after 3 straight wins)
-          </label>
-          <button onclick="swapPartnersOnTable()">[SWAP PARTNERS]</button>
-        </div>
-      </div>
-
-      <!-- WAITING QUEUE (3 PLAYERS) -->
-      <div class="queue-box">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-          <strong>WAITING QUEUE (3 PLAYERS)</strong>
-          <span style="font-size:0.74rem; color:var(--muted);">TOP 2 ENTER NEXT</span>
-        </div>
-        <div id="queueListContainer"></div>
-        <div style="font-size:0.75rem; color:var(--muted); margin-top:8px;">
-          Losing pair goes to the back of the queue; top 2 waiting players step up as the new Challengers.
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- SECTION 3: STANDINGS & LIVE MATCH LOG -->
-  <section class="bottom-grid">
-    <div class="card">
-      <div class="section-bar">
-        <span class="section-title">3. Player Standings (All 7 Slots)</span>
-        <span class="badge-live">LIVE TOTALS</span>
-      </div>
-      <table>
-        <thead>
-          <tr>
-            <th>Slot</th>
-            <th>Player Name</th>
-            <th class="num">GP</th>
-            <th class="num">W</th>
-            <th class="num">L</th>
-            <th class="num">Win%</th>
-            <th>Status</th>
-          </tr>
-        </thead>
-        <tbody id="standingsBody"></tbody>
-      </table>
     </div>
 
-    <div class="card">
-      <div class="section-bar">
-        <span class="section-title">4. Game-by-Game Rotation Log</span>
-        <span class="badge-live" id="logCountBadge">0 GAMES</span>
-      </div>
-      <div class="log-scroll" id="matchLogContainer">
-        <div class="log-entry" style="color:var(--muted);">No games logged yet. Click <strong>[KINGS WIN &amp; STAY]</strong> or <strong>[CHALLENGERS WIN]</strong> to advance rotation.</div>
-      </div>
+    <!-- DATA & FILE CONVERTERS -->
+    <div class="link-group">
+        <span class="group-label">Data &amp; Converters</span>
+        <div class="link-grid">
+            <a href="https://wallycad.com/jsontowally" class="vector-link">JSONTOWALLY</a>
+            <a href="https://wallycad.com/w2j" class="vector-link">W2J</a>
+        </div>
     </div>
-  </section>
 
-</main>
+    <!-- PROJECTS & ARCHIVES -->
+    <div class="link-group">
+        <span class="group-label">Projects &amp; Reference</span>
+        <div class="link-grid">
+            <a href="https://wallycad.com/deer" class="vector-link">Deer</a>
+            <a href="https://wallycad.com/heritage" class="vector-link">Heritage</a>
+            <a href="https://wallycad.com/pdx" class="vector-link">PDX_LV</a>
+            <a href="https://wallycad.com/sandra" class="vector-link">Sandra</a>
+            <a href="https://wallycad.com/trailer" class="vector-link">Trailer</a>
+            <a href="https://wallycad.com/wib" class="vector-link">WIB</a>
+            <a href="https://wallycad.com/wrightwood" class="vector-link">Wrightwood</a>
+        </div>
+    </div>
 
-<script>
-  const STORAGE_KEY = 'wallycad_doubles7_v2';
+    <!-- GITHUB REPOSITORIES -->
+    <div class="link-group">
+        <span class="group-label">GitHub // btlsp2000</span>
+        <div class="link-grid">
+            <a href="https://github.com/btlsp2000?tab=repositories" target="_blank" class="vector-link external">All Repos (btlsp2000)</a>
+            <a href="https://btlsp2000.github.io/wally/" target="_blank" class="vector-link external">Pages: /wally</a>
+            <a href="https://github.com/btlsp2000/wally" target="_blank" class="vector-link external">Repo: wally</a>
+            <a href="https://github.com/btlsp2000/wally-v1" target="_blank" class="vector-link external">Repo: wally-v1</a>
+        </div>
+    </div>
 
-  // Core state stores slot indices (0..6) everywhere so renaming any slot
-  // updates Table, Queue, Standings, and Match History instantaneously.
-  let state = {
-    names: [
-      'Player 1',
-      'Player 2',
-      'Player 3',
-      'Player 4',
-      'Player 5',
-      'Player 6',
-      'Player 7'
-    ],
-    kings: [0, 1],       // Slot indices 0 & 1
-    challengers: [2, 3], // Slot indices 2 & 3
-    queue: [4, 5, 6],    // Slot indices 4, 5, 6
-    kingStreak: 0,
-    history: []          // { gameNum, winnerSide, winSlots:[a,b], loseSlots:[c,d], capRotated:bool }
-  };
-
-  function saveState() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch (e) {}
-  }
-
-  function loadState() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed && Array.isArray(parsed.names) && parsed.names.length === 7) {
-          state = parsed;
-        }
-      }
-    } catch (e) {}
-  }
-
-  function playerName(slotIdx) {
-    const val = (state.names[slotIdx] || '').trim();
-    return val || `Player ${slotIdx + 1}`;
-  }
-
-  function slotLabel(slotIdx) {
-    return `S${slotIdx + 1}`;
-  }
-
-  // Parse pasted text (newlines, commas, tabs, semicolons, numbered prefixes)
-  function parseRosterText(raw) {
-    if (!raw || !raw.trim()) return [];
-    let parts = raw
-      .split(/[\r\n,;\t]+/)
-      .map(s => s.replace(/^\s*(?:slot\s*)?\d+[\.\)\:\-\s]+/i, '').trim())
-      .filter(Boolean);
-
-    // If user pasted a single space-separated line with 7 names
-    if (parts.length === 1 && parts[0].split(/\s+/).length >= 2) {
-      const spaceTokens = parts[0].split(/\s+/).filter(Boolean);
-      if (spaceTokens.length <= 7) {
-        parts = spaceTokens;
-      }
-    }
-    return parts.slice(0, 7);
-  }
-
-  function applyPastedRoster() {
-    const raw = document.getElementById('pasteRoster').value;
-    const parsed = parseRosterText(raw);
-    if (!parsed.length) return;
-
-    for (let i = 0; i < 7; i++) {
-      if (parsed[i]) {
-        state.names[i] = parsed[i];
-      }
-    }
-    buildSlotInputs();
-    saveState();
-    renderAll();
-    document.getElementById('syncStatus').textContent = `SYNCED ${parsed.length} NAME(S) TO ALL APPEARANCES`;
-  }
-
-  function loadHeritageSample() {
-    const sample = ['Bill', 'Vince', 'Art', 'Dave 1', 'Dave 2', 'Roy', 'Rick'];
-    document.getElementById('pasteRoster').value = sample.join('\n');
-    applyPastedRoster();
-  }
-
-  function shuffleSlots() {
-    const indices = [0, 1, 2, 3, 4, 5, 6];
-    for (let i = indices.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [indices[i], indices[j]] = [indices[j], indices[i]];
-    }
-    state.kings = [indices[0], indices[1]];
-    state.challengers = [indices[2], indices[3]];
-    state.queue = [indices[4], indices[5], indices[6]];
-    state.kingStreak = 0;
-    saveState();
-    renderAll();
-    document.getElementById('syncStatus').textContent = 'SHUFFLED TABLE & QUEUE ORDER';
-  }
-
-  function buildSlotInputs() {
-    const container = document.getElementById('slotInputsContainer');
-    container.innerHTML = '';
-    for (let i = 0; i < 7; i++) {
-      const row = document.createElement('div');
-      row.className = 'slot-row';
-
-      const tag = document.createElement('span');
-      tag.className = 'slot-tag';
-      tag.textContent = `SLOT ${i + 1}`;
-
-      const input = document.createElement('input');
-      input.type = 'text';
-      input.value = state.names[i];
-      input.placeholder = `Player ${i + 1}`;
-      input.setAttribute('aria-label', `Slot ${i + 1} Player Name`);
-      input.addEventListener('input', (e) => {
-        state.names[i] = e.target.value;
-        saveState();
-        renderAll(false); // Update all appearances live without rebuilding input focus
-        document.getElementById('syncStatus').textContent = `LIVE SYNC: SLOT ${i + 1} UPDATED`;
-      });
-
-      row.appendChild(tag);
-      row.appendChild(input);
-      container.appendChild(row);
-    }
-  }
-
-  function swapPartnersOnTable() {
-    // Mixes King[1] with Challenger[0] when keeping games fresh
-    const temp = state.kings[1];
-    state.kings[1] = state.challengers[0];
-    state.challengers[0] = temp;
-    state.kingStreak = 0;
-    saveState();
-    renderAll();
-  }
-
-  function recordWin(winnerSide) {
-    const enforceCap = document.getElementById('threeWinCap').checked;
-    const gameNum = state.history.length + 1;
-
-    if (winnerSide === 'kings') {
-      const winSlots = [...state.kings];
-      const loseSlots = [...state.challengers];
-      const newStreak = state.kingStreak + 1;
-      let capRotated = false;
-
-      if (enforceCap && newStreak >= 3) {
-        // Kings retire after 3 consecutive wins; top 2 from queue become Kings,
-        // 3rd in queue + 1st loser become Challengers, remaining players queue.
-        capRotated = true;
-        const pool = [...state.queue, ...loseSlots, ...winSlots];
-        state.kings = [pool[0], pool[1]];
-        state.challengers = [pool[2], pool[3]];
-        state.queue = [pool[4], pool[5], pool[6]];
-        state.kingStreak = 0;
-      } else {
-        // Kings stay; losers move to back of queue; top 2 waiting become Challengers
-        const nextQueue = [...state.queue, ...loseSlots];
-        state.challengers = [nextQueue[0], nextQueue[1]];
-        state.queue = [nextQueue[2], nextQueue[3], nextQueue[4]];
-        state.kingStreak = newStreak;
-      }
-
-      state.history.push({ gameNum, winnerSide: 'KINGS', winSlots, loseSlots, capRotated });
-    } else {
-      // Challengers win -> become new Kings (1W streak); former Kings go to back of queue
-      const winSlots = [...state.challengers];
-      const loseSlots = [...state.kings];
-      const nextQueue = [...state.queue, ...loseSlots];
-
-      state.kings = winSlots;
-      state.challengers = [nextQueue[0], nextQueue[1]];
-      state.queue = [nextQueue[2], nextQueue[3], nextQueue[4]];
-      state.kingStreak = 1;
-
-      state.history.push({ gameNum, winnerSide: 'CHALLENGERS', winSlots, loseSlots, capRotated: false });
-    }
-
-    saveState();
-    renderAll();
-  }
-
-  function undoLastGame() {
-    if (!state.history.length) return;
-    const savedHistory = state.history.slice(0, -1);
-    const enforceCap = document.getElementById('threeWinCap').checked;
-
-    // Replay from clean initial seating [0,1] vs [2,3], queue [4,5,6]
-    state.kings = [0, 1];
-    state.challengers = [2, 3];
-    state.queue = [4, 5, 6];
-    state.kingStreak = 0;
-    state.history = [];
-
-    savedHistory.forEach(entry => {
-      recordWin(entry.winnerSide === 'KINGS' ? 'kings' : 'challengers');
-    });
-
-    saveState();
-    renderAll();
-  }
-
-  function resetMatchScores() {
-    state.kings = [0, 1];
-    state.challengers = [2, 3];
-    state.queue = [4, 5, 6];
-    state.kingStreak = 0;
-    state.history = [];
-    saveState();
-    renderAll();
-  }
-
-  function renderAll(rebuildInputs = false) {
-    if (rebuildInputs) buildSlotInputs();
-
-    // 1. Active Table Appearances
-    const [k1, k2] = state.kings;
-    const [c1, c2] = state.challengers;
-
-    document.getElementById('kingNamesDisplay').textContent = `${playerName(k1)} & ${playerName(k2)}`;
-    document.getElementById('kingSlotsDisplay').textContent = `[${slotLabel(k1)} + ${slotLabel(k2)}]`;
-    document.getElementById('kingStreakBadge').textContent = `${state.kingStreak}W`;
-    document.getElementById('streakLabel').textContent = `KING STREAK: ${state.kingStreak} WIN${state.kingStreak === 1 ? '' : 'S'}`;
-
-    document.getElementById('chalNamesDisplay').textContent = `${playerName(c1)} & ${playerName(c2)}`;
-    document.getElementById('chalSlotsDisplay').textContent = `[${slotLabel(c1)} + ${slotLabel(c2)}]`;
-    document.getElementById('gameCounterBadge').textContent = `GAME #${state.history.length + 1}`;
-
-    // 2. Waiting Queue Appearances
-    const qContainer = document.getElementById('queueListContainer');
-    qContainer.innerHTML = state.queue.map((slotIdx, pos) => `
-      <div class="queue-item ${pos < 2 ? 'next-up' : ''}">
-        <span>#${pos + 1} &bull; ${playerName(slotIdx)}</span>
-        <span style="font-size:0.74rem; color:${pos < 2 ? 'var(--felt)' : 'var(--muted)'};">
-          [${slotLabel(slotIdx)}] ${pos < 2 ? 'NEXT PAIR' : 'HOLD'}
-        </span>
-      </div>
-    `).join('');
-
-    // 3. Standings Table Appearances (Computed dynamically from slot indices)
-    const stats = Array.from({ length: 7 }, (_, i) => ({ slot: i, w: 0, l: 0 }));
-    state.history.forEach(g => {
-      g.winSlots.forEach(s => { if (stats[s]) stats[s].w++; });
-      g.loseSlots.forEach(s => { if (stats[s]) stats[s].l++; });
-    });
-
-    const standingsBody = document.getElementById('standingsBody');
-    standingsBody.innerHTML = stats.map(st => {
-      const gp = st.w + st.l;
-      const pct = gp ? Math.round((st.w / gp) * 100) + '%' : '—';
-      let status = 'QUEUE';
-      if (state.kings.includes(st.slot)) status = 'KING PAIR';
-      else if (state.challengers.includes(st.slot)) status = 'CHALLENGER';
-      else status = `QUEUE #${state.queue.indexOf(st.slot) + 1}`;
-
-      return `
-        <tr>
-          <td><strong>${slotLabel(st.slot)}</strong></td>
-          <td><strong>${playerName(st.slot)}</strong></td>
-          <td class="num">${gp}</td>
-          <td class="num" style="color:var(--felt);">${st.w}</td>
-          <td class="num" style="color:var(--accent);">${st.l}</td>
-          <td class="num">${pct}</td>
-          <td style="font-size:0.75rem; font-weight:bold;">${status}</td>
-        </tr>
-      `;
-    }).join('');
-
-    // 4. Match History Log Appearances (Live-resolved from slot indices)
-    const logContainer = document.getElementById('matchLogContainer');
-    document.getElementById('logCountBadge').textContent = `${state.history.length} GAME${state.history.length === 1 ? '' : 'S'}`;
-
-    if (!state.history.length) {
-      logContainer.innerHTML = `<div class="log-entry" style="color:var(--muted);">No games logged yet. Click <strong>[KINGS WIN &amp; STAY]</strong> or <strong>[CHALLENGERS WIN]</strong> to advance rotation.</div>`;
-    } else {
-      logContainer.innerHTML = [...state.history].reverse().map(g => {
-        const wNames = `${playerName(g.winSlots[0])} &amp; ${playerName(g.winSlots[1])}`;
-        const lNames = `${playerName(g.loseSlots[0])} &amp; ${playerName(g.loseSlots[1])}`;
-        const capNote = g.capRotated ? ` <span style="color:var(--accent); font-weight:bold;">[3-WIN CAP ROTATION]</span>` : '';
-        return `
-          <div class="log-entry">
-            <strong>GAME #${g.gameNum}:</strong> <span style="color:var(--felt); font-weight:bold;">${wNames}</span> def. ${lNames}${capNote}
-          </div>
-        `;
-      }).join('');
-    }
-  }
-
-  // Live paste listener: pastes immediately populate all 7 slots & appearances
-  document.getElementById('pasteRoster').addEventListener('paste', () => {
-    setTimeout(applyPastedRoster, 10);
-  });
-
-  loadState();
-  document.getElementById('pasteRoster').value = state.names.join('\n');
-  buildSlotInputs();
-  renderAll(false);
-</script>
+    <!-- EXTERNAL UTILITIES -->
+    <div class="link-group">
+        <span class="group-label">External Anchors (Web)</span>
+        <div class="link-grid">
+            <a href="https://chat.google.com" target="_blank" class="vector-link external">Comms / AI</a>
+            <a href="https://www.desmos.com/calculator" target="_blank" class="vector-link external">Desmos Graphing</a>
+            <a href="https://dxfviewer.app/" target="_blank" class="vector-link external">DXF Viewer</a>
+            <a href="https://pinetools.com/invert-image-colors" target="_blank" class="vector-link external">PineTools (Invert Image)</a>
+            <a href="https://www.calculator.net/scientific-calculator.html" target="_blank" class="vector-link external">Scientific Calculator</a>
+        </div>
+    </div>
 </body>
 </html>
+
