@@ -1,175 +1,153 @@
+
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>QC | LNK Router</title>
-    <style>
-        body {
-            background-color: #1e1e1e; /* Matches the QC drafting pad */
-            color: #d4d4d4;
-            font-family: 'Courier New', Courier, monospace;
-            margin: 0;
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            box-sizing: border-box;
-        }
-        /* --- HEADER & NAVIGATION --- */
-        .header-container {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1px solid #333;
-            padding-bottom: 10px;
-            margin-bottom: 20px;
-        }
-        h2 {
-            color: #4CAF50; /* CAD Green */
-            margin: 0;
-        }
-        .back-btn {
-            background-color: #2d2d2d;
-            color: #e0e0e0;
-            text-decoration: none;
-            padding: 6px 12px;
-            border: 1px solid #555;
-            border-radius: 4px;
-            font-size: 14px;
-            font-weight: bold;
-        }
-        .back-btn:active {
-            background-color: #555;
-        }
-        /* --- DIRECTORY GROUPS & IPAD GRID --- */
-        .link-group {
-            margin-bottom: 25px;
-        }
-        .group-label {
-            color: #888;
-            font-size: 12px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 10px;
-            display: block;
-            border-bottom: 1px dashed #333;
-            padding-bottom: 4px;
-        }
-        .link-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-            gap: 8px;
-        }
-        /* --- IPAD TOUCH TARGETS --- */
-        .vector-link {
-            display: block;
-            background-color: #121212;
-            color: #4CAF50;
-            text-decoration: none;
-            padding: 12px 15px;
-            border: 1px solid #333;
-            border-left: 4px solid #4CAF50;
-            font-size: 15px;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-        .vector-link:active {
-            background-color: #2d2d2d;
-            border-left-color: #fff;
-            color: #fff;
-        }
-        /* Differentiator for external links */
-        .vector-link.external {
-            border-left: 4px solid #d4af37; /* Gold indicator for off-grid links */
-            color: #d4af37;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pro Workspace with Export</title>
+<style>
+:root { --accent: #6c5ce7; --bg: #f8f9fa; }
+body { margin: 0; font-family: 'Inter', sans-serif; height: 100vh; display: flex; flex-direction: column; }
+
+
+header {
+padding: 10px 20px; background: #2d3436; color: white;
+display: flex; align-items: center; justify-content: space-between;
+}
+
+
+.btn-group button {
+padding: 6px 12px; margin-left: 5px; cursor: pointer;
+border-radius: 4px; border: none; background: #636e72; color: white;
+}
+
+
+.container { display: flex; flex: 1; width: 100%; overflow: hidden; }
+
+
+/* Editable Panes */
+.pane { flex: 0 0 50%; padding: 20px; box-sizing: border-box; overflow-y: auto; background: white; display: flex; flex-direction: column; }
+.pane-right { flex: 1; background: #fdfdfd; border-left: 1px solid #eee; }
+
+
+.resizer { width: 8px; cursor: col-resize; background: #dfe6e9; }
+.resizer:hover { background: var(--accent); }
+
+
+/* Make content areas editable for the user */
+.content-area { outline: none; min-height: 200px; line-height: 1.6; }
+
+
+h2 { margin-top: 0; color: var(--accent); }
+</style>
 </head>
 <body>
-    <div class="header-container">
-        <h2>LNK // ROUTER</h2>
-        <a href="/qc" class="back-btn">&lt;&lt; BACK TO QC</a>
-    </div>
 
-    <!-- CORE & WORKFLOW -->
-    <div class="link-group">
-        <span class="group-label">Core &amp; Workflow</span>
-        <div class="link-grid">
-            <a href="https://wallycad.com/apps" class="vector-link">APPS</a>
-            <a href="https://wallycad.com/qc/" class="vector-link">QuickClick</a>
-            <a href="https://wallycad.com/routetwo" class="vector-link">R2</a>
-            <a href="https://wallycad.com/slideshow" class="vector-link">SlideShow</a>
-            <a href="https://wallycad.com/time" class="vector-link">TIME...</a>
-            <a href="https://wallycad.com/todo" class="vector-link">TODO</a>
-            <a href="https://wallycad.com/tutor" class="vector-link">TUTOR</a>
-            <a href="https://wallycad.com/" class="vector-link">WAL</a>
-        </div>
-    </div>
 
-    <!-- CAD GEOMETRY & SURVEYING -->
-    <div class="link-group">
-        <span class="group-label">CAD Geometry &amp; Surveying</span>
-        <div class="link-grid">
-            <a href="https://wallycad.com/arc" class="vector-link">ARC</a>
-            <a href="https://wallycad.com/array-polar" class="vector-link">ARRAY-POLAR</a>
-            <a href="https://wallycad.com/box" class="vector-link">BOX</a>
-            <a href="https://wallycad.com/cofp" class="vector-link">CofP</a>
-            <a href="https://wallycad.com/deck" class="vector-link">Deck</a>
-            <a href="https://wallycad.com/fan" class="vector-link">FAN</a>
-            <a href="https://wallycad.com/mir" class="vector-link">MIR</a>
-            <a href="https://wallycad.com/stair" class="vector-link">STAIR</a>
-            <a href="https://wallycad.com/trans-rot/" class="vector-link">TRANS-ROT</a>
-            <a href="https://wallycad.com/trapezoid" class="vector-link">TRAPEZOID</a>
-            <a href="https://wallycad.com/traverse/" class="vector-link">TRAVERSE</a>
-            <a href="https://wallycad.com/utm" class="vector-link">UTM</a>
-        </div>
-    </div>
+<header>
+<strong>Workspace v3.0</strong>
+<div class="btn-group">
+<button onclick="setRatio(60)">3:2</button>
+<button onclick="setRatio(40)">2:3</button>
+<button onclick="downloadContent()" style="background: var(--accent);">&#128190; Download .txt</button>
+</div>
+</header>
 
-    <!-- DATA & FILE CONVERTERS -->
-    <div class="link-group">
-        <span class="group-label">Data &amp; Converters</span>
-        <div class="link-grid">
-            <a href="https://wallycad.com/jsontowally" class="vector-link">JSONTOWALLY</a>
-            <a href="https://wallycad.com/w2j" class="vector-link">W2J</a>
-        </div>
-    </div>
 
-    <!-- PROJECTS & ARCHIVES -->
-    <div class="link-group">
-        <span class="group-label">Projects &amp; Reference</span>
-        <div class="link-grid">
-            <a href="https://wallycad.com/deer" class="vector-link">Deer</a>
-            <a href="https://wallycad.com/heritage" class="vector-link">Heritage</a>
-            <a href="https://wallycad.com/pdx" class="vector-link">PDX_LV</a>
-            <a href="https://wallycad.com/sandra" class="vector-link">Sandra</a>
-            <a href="https://wallycad.com/trailer" class="vector-link">Trailer</a>
-            <a href="https://wallycad.com/wib" class="vector-link">WIB</a>
-            <a href="https://wallycad.com/wrightwood" class="vector-link">Wrightwood</a>
-        </div>
-    </div>
+<div class="container" id="mainContainer">
+<div class="pane pane-left" id="leftPane">
+<h2 style="display:flex; justify-content:space-between; align-items:center;"><span>Pane A (Router)</span><a id="extLink" href="https://wallycad.com/router" target="_blank" style="font-size:12px; font-weight:normal; color:var(--accent); text-decoration:none;">&#8599; Open External</a></h2>
+<div style="display:flex; gap:6px; margin-bottom:12px;">
+<input type="text" id="routeInput" value="/router" placeholder="Enter path or URL..." style="flex:1; padding:6px 10px; border:1px solid #ccc; border-radius:4px; font-size:13px;" />
+<button onclick="navigateRoute()" style="padding:6px 12px; border:none; background:var(--accent); color:white; border-radius:4px; cursor:pointer;">Go</button>
+<button onclick="resetRoute()" style="padding:6px 10px; border:1px solid #ccc; background:#fff; border-radius:4px; cursor:pointer;">Load /router</button>
+</div>
+<iframe id="routerFrame" src="https://wallycad.com/router" style="flex:1; width:100%; min-height:400px; border:1px solid #ddd; border-radius:4px; background:#fff;"></iframe>
+</div>
+<div class="resizer" id="dragMe"></div>
+<div class="pane pane-right" id="rightPane">
+<h2>Pane B (Details)</h2>
+<div id="textB" class="content-area" contenteditable="true">
+Type your detailed analysis or preview content here...
+</div>
+</div>
+</div>
 
-    <!-- GITHUB REPOSITORIES -->
-    <div class="link-group">
-        <span class="group-label">GitHub // btlsp2000</span>
-        <div class="link-grid">
-            <a href="https://github.com/btlsp2000?tab=repositories" target="_blank" class="vector-link external">All Repos (btlsp2000)</a>
-            <a href="https://btlsp2000.github.io/wally/" target="_blank" class="vector-link external">Pages: /wally</a>
-            <a href="https://github.com/btlsp2000/wally" target="_blank" class="vector-link external">Repo: wally</a>
-            <a href="https://github.com/btlsp2000/wally-v1" target="_blank" class="vector-link external">Repo: wally-v1</a>
-        </div>
-    </div>
 
-    <!-- EXTERNAL UTILITIES -->
-    <div class="link-group">
-        <span class="group-label">External Anchors (Web)</span>
-        <div class="link-grid">
-            <a href="https://chat.google.com" target="_blank" class="vector-link external">Comms / AI</a>
-            <a href="https://www.desmos.com/calculator" target="_blank" class="vector-link external">Desmos Graphing</a>
-            <a href="https://dxfviewer.app/" target="_blank" class="vector-link external">DXF Viewer</a>
-            <a href="https://pinetools.com/invert-image-colors" target="_blank" class="vector-link external">PineTools (Invert Image)</a>
-            <a href="https://www.calculator.net/scientific-calculator.html" target="_blank" class="vector-link external">Scientific Calculator</a>
-        </div>
-    </div>
+<script>
+const leftPane = document.getElementById('leftPane');
+const resizer = document.getElementById('dragMe');
+const container = document.getElementById('mainContainer');
+
+
+// --- DOWNLOAD LOGIC ---
+function downloadContent() {
+const currentRoute = document.getElementById('routeInput').value;
+const contentA = `Active Route: ${currentRoute} (Loaded in iframe)`;
+const contentB = document.getElementById('textB').innerText;
+
+
+const fullText = `WORKSPACE EXPORT\n${'='.repeat(20)}\n\nPANE A CONTENT:\n${contentA}\n\n${'='.repeat(20)}\n\nPANE B CONTENT:\n${contentB}`;
+
+
+const blob = new Blob([fullText], { type: 'text/plain' });
+const anchor = document.createElement('a');
+anchor.download = 'workspace-export.txt';
+anchor.href = window.URL.createObjectURL(blob);
+anchor.click();
+window.URL.revokeObjectURL(anchor.href);
+}
+
+// --- ROUTER IFRAME LOGIC ---
+function resolveUrl(path) {
+  if (path.startsWith('http://') || path.startsWith('https://')) return path;
+  return 'https://wallycad.com' + (path.startsWith('/') ? path : '/' + path);
+}
+function navigateRoute() {
+  const val = document.getElementById('routeInput').value.trim() || '/router';
+  const targetUrl = resolveUrl(val);
+  document.getElementById('routerFrame').src = targetUrl;
+  document.getElementById('extLink').href = targetUrl;
+}
+function resetRoute() {
+  document.getElementById('routeInput').value = '/router';
+  navigateRoute();
+}
+document.getElementById('routeInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') navigateRoute(); });
+
+
+// --- RATIO & DRAG LOGIC ---
+function setRatio(p) {
+leftPane.style.flexBasis = p + "%";
+}
+
+
+resizer.addEventListener('mousedown', (e) => {
+const startX = e.clientX;
+const startWidth = leftPane.getBoundingClientRect().width;
+const totalWidth = container.offsetWidth;
+
+
+const onMove = (e) => {
+let p = ((startWidth + (e.clientX - startX)) / totalWidth) * 100;
+leftPane.style.flexBasis = Math.max(10, Math.min(90, p)) + "%";
+};
+
+
+const onUp = () => {
+window.removeEventListener('mousemove', onMove);
+window.removeEventListener('mouseup', onUp);
+};
+
+
+window.addEventListener('mousemove', onMove);
+window.addEventListener('mouseup', onUp);
+});
+</script>
 </body>
 </html>
+
+
+
+
