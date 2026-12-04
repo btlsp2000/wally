@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ARMike — 15-Photo Album & Google Print Proof Builder</title>
+<style>
+  :root {
+    --ink: #111111;
+    --muted: #555555;
+    --border: #999999;
+    --light: #f4f4f4;
+    --paper: #ffffff;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background: #222222;
+    color: var(--ink);
+    font-family: Georgia, "Times New Roman", serif;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* Control Bar (Hidden in Print) */
+  .toolbar {
+    width: 8.5in;
+    max-width: 100%;
+    background: #141414;
+    color: #f2f2f2;
+    border: 1px solid #444444;
+    padding: 12px 14px;
+    margin-bottom: 16px;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 12px;
+  }
+
+  .toolbar-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .toolbar-title strong {
+    color: #ffffff;
+    font-size: 13px;
+    letter-spacing: 0.5px;
+  }
+
+  .toolbar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  button, label.btn {
+    background: #2f2f2f;
+    color: #ffffff;
+    border: 1px solid #666666;
+    padding: 6px 11px;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 11.5px;
+    cursor: pointer;
+    display: inline-block;
+  }
+
+  button:hover, label.btn:hover {
+    background: #474747;
+  }
+
+  button.primary {
+    background: #ffffff;
+    color: #000000;
+    font-weight: bold;
+    border-color: #ffffff;
+  }
+
+  input[type="file"] {
+    display: none;
+  }
+
+  .toolbar-meta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    border-top: 1px solid #333333;
+    padding-top: 8px;
+  }
+
+  .toolbar-meta input {
+    background: #222222;
+    color: #ffffff;
+    border: 1px solid #555555;
+    padding: 5px 8px;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 11.5px;
+    width: 100%;
+  }
+
+  /* ================= MODE A: CONTACT & SEQUENCE PROOF SHEET (8.5" x 11") ================= */
+  .contact-sheet {
+    width: 8.5in;
+    min-height: 11in;
+    background: var(--paper);
+    padding: 0.45in;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+    margin-bottom: 20px;
+  }
+
+  .sheet-header {
+    border-bottom: 1.5pt solid var(--ink);
+    padding-bottom: 6px;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+
+  .sheet-header h1 {
+    font-size: 16pt;
+    letter-spacing: -0.2px;
+  }
+
+  .sheet-header .sub {
+    font-family: "Courier New", Courier, monospace;
+    font-size: 8pt;
+    color: var(--muted);
+    text-align: right;
+  }
+
+  .grid-15 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  .slot-card {
+    border: 0.75pt solid var(--border);
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: #ffffff;
+    page-break-inside: avoid;
+  }
+
+  .slot-head {
+    font-family: "Courier New", Courier, monospace;
+    font-size: 7.2pt;
+    font-weight: bold;
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 0.5pt solid #cccccc;
+    padding-bottom: 3px;
+    margin-bottom: 5px;
+  }
+
+  .photo-box {
+    width: 100%;
+    height: 1.25in;
+    background: var(--light);
+    border: 0.5pt dashed #aaaaaa;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    cursor: pointer;
+    position: relative;
+    margin-bottom: 5px;
+  }
+
+  .photo-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .photo-placeholder {
+    font-family: "Courier New", Courier, monospace;
+    font-size: 7pt;
+    color: var(--muted);
+    text-align: center;
+    padding: 6px;
+  }
+
+  .slot-title-input {
+    font-family: Georgia, serif;
+    font-size: 8.5pt;
+    font-weight: bold;
+    border: none;
+    border-bottom: 0.5pt dotted #bbbbbb;
+    width: 100%;
+    padding: 2px 0;
+    margin-bottom: 3px;
+    color: var(--ink);
+  }
+
+  .slot-note-input {
+    font-family: "Courier New", Courier, monospace;
+    font-size: 7pt;
+    border: none;
+    width: 100%;
+    color: var(--muted);
+    resize: none;
+    height: 24px;
+  }
+
+  .sheet-footer {
+    margin-top: 12px;
+    border-top: 0.75pt solid var(--ink);
+    padding-top: 5px;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 7.5pt;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  /* ================= MODE B: 20-PAGE GOOGLE BOOK LAYOUT PROOF ================= */
+  .book-pages {
+    display: none;
+    flex-direction: column;
+    gap: 16px;
+    align-items: center;
+  }
+
+  body.book-mode .contact-sheet {
+    display: none;
+  }
+
+  body.book-mode .book-pages {
+    display: flex;
+  }
+
+  .book-page {
+    width: 7in;
+    height: 7in;
+    background: var(--paper);
+    padding: 0.55in;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    page-break-after: always;
+    break-after: page;
+  }
+
+  .book-page:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+
+  .bp-top {
+    font-family: "Courier New", Courier, monospace;
+    font-size: 7.5pt;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 0.5pt solid #cccccc;
+    padding-bottom: 4px;
+  }
+
+  .bp-img-wrap {
+    width: 100%;
+    height: 4.3in;
+    background: var(--light);
+    border: 0.5pt solid #dddddd;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    margin: 10px 0;
+  }
+
+  .bp-img-wrap img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+
+  .bp-caption h3 {
+    font-size: 12pt;
+    margin-bottom: 4px;
+  }
+
+  .bp-caption p {
+    font-size: 9pt;
+    line-height: 1.35;
+    color: var(--muted);
+  }
+
+  .bp-divider {
+    margin: auto 0;
+    border-top: 1.5pt solid var(--ink);
+    border-bottom: 1.5pt solid var(--ink);
+    padding: 24px 0;
+  }
+
+  .bp-divider .kicker {
+    font-family: "Courier New", Courier, monospace;
+    font-size: 8.5pt;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .bp-divider h2 {
+    font-size: 22pt;
+    margin-bottom: 8px;
+  }
+
+  @page {
+    size: letter portrait;
+    margin: 0;
+  }
+
+  @media print {
+    body {
+      background: #ffffff;
+      padding: 0;
+      margin: 0;
+    }
+    .toolbar {
+      display: none !important;
+    }
+    .contact-sheet,
+    .book-page {
+      box-shadow: none;
+      margin: 0;
+    }
+    .photo-box {
+      border: 0.5pt solid #cccccc;
+    }
+    input, textarea {
+      background: transparent !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="toolbar-top">
+    <div class="toolbar-title">
+      <strong>ARMIKE — 15-PIC GOOGLE PRINT ASSEMBLER</strong>
+    </div>
+    <div class="toolbar-actions">
+      <label class="btn" for="batch-files">Load Up to 15 Photos</label>
+      <input type="file" id="batch-files" accept="image/*" multiple onchange="handleBatchFiles(this.files)">
+      <button onclick="toggleView()" id="view-btn">Switch to 20-Page Book Proof</button>
+      <button onclick="exportChecklist()">Export Sequence TXT</button>
+      <button onclick="resetData()">Reset Text</button>
+      <button class="primary" onclick="window.print()">Print Proof</button>
+    </div>
+  </div>
+  <div class="toolbar-meta">
+    <input type="text" id="album-title" value="ARMike — Coquille & The Rail Corridor (15-Print Set)" oninput="saveState()">
+    <input type="text" id="album-sub" value="WALLYCAD.COM/ARMIKE • BARSTOW BILL TONNESEN" oninput="saveState()">
+  </div>
+</div>
+
+<!-- Hidden single-slot file picker -->
+<input type="file" id="single-file" accept="image/*" onchange="handleSingleFile(this.files)">
+
+<!-- MODE A: 15-SLOT CONTACT & SEQUENCE PROOF SHEET -->
+<section class="contact-sheet">
+  <div class="sheet-header">
+    <div>
+      <h1 id="disp-title">ARMike — Coquille & The Rail Corridor (15-Print Set)</h1>
+    </div>
+    <div class="sub">
+      <div id="disp-sub">WALLYCAD.COM/ARMIKE • BARSTOW BILL TONNESEN</div>
+      <div>GOOGLE PHOTOS ASSEMBLY SHEET • 15 FRAMES</div>
+    </div>
+  </div>
+
+  <div class="grid-15" id="grid-15"></div>
+
+  <div class="sheet-footer">
+    <span>CLICK ANY FRAME TO ASSIGN PHOTO • TEXT AUTO-SAVES LOCALLY</span>
+    <span>15 PRINTS / 20-PAGE BOOK READY</span>
+  </div>
+</section>
+
+<!-- MODE B: 20-PAGE GOOGLE PHOTOS BOOK LAYOUT -->
+<section class="book-pages" id="book-pages"></section>
+
+<script>
+  const DEFAULT_SLOTS = [
+    { title: "Mike — Sub-Floor in Coquille", note: "Coquille, OR • Structural sub-floor frame" },
+    { title: "CA Mid-State Amtrak Curve Train Shot", note: "California Corridor • Rail curve view" },
+    { title: "Frame 03", note: "Location / Date / Notes" },
+    { title: "Frame 04", note: "Location / Date / Notes" },
+    { title: "Frame 05", note: "Location / Date / Notes" },
+    { title: "Frame 06", note: "Location / Date / Notes" },
+    { title: "Frame 07", note: "Location / Date / Notes" },
+    { title: "Frame 08", note: "Location / Date / Notes" },
+    { title: "Frame 09", note: "Location / Date / Notes" },
+    { title: "Frame 10", note: "Location / Date / Notes" },
+    { title: "Frame 11", note: "Location / Date / Notes" },
+    { title: "Frame 12", note: "Location / Date / Notes" },
+    { title: "Frame 13", note: "Location / Date / Notes" },
+    { title: "Frame 14", note: "Location / Date / Notes" },
+    { title: "Frame 15", note: "Location / Date / Notes" }
+  ];
+
+  let slots = JSON.parse(localStorage.getItem('armike_15_slots') || 'null') || structuredClone(DEFAULT_SLOTS);
+  let images = new Array(15).fill(null);
+  let activeSlotIndex = 0;
+  let isBookMode = false;
+
+  const savedTitle = localStorage.getItem('armike_album_title');
+  const savedSub = localStorage.getItem('armike_album_sub');
+  if (savedTitle) document.getElementById('album-title').value = savedTitle;
+  if (savedSub) document.getElementById('album-sub').value = savedSub;
+
+  function saveState() {
+    const t = document.getElementById('album-title').value;
+    const s = document.getElementById('album-sub').value;
+    document.getElementById('disp-title').textContent = t;
+    document.getElementById('disp-sub').textContent = s;
+    localStorage.setItem('armike_album_title', t);
+    localStorage.setItem('armike_album_sub', s);
+    localStorage.setItem('armike_15_slots', JSON.stringify(slots));
+    if (isBookMode) renderBookPages();
+  }
+
+  function renderGrid() {
+    const grid = document.getElementById('grid-15');
+    grid.innerHTML = '';
+    slots.forEach((slot, idx) => {
+      const card = document.createElement('div');
+      card.className = 'slot-card';
+      const num = String(idx + 1).padStart(2, '0');
+      const bookPg = idx < 6 ? idx + 3 : idx + 4;
+
+      card.innerHTML = `
+        <div class="slot-head">
+          <span>PIC ${num}</span>
+          <span>BOOK P.${bookPg}</span>
+        </div>
+        <div class="photo-box" onclick="pickSingle(${idx})" title="Click to load image for Pic ${num}">
+          ${images[idx]
+            ? `<img src="${images[idx]}" alt="Pic ${num}">`
+            : `<div class="photo-placeholder">+ CLICK TO LOAD<br>PIC ${num}</div>`}
+        </div>
+        <input class="slot-title-input" type="text" value="${escapeHtml(slot.title)}" oninput="updateSlot(${idx}, 'title', this.value)">
+        <textarea class="slot-note-input" oninput="updateSlot(${idx}, 'note', this.value)">${escapeHtml(slot.note)}</textarea>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  function renderBookPages() {
+    const container = document.getElementById('book-pages');
+    const title = document.getElementById('album-title').value;
+    const sub = document.getElementById('album-sub').value;
+    container.innerHTML = '';
+
+    // Page 1: Title Page
+    container.appendChild(makeDividerPage('PAGE 01 • FRONTISPIECE', title, sub, 'Fifteen selected frames assembled for print archive.'));
+
+    // Page 2: Section I Divider
+    container.appendChild(makeDividerPage('PAGE 02 • SECTION I', 'Coquille, Oregon', 'Frames 01 – 06', 'Shop framing, sub-floor construction, and Northwest timber country.'));
+
+    // Pages 3-8: Pics 01-06
+    for (let i = 0; i < 6; i++) {
+      container.appendChild(makePhotoPage(i + 3, i));
+    }
+
+    // Page 9: Section II Divider
+    container.appendChild(makeDividerPage('PAGE 09 • SECTION II', 'The Rail & Road Corridor', 'Frames 07 – 15', 'Mid-state California Amtrak curves, transit corridors, and road stations.'));
+
+    // Pages 10-18: Pics 07-15
+    for (let i = 6; i < 15; i++) {
+      container.appendChild(makePhotoPage(i + 4, i));
+    }
+
+    // Page 19: Index Page
+    const idxPage = document.createElement('div');
+    idxPage.className = 'book-page';
+    const rows = slots.map((s, i) => `<div><strong>${String(i+1).padStart(2,'0')}.</strong> ${escapeHtml(s.title)} — <em>${escapeHtml(s.note)}</em></div>`).join('');
+    idxPage.innerHTML = `
+      <div class="bp-top"><span>PAGE 19 • SEQUENCE INDEX</span><span>${escapeHtml(sub)}</span></div>
+      <div style="font-size:8.2pt; line-height:1.48; margin: auto 0;">${rows}</div>
+      <div class="bp-top"><span>15-PHOTO MANIFEST</span><span>GOOGLE PHOTOS 20-PAGE EDITION</span></div>
+    `;
+    container.appendChild(idxPage);
+
+    // Page 20: Colophon
+    container.appendChild(makeDividerPage('PAGE 20 • COLOPHON', 'Adventure Road Trips', 'In Memory of Michael "Mike" Tonnesen (1953–2026)', 'Compiled by Bill Leendert Tonnesen • wallycad.com/armike'));
+  }
+
+  function makeDividerPage(topLabel, heading, kicker, desc) {
+    const div = document.createElement('div');
+    div.className = 'book-page';
+    div.innerHTML = `
+      <div class="bp-top"><span>${escapeHtml(topLabel)}</span><span>ARMIKE ARCHIVE</span></div>
+      <div class="bp-divider">
+        <div class="kicker">${escapeHtml(kicker)}</div>
+        <h2>${escapeHtml(heading)}</h2>
+        <p style="font-size:10pt; color:#444;">${escapeHtml(desc)}</p>
+      </div>
+      <div class="bp-top"><span>WALLYCAD.COM/ARMIKE</span><span>7"×7" / 9"×9" BOOK PROOF</span></div>
+    `;
+    return div;
+  }
+
+  function makePhotoPage(pageNum, slotIdx) {
+    const slot = slots[slotIdx];
+    const num = String(slotIdx + 1).padStart(2, '0');
+    const div = document.createElement('div');
+    div.className = 'book-page';
+    div.innerHTML = `
+      <div class="bp-top"><span>PAGE ${String(pageNum).padStart(2,'0')} • PIC ${num} OF 15</span><span>ARMIKE ARCHIVE</span></div>
+      <div class="bp-img-wrap">
+        ${images[slotIdx]
+          ? `<img src="${images[slotIdx]}" alt="Pic ${num}">`
+          : `<div class="photo-placeholder">PHOTO SLOT ${num}<br>(LOAD IMAGE IN CONTACT VIEW)</div>`}
+      </div>
+      <div class="bp-caption">
+        <h3>${escapeHtml(slot.title)}</h3>
+        <p>${escapeHtml(slot.note)}</p>
+      </div>
+    `;
+    return div;
+  }
+
+  function updateSlot(idx, field, val) {
+    slots[idx][field] = val;
+    localStorage.setItem('armike_15_slots', JSON.stringify(slots));
+  }
+
+  function pickSingle(idx) {
+    activeSlotIndex = idx;
+    document.getElementById('single-file').click();
+  }
+
+  function handleSingleFile(fileList) {
+    if (!fileList || !fileList[0]) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      images[activeSlotIndex] = e.target.result;
+      renderGrid();
+      if (isBookMode) renderBookPages();
+    };
+    reader.readAsDataURL(fileList[0]);
+  }
+
+  function handleBatchFiles(fileList) {
+    const files = Array.from(fileList).slice(0, 15);
+    files.forEach((file, i) => {
+      const reader = new FileReader();
+      reader.onload = e => {
+        images[i] = e.target.result;
+        if (slots[i].title.startsWith('Frame ')) {
+          slots[i].title = file.name.replace(/\.[^/.]+$/, '');
+        }
+        renderGrid();
+        if (isBookMode) renderBookPages();
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function toggleView() {
+    isBookMode = !isBookMode;
+    document.body.classList.toggle('book-mode', isBookMode);
+    document.getElementById('view-btn').textContent = isBookMode
+      ? 'Switch to 15-Slot Contact Sheet'
+      : 'Switch to 20-Page Book Proof';
+    if (isBookMode) renderBookPages();
+  }
+
+  function exportChecklist() {
+    const title = document.getElementById('album-title').value;
+    const sub = document.getElementById('album-sub').value;
+    let out = `${title}\n${sub}\n${'='.repeat(54)}\n\n`;
+    slots.forEach((s, i) => {
+      const bookPg = i < 6 ? i + 3 : i + 4;
+      out += `PIC ${String(i+1).padStart(2,'0')} (Book Page ${String(bookPg).padStart(2,'0')}): ${s.title}\n   Notes: ${s.note}\n\n`;
+    });
+    const blob = new Blob([out], { type: 'text/plain' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'armike-15-print-sequence.txt';
+    a.click();
+  }
+
+  function resetData() {
+    slots = structuredClone(DEFAULT_SLOTS);
+    localStorage.removeItem('armike_15_slots');
+    renderGrid();
+    if (isBookMode) renderBookPages();
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  saveState();
+  renderGrid();
+</script>
+
+</body>
+</html>
