@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LTUTCWS — Louie Version (wallycad.com/ltutcws)</title>
+<style>
+  :root {
+    --bg: #f6f5f0;
+    --card: #ffffff;
+    --ink: #111111;
+    --muted: #383838;
+    --accent: #0b4f32;
+    --accent-light: #e5f2eb;
+    --warn-bg: #fff8e1;
+    --warn-border: #8a6d1b;
+    --border: #222222;
+    --base-size: 18px;
+  }
+
+  body.large-text {
+    --base-size: 21px;
+  }
+
+  body.xlarge-text {
+    --base-size: 24px;
+  }
+
+  body.high-contrast {
+    --bg: #0d0d0d;
+    --card: #1a1a1a;
+    --ink: #ffffff;
+    --muted: #dddddd;
+    --accent: #4cd98b;
+    --accent-light: #153323;
+    --warn-bg: #2b2410;
+    --warn-border: #e6c253;
+    --border: #ffffff;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Courier New", Courier, monospace;
+    font-size: var(--base-size);
+    line-height: 1.5;
+    padding: 16px;
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  /* Header & Controls */
+  header {
+    background: var(--card);
+    border: 3px solid var(--border);
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+
+  .top-tag {
+    font-size: 0.78em;
+    font-weight: bold;
+    letter-spacing: 1px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  h1 {
+    font-size: 1.65em;
+    line-height: 1.15;
+    margin-bottom: 10px;
+  }
+
+  .safety-banner {
+    background: var(--accent-light);
+    border-left: 6px solid var(--accent);
+    padding: 12px 14px;
+    font-weight: bold;
+    margin: 12px 0 16px 0;
+  }
+
+  .controls-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-top: 12px;
+    border-top: 2px solid var(--border);
+  }
+
+  button {
+    font-family: "Courier New", Courier, monospace;
+    font-size: 0.9em;
+    font-weight: bold;
+    background: var(--card);
+    color: var(--ink);
+    border: 2.5px solid var(--border);
+    padding: 10px 14px;
+    cursor: pointer;
+    min-height: 46px;
+  }
+
+  button:hover, button:focus {
+    background: var(--accent);
+    color: #ffffff;
+    outline: 3px solid var(--border);
+  }
+
+  body.high-contrast button:hover,
+  body.high-contrast button:focus {
+    color: #000000;
+  }
+
+  button.active-btn {
+    background: var(--accent);
+    color: #ffffff;
+  }
+
+  body.high-contrast button.active-btn {
+    color: #000000;
+  }
+
+  /* Quick Jump Index */
+  .jump-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1.5px dashed var(--border);
+  }
+
+  .jump-bar a {
+    color: var(--ink);
+    background: var(--bg);
+    border: 2px solid var(--border);
+    padding: 6px 10px;
+    text-decoration: none;
+    font-size: 0.82em;
+    font-weight: bold;
+  }
+
+  .jump-bar a:hover {
+    background: var(--accent);
+    color: #ffffff;
+  }
+
+  /* Station Cards */
+  .station {
+    background: var(--card);
+    border: 3px solid var(--border);
+    padding: 20px;
+    margin-bottom: 22px;
+  }
+
+  .station-num {
+    display: inline-block;
+    background: var(--ink);
+    color: var(--card);
+    padding: 3px 10px;
+    font-size: 0.78em;
+    font-weight: bold;
+    margin-bottom: 8px;
+  }
+
+  h2 {
+    font-size: 1.28em;
+    margin-bottom: 8px;
+  }
+
+  .station p {
+    margin-bottom: 14px;
+    color: var(--muted);
+  }
+
+  .readout {
+    background: var(--bg);
+    border: 2px dashed var(--border);
+    padding: 12px 14px;
+    margin-top: 12px;
+    font-weight: bold;
+  }
+
+  /* Step 1: Computer vs Phone Grid */
+  .device-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+
+  .device-box {
+    border: 2px solid var(--border);
+    background: var(--bg);
+    padding: 14px;
+  }
+
+  .device-box h3 {
+    font-size: 1.05em;
+    margin-bottom: 8px;
+    border-bottom: 1.5px solid var(--border);
+    padding-bottom: 4px;
+  }
+
+  .device-box ul {
+    list-style: none;
+    font-size: 0.9em;
+  }
+
+  .device-box li {
+    margin-bottom: 7px;
+  }
+
+  /* Form Controls */
+  input[type="text"],
+  input[type="date"],
+  select,
+  textarea.practice-pad {
+    width: 100%;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 1em;
+    padding: 10px 12px;
+    background: var(--bg);
+    color: var(--ink);
+    border: 2.5px solid var(--border);
+    min-height: 46px;
+  }
+
+  textarea.practice-pad {
+    height: 110px;
+    margin-bottom: 10px;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .field-label {
+    display: block;
+    font-size: 0.85em;
+    font-weight: bold;
+    margin-bottom: 4px;
+  }
+
+  /* Search Results Simulator */
+  .search-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .search-row input {
+    flex: 1;
+    min-width: 220px;
+  }
+
+  .preset-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .preset-row button {
+    font-size: 0.8em;
+    padding: 6px 10px;
+    min-height: 38px;
+  }
+
+  .result-item {
+    border: 2px solid var(--border);
+    padding: 12px;
+    margin-top: 10px;
+    background: var(--card);
+  }
+
+  .result-ad {
+    background: var(--warn-bg);
+    border-color: var(--warn-border);
+  }
+
+  .badge {
+    display: inline-block;
+    font-size: 0.72em;
+    font-weight: bold;
+    padding: 2px 6px;
+    border: 1.5px solid var(--border);
+    margin-bottom: 4px;
+  }
+
+  /* Ordering Simulator */
+  .menu-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .menu-item {
+    border: 2px solid var(--border);
+    background: var(--bg);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .menu-price {
+    font-weight: bold;
+    color: var(--accent);
+  }
+
+  /* Pool Table Canvas */
+  .table-wrap {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  canvas#pool-canvas {
+    display: block;
+    width: 100%;
+    max-width: 680px;
+    height: auto;
+    background: #146b3a;
+    border: 8px solid #4a2e16;
+    cursor: crosshair;
+  }
+
+  /* Direct Doors */
+  .door-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 14px;
+  }
+
+  a.door-card {
+    display: block;
+    text-decoration: none;
+    color: var(--ink);
+    background: var(--bg);
+    border: 3px solid var(--border);
+    padding: 16px;
+  }
+
+  a.door-card:hover, a.door-card:focus {
+    background: var(--accent-light);
+    border-color: var(--accent);
+  }
+
+  .door-title {
+    font-size: 1.08em;
+    font-weight: bold;
+    margin-bottom: 6px;
+    text-decoration: underline;
+  }
+
+  .door-desc {
+    font-size: 0.86em;
+    color: var(--muted);
+  }
+
+  footer {
+    text-align: center;
+    font-size: 0.85em;
+    color: var(--muted);
+    padding: 12px 0 24px 0;
+  }
+
+  @media print {
+    body {
+      background: #ffffff;
+      color: #000000;
+      font-size: 11.5pt;
+      padding: 0.35in;
+    }
+    .controls-bar, .jump-bar, canvas#pool-canvas {
+      display: none !important;
+    }
+    .station, header {
+      border: 1.5pt solid #000000;
+      padding: 12px;
+      margin-bottom: 12px;
+      page-break-inside: avoid;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <header>
+    <div class="top-tag">WALLYCAD.COM/LTUTCWS • LOUIE VERSION (COMPUTER &amp; PHONE)</div>
+    <h1>Learn To Use The Computer &amp; Phone Without Sweating</h1>
+    <div class="safety-banner">
+      SAFE SANDBOX GUARANTEE: Nothing on this page spends real money, sends real messages, or changes your device. Click, tap, type, search, book, and order freely to build your skill.
+    </div>
+    <div class="controls-bar">
+      <button onclick="setTextSize('normal')" id="btn-normal" class="active-btn">Text: Standard</button>
+      <button onclick="setTextSize('large')" id="btn-large">Text: Large</button>
+      <button onclick="setTextSize('xlarge')" id="btn-xlarge">Text: Extra Large</button>
+      <button onclick="document.body.classList.toggle('high-contrast')">Dark / Light Screen</button>
+      <button onclick="window.print()">Print Guide Sheet</button>
+    </div>
+    <nav class="jump-bar" aria-label="Jump to practice section">
+      <a href="#nav">1. Navigating</a>
+      <a href="#basics">2. Click &amp; Type</a>
+      <a href="#search">3. Searching</a>
+      <a href="#book">4. Booking</a>
+      <a href="#order">5. Ordering</a>
+      <a href="#pool">6. Pool Aim</a>
+      <a href="#doors">7. Direct Doors</a>
+    </nav>
+  </header>
+
+  <!-- STEP 1: COMPUTER & PHONE NAVIGATING -->
+  <section class="station" id="nav">
+    <div class="station-num">STEP 1 OF 7</div>
+    <h2>Computer &amp; Phone Navigating</h2>
+    <p>A computer and a smartphone do the exact same jobs—only your fingers move differently. Compare both side by side, then test the navigation buttons below.</p>
+
+    <div class="device-grid">
+      <div class="device-box">
+        <h3>On a Computer (Mouse &amp; Keys)</h3>
+        <ul>
+          <li><strong>Select / Open:</strong> Left-click once on a button or link.</li>
+          <li><strong>Move Down Page:</strong> Roll the mouse wheel or press <strong>Spacebar</strong>.</li>
+          <li><strong>Go Back:</strong> Click the <strong>&larr; Back</strong> arrow at the top-left corner.</li>
+          <li><strong>Home / Tabs:</strong> Each tab at the top is like a separate sheet of paper on a desk.</li>
+        </ul>
+      </div>
+      <div class="device-box">
+        <h3>On a Phone (Touchscreen)</h3>
+        <ul>
+          <li><strong>Select / Open:</strong> Tap once gently with the pad of one finger.</li>
+          <li><strong>Move Down Page:</strong> Slide one finger upward on the glass.</li>
+          <li><strong>Zoom In / Out:</strong> Spread two fingers apart to enlarge small print.</li>
+          <li><strong>Home Screen:</strong> Swipe up from the bottom edge (or press Home) to return to your main icons.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div style="display:flex; flex-wrap:wrap; gap:10px;">
+      <button onclick="navTest('Top of Page')">Test: Jump to Top</button>
+      <button onclick="navTest('Opened New Tab View')">Test: Open Page View</button>
+      <button onclick="navTest('Returned to Previous Screen')">Test: &larr; Go Back</button>
+    </div>
+    <div class="readout" id="nav-readout">
+      Navigation Status: Try tapping or clicking any of the three navigation buttons above.
+    </div>
+  </section>
+
+  <!-- STEP 2: CLICKING & TYPING -->
+  <section class="station" id="basics">
+    <div class="station-num">STEP 2 OF 7</div>
+    <h2>Pointing, Clicking &amp; Typing Practice</h2>
+    <p>Practice pressing buttons and typing words. On a phone, tapping inside the white box automatically brings up the on-screen keyboard.</p>
+
+    <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+      <button onclick="recordClick('Button A')">Tap / Click Button A</button>
+      <button onclick="recordClick('Button B')">Tap / Click Button B</button>
+      <button onclick="resetClicks()">Reset Counter</button>
+    </div>
+    <div class="readout" id="click-readout" style="margin-bottom:14px;">
+      Clicks / Taps tested: 0
+    </div>
+
+    <textarea class="practice-pad" id="type-pad" placeholder="Tap or click here and type your name, a note, or numbers..." onkeyup="trackKey(event)"></textarea>
+    <div style="display:flex; flex-wrap:wrap; gap:10px;">
+      <button onclick="insertSample()">Type Sample Text</button>
+      <button onclick="clearPad()">Clear Text Box</button>
+    </div>
+    <div class="readout" id="key-readout">
+      Keyboard Status: Ready for your first letter.
+    </div>
+  </section>
+
+  <!-- STEP 3: SEARCHING SIMULATOR -->
+  <section class="station" id="search">
+    <div class="station-num">STEP 3 OF 7</div>
+    <h2>Searching Practice (Finding Hours, Places &amp; Answers)</h2>
+    <p>Type a topic or tap one of the sample searches below. Notice the rule of searching: <strong>skip boxes labeled "Sponsored / Ad"</strong> and pick the direct result underneath.</p>
+
+    <div class="preset-row">
+      <button onclick="runPresetSearch('Dennys Fremont St hours')">Sample: Denny's Hours</button>
+      <button onclick="runPresetSearch('Heritage Park pool schedule')">Sample: Pool Schedule</button>
+      <button onclick="runPresetSearch('RTC Las Vegas bus route')">Sample: Bus Route</button>
+    </div>
+
+    <div class="search-row">
+      <input type="text" id="search-input" placeholder="Type what you want to look up...">
+      <button onclick="runSearch()">Search</button>
+    </div>
+
+    <div id="search-results">
+      <div class="readout">Search Ready: Type a phrase or tap a sample button above to see how search results look.</div>
+    </div>
+  </section>
+
+  <!-- STEP 4: BOOKING SIMULATOR -->
+  <section class="station" id="book">
+    <div class="station-num">STEP 4 OF 7</div>
+    <h2>Booking Practice (Reservations, Rides &amp; Appointments)</h2>
+    <p>Online booking always asks for the same four details: <strong>What, When, Time, and Name</strong>. Practice filling out the boxes and creating a mock confirmation pass.</p>
+
+    <div class="form-grid">
+      <div>
+        <label class="field-label" for="book-type">1. Choose What to Book:</label>
+        <select id="book-type">
+          <option value="Pool Table Lane — 1 Hour">Pool Table Lane — 1 Hour</option>
+          <option value="RTC / Intercity Bus Seat">RTC / Intercity Bus Seat</option>
+          <option value="Diner Booth Reservation (2 Guests)">Diner Booth Reservation (2 Guests)</option>
+          <option value="Library Computer Table Slot">Library Computer Table Slot</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-label" for="book-date">2. Pick Date:</label>
+        <input type="date" id="book-date">
+      </div>
+      <div>
+        <label class="field-label" for="book-time">3. Pick Time:</label>
+        <select id="book-time">
+          <option value="9:00 AM">9:00 AM (Morning)</option>
+          <option value="1:00 PM">1:00 PM (Afternoon)</option>
+          <option value="5:30 PM">5:30 PM (Evening)</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-label" for="book-name">4. Your Name:</label>
+        <input type="text" id="book-name" value="Louie">
+      </div>
+    </div>
+
+    <div style="display:flex; flex-wrap:wrap; gap:10px;">
+      <button onclick="confirmBooking()">Confirm Practice Booking</button>
+      <button onclick="resetBooking()">Clear Booking</button>
+    </div>
+
+    <div class="readout" id="book-readout">
+      Booking Status: Fill in the four boxes above and press "Confirm Practice Booking".
+    </div>
+  </section>
+
+  <!-- STEP 5: ORDERING SIMULATOR -->
+  <section class="station" id="order">
+    <div class="station-num">STEP 5 OF 7</div>
+    <h2>Ordering Practice (Menu &amp; Cart Checkout)</h2>
+    <p>Ordering food or supplies online works in three steps: <strong>1) Add items to your cart</strong>, <strong>2) Check the total</strong>, and <strong>3) Send the order</strong>. Practice here with zero real charges.</p>
+
+    <div class="menu-grid">
+      <div class="menu-item">
+        <div>
+          <strong>Hot Coffee (Bottomless)</strong>
+          <div class="menu-price">$2.99</div>
+        </div>
+        <button onclick="addToCart('Hot Coffee', 2.99)">+ Add to Cart</button>
+      </div>
+      <div class="menu-item">
+        <div>
+          <strong>Oatmeal Bowl &amp; Toast</strong>
+          <div class="menu-price">$5.49</div>
+        </div>
+        <button onclick="addToCart('Oatmeal Bowl', 5.49)">+ Add to Cart</button>
+      </div>
+      <div class="menu-item">
+        <div>
+          <strong>Two Eggs &amp; Sausage</strong>
+          <div class="menu-price">$7.99</div>
+        </div>
+        <button onclick="addToCart('Two Eggs & Sausage', 7.99)">+ Add to Cart</button>
+      </div>
+      <div class="menu-item">
+        <div>
+          <strong>Pocket Notebook &amp; Pen</strong>
+          <div class="menu-price">$3.50</div>
+        </div>
+        <button onclick="addToCart('Pocket Notebook', 3.50)">+ Add to Cart</button>
+      </div>
+    </div>
+
+    <div style="display:flex; flex-wrap:wrap; gap:10px;">
+      <button onclick="placePracticeOrder()">Place Practice Order</button>
+      <button onclick="clearCart()">Empty Cart</button>
+    </div>
+
+    <div class="readout" id="cart-readout">
+      Your Cart: Empty (0 items) — Total: $0.00
+    </div>
+  </section>
+
+  <!-- STEP 6: POOL TABLE COORDINATE SANDBOX -->
+  <section class="station" id="pool">
+    <div class="station-num">STEP 6 OF 7</div>
+    <h2>Experiment: Aim a Shot on the Table</h2>
+    <p>Every screen is just a coordinate grid like a pool table. <strong>Tap or click once</strong> on the green felt to place the Cue Ball, then <strong>tap or click a second time</strong> to draw your aim line.</p>
+    <div class="table-wrap">
+      <canvas id="pool-canvas" width="680" height="340"></canvas>
+    </div>
+    <div style="margin-top:10px;">
+      <button onclick="resetTable()">Clear Shot Line</button>
+    </div>
+    <div class="readout" id="table-readout">
+      Table Ready: Tap or click anywhere on the green felt to place the Cue Ball.
+    </div>
+  </section>
+
+  <!-- STEP 7: DIRECT DOORS -->
+  <section class="station" id="doors">
+    <div class="station-num">STEP 7 OF 7</div>
+    <h2>One-Click Direct Doors (No Typing Web Addresses)</h2>
+    <p>When you are ready to explore Bill's pool book or simple drawing tools, tap or click any box below:</p>
+    <div class="door-grid">
+      <a class="door-card" href="https://wallycad.com/cofp" target="_blank" rel="noopener">
+        <div class="door-title">1. The Calculus of Pool &rarr;</div>
+        <div class="door-desc">Read Bill's book on angles, stroke geometry, and inning strategy (wallycad.com/cofp).</div>
+      </a>
+      <a class="door-card" href="https://wallycad.com/router" target="_blank" rel="noopener">
+        <div class="door-title">2. WallyCAD Main Router &rarr;</div>
+        <div class="door-desc">Open the central directory of simple drawing and math tools (wallycad.com/router).</div>
+      </a>
+      <a class="door-card" href="https://wallycad.com/qc" target="_blank" rel="noopener">
+        <div class="door-title">3. QuickClick Grid &rarr;</div>
+        <div class="door-desc">Experiment with clicking points on a clean grid to draw lines (wallycad.com/qc).</div>
+      </a>
+    </div>
+  </section>
+
+  <footer>
+    Prepared for Louie by Barstow Bill Tonnesen • wallycad.com/ltutcws
+  </footer>
+
+</div>
+
+<script>
+  // Set today's date as default in booking simulator
+  (function initDate() {
+    const d = new Date();
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    document.getElementById('book-date').value = `${yyyy}-${mm}-${dd}`;
+  })();
+
+  // Text Size Toggle
+  function setTextSize(size) {
+    document.body.classList.remove('large-text', 'xlarge-text');
+    document.getElementById('btn-normal').classList.remove('active-btn');
+    document.getElementById('btn-large').classList.remove('active-btn');
+    document.getElementById('btn-xlarge').classList.remove('active-btn');
+
+    if (size === 'large') {
+      document.body.classList.add('large-text');
+      document.getElementById('btn-large').classList.add('active-btn');
+    } else if (size === 'xlarge') {
+      document.body.classList.add('xlarge-text');
+      document.getElementById('btn-xlarge').classList.add('active-btn');
+    } else {
+      document.getElementById('btn-normal').classList.add('active-btn');
+    }
+  }
+
+  // Step 1: Navigation Practice
+  function navTest(action) {
+    document.getElementById('nav-readout').textContent =
+      'Navigation Action Confirmed: [ ' + action + ' ]. Notice how fast the screen responds to a single tap or click.';
+  }
+
+  // Step 2: Click & Type
+  let clickCount = 0;
+  function recordClick(label) {
+    clickCount++;
+    document.getElementById('click-readout').textContent =
+      'Good press, Louie! You selected "' + label + '". Total presses tested: ' + clickCount;
+  }
+
+  function resetClicks() {
+    clickCount = 0;
+    document.getElementById('click-readout').textContent = 'Clicks / Taps tested: 0';
+  }
+
+  function trackKey(e) {
+    const keyName = e.key === ' ' ? 'Spacebar' : e.key;
+    document.getElementById('key-readout').textContent =
+      'Last key pressed: [ ' + keyName + ' ] — Total letters/spaces: ' + document.getElementById('type-pad').value.length;
+  }
+
+  function insertSample() {
+    document.getElementById('type-pad').value = 'Hello Bill — Louie practicing computer and phone navigation today!';
+    document.getElementById('key-readout').textContent = 'Sample line added. Try typing your own words after it.';
+  }
+
+  function clearPad() {
+    document.getElementById('type-pad').value = '';
+    document.getElementById('key-readout').textContent = 'Box cleared. Ready to type again.';
+  }
+
+  // Step 3: Search Simulator
+  function runPresetSearch(query) {
+    document.getElementById('search-input').value = query;
+    runSearch();
+  }
+
+  function runSearch() {
+    const q = document.getElementById('search-input').value.trim();
+    const box = document.getElementById('search-results');
+    if (!q) {
+      box.innerHTML = '<div class="readout">Type a word in the search box first, then press Search.</div>';
+      return;
+    }
+    box.innerHTML = `
+      <div class="result-item result-ad">
+        <span class="badge">SPONSORED / AD — SKIP THIS</span>
+        <div><strong>Paid Advertisement for "${escapeHtml(q)}"</strong></div>
+        <div style="font-size:0.86em;">Companies pay to put ads at the top. You can safely scroll right past these.</div>
+      </div>
+      <div class="result-item">
+        <span class="badge">DIRECT RESULT #1 — GOOD PICK</span>
+        <div><strong>Official Hours, Map &amp; Information: ${escapeHtml(q)}</strong></div>
+        <div style="font-size:0.86em;">Open Daily • Phone, Address, and Bus Stop directions listed clearly here.</div>
+      </div>
+      <div class="result-item">
+        <span class="badge">DIRECT RESULT #2 — GOOD PICK</span>
+        <div><strong>Local Directory &amp; Schedule for ${escapeHtml(q)}</strong></div>
+        <div style="font-size:0.86em;">Verified community listing without pop-ups or extra fees.</div>
+      </div>
+    `;
+  }
+
+  // Step 4: Booking Simulator
+  function confirmBooking() {
+    const item = document.getElementById('book-type').value;
+    const date = document.getElementById('book-date').value || 'Today';
+    const time = document.getElementById('book-time').value;
+    const name = document.getElementById('book-name').value.trim() || 'Louie';
+    const code = 'REF-' + Math.floor(1000 + Math.random() * 9000);
+
+    document.getElementById('book-readout').innerHTML =
+      `PRACTICE BOOKING CONFIRMED (${code})<br>` +
+      `Name: ${escapeHtml(name)} | Item: ${escapeHtml(item)}<br>` +
+      `Date: ${escapeHtml(date)} at ${escapeHtml(time)} (No real reservation was sent)`;
+  }
+
+  function resetBooking() {
+    document.getElementById('book-readout').textContent =
+      'Booking Cleared: Ready for another practice reservation.';
+  }
+
+  // Step 5: Ordering Simulator
+  let cart = [];
+  function addToCart(name, price) {
+    cart.push({ name, price });
+    updateCartDisplay(false);
+  }
+
+  function clearCart() {
+    cart = [];
+    updateCartDisplay(false);
+  }
+
+  function placePracticeOrder() {
+    if (cart.length === 0) {
+      document.getElementById('cart-readout').textContent =
+        'Your cart is empty! Tap "+ Add to Cart" on at least one item first.';
+      return;
+    }
+    updateCartDisplay(true);
+  }
+
+  function updateCartDisplay(ordered) {
+    const total = cart.reduce((sum, item) => sum + item.price, 0);
+    const names = cart.map(i => i.name).join(', ');
+    if (ordered) {
+      document.getElementById('cart-readout').innerHTML =
+        `PRACTICE ORDER SENT! (${cart.length} items: ${escapeHtml(names)})<br>` +
+        `Practice Total: $${total.toFixed(2)} — Zero real money charged. Great job!`;
+    } else if (cart.length === 0) {
+      document.getElementById('cart-readout').textContent =
+        'Your Cart: Empty (0 items) — Total: $0.00';
+    } else {
+      document.getElementById('cart-readout').textContent =
+        `Your Cart (${cart.length} items): ${names} — Subtotal: $${total.toFixed(2)}`;
+    }
+  }
+
+  // Step 6: Pool Table Sandbox
+  const canvas = document.getElementById('pool-canvas');
+  const ctx = canvas.getContext('2d');
+  let pt1 = null;
+  let pt2 = null;
+
+  function drawTable() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+    ctx.lineWidth = 1;
+    for (let x = 85; x < canvas.width; x += 85) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, canvas.height);
+      ctx.stroke();
+    }
+    for (let y = 85; y < canvas.height; y += 85) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(canvas.width, y);
+      ctx.stroke();
+    }
+
+    const pockets = [
+      [14, 14], [340, 10], [666, 14],
+      [14, 326], [340, 330], [666, 326]
+    ];
+    ctx.fillStyle = '#111111';
+    pockets.forEach(([px, py]) => {
+      ctx.beginPath();
+      ctx.arc(px, py, 16, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    ctx.fillStyle = 'rgba(255,255,255,0.5)';
+    ctx.beginPath();
+    ctx.arc(170, 170, 4, 0, Math.PI * 2);
+    ctx.arc(510, 170, 4, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (pt1 && pt2) {
+      ctx.strokeStyle = '#ffeb3b';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([8, 6]);
+      ctx.beginPath();
+      ctx.moveTo(pt1.x, pt1.y);
+      ctx.lineTo(pt2.x, pt2.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    if (pt1) {
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#111111';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(pt1.x, pt1.y, 13, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    if (pt2) {
+      ctx.fillStyle = '#d9381e';
+      ctx.strokeStyle = '#111111';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(pt2.x, pt2.y, 13, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+  }
+
+  canvas.addEventListener('click', function(e) {
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+    const x = Math.round((e.clientX - rect.left) * scaleX);
+    const y = Math.round((e.clientY - rect.top) * scaleY);
+
+    if (!pt1 || (pt1 && pt2)) {
+      pt1 = { x, y };
+      pt2 = null;
+      document.getElementById('table-readout').textContent =
+        'Cue Ball placed at (' + x + ', ' + y + '). Now tap or click anywhere else to aim your shot!';
+    } else {
+      pt2 = { x, y };
+      const dx = pt2.x - pt1.x;
+      const dy = pt1.y - pt2.y;
+      const dist = Math.round(Math.hypot(dx, dy));
+      const angle = Math.round(Math.atan2(dy, dx) * (180 / Math.PI));
+      document.getElementById('table-readout').textContent =
+        'Shot Line Aimed! Distance: ' + dist + ' units • Angle: ' + angle + '°. Tap again to start a new shot.';
+    }
+    drawTable();
+  });
+
+  function resetTable() {
+    pt1 = null;
+    pt2 = null;
+    drawTable();
+    document.getElementById('table-readout').textContent =
+      'Table cleared. Tap or click anywhere on the green felt to place the Cue Ball.';
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  drawTable();
+</script>
+
+</body>
+</html>
