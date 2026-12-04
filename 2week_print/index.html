@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bed 219 — /2week 5.5"×8.5" Half-Letter Print Booklet (wallycad.com/2week)</title>
+<style id="page-style">
+  @page {
+    size: 11in 8.5in;
+    margin: 0;
+  }
+</style>
+<style>
+  :root {
+    --ink: #111111;
+    --muted: #4a4a4a;
+    --rule: #888888;
+    --guide: #bbbbbb;
+    --paper: #ffffff;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background: #262626;
+    color: var(--ink);
+    font-family: Georgia, "Times New Roman", serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 18px;
+  }
+
+  /* Screen Toolbar (Hidden on Print) */
+  .toolbar {
+    width: 11in;
+    max-width: 100%;
+    background: #181818;
+    color: #f0f0f0;
+    border: 1px solid #444;
+    padding: 10px 14px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 12px;
+  }
+
+  .toolbar-info strong {
+    color: #ffffff;
+    letter-spacing: 0.5px;
+  }
+
+  .toolbar-sub {
+    color: #bbbbbb;
+    font-size: 11px;
+    margin-top: 2px;
+  }
+
+  .toolbar-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  button {
+    background: #333333;
+    color: #ffffff;
+    border: 1px solid #666666;
+    padding: 6px 11px;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 11.5px;
+    cursor: pointer;
+  }
+
+  button:hover {
+    background: #484848;
+  }
+
+  button.primary {
+    background: #ffffff;
+    color: #000000;
+    font-weight: bold;
+    border-color: #ffffff;
+  }
+
+  /* Sheet Wrapper for 2-Up Imposition (11" x 8.5" Landscape) */
+  .sheet-label {
+    width: 11in;
+    max-width: 100%;
+    color: #cccccc;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 11px;
+    margin: 6px 0 4px 0;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .sheet {
+    width: 11in;
+    height: 8.5in;
+    background: var(--paper);
+    display: grid;
+    grid-template-columns: 5.5in 5.5in;
+    grid-template-rows: 8.5in;
+    position: relative;
+    margin-bottom: 18px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+    page-break-after: always;
+    break-after: page;
+  }
+
+  .sheet:last-of-type {
+    page-break-after: auto;
+    break-after: auto;
+  }
+
+  /* Center Fold Line */
+  .sheet::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 5.5in;
+    width: 0;
+    border-left: 0.75pt dashed var(--guide);
+    pointer-events: none;
+  }
+
+  body.no-guides .sheet::after,
+  body.no-guides .page {
+    border-color: transparent !important;
+  }
+
+  /* Individual 5.5" x 8.5" Half-Letter Page */
+  .page {
+    width: 5.5in;
+    height: 8.5in;
+    padding: 0.52in 0.5in 0.46in 0.5in;
+    background: var(--paper);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Direct Single-Page 5.5" x 8.5" Mode */
+  body.single-mode .sheet-label {
+    display: none;
+  }
+
+  body.single-mode .sheet {
+    display: contents;
+  }
+
+  body.single-mode .page {
+    margin-bottom: 16px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    page-break-after: always;
+    break-after: page;
+  }
+
+  body.single-mode .page:last-of-type {
+    page-break-after: auto;
+    break-after: auto;
+  }
+
+  /* Typography & Layout Inside 5.5" x 8.5" Pages */
+  .running-head {
+    font-family: "Courier New", Courier, monospace;
+    font-size: 7.5pt;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--muted);
+    border-bottom: 0.75pt solid var(--ink);
+    padding-bottom: 5px;
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .chapter-kicker {
+    font-family: "Courier New", Courier, monospace;
+    font-size: 8pt;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    margin-bottom: 3px;
+  }
+
+  h2 {
+    font-size: 16pt;
+    line-height: 1.15;
+    font-weight: bold;
+    margin-bottom: 11px;
+    letter-spacing: -0.2px;
+  }
+
+  p {
+    font-size: 9.8pt;
+    line-height: 1.42;
+    margin-bottom: 8.5pt;
+    text-align: left;
+  }
+
+  p.lead {
+    font-weight: bold;
+    font-size: 10.2pt;
+  }
+
+  .running-foot {
+    font-family: "Courier New", Courier, monospace;
+    font-size: 7.5pt;
+    color: var(--muted);
+    border-top: 0.5pt solid var(--rule);
+    padding-top: 5px;
+    margin-top: 8px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  /* Cover Styling (Page 1) */
+  .cover-wrap {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+  }
+
+  .cover-hero {
+    margin-top: 12px;
+  }
+
+  h1.cover-title {
+    font-size: 40pt;
+    line-height: 0.98;
+    letter-spacing: -1px;
+    font-weight: bold;
+    margin-bottom: 10px;
+  }
+
+  .cover-subtitle {
+    font-size: 14pt;
+    font-style: italic;
+    line-height: 1.3;
+    margin-bottom: 16px;
+  }
+
+  .cover-rule-box {
+    border-top: 1.2pt solid var(--ink);
+    border-bottom: 1.2pt solid var(--ink);
+    padding: 10px 0;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 8.2pt;
+    line-height: 1.5;
+    letter-spacing: 0.4px;
+  }
+
+  .cover-stations {
+    font-family: "Courier New", Courier, monospace;
+    font-size: 8pt;
+    line-height: 1.55;
+    color: var(--muted);
+    margin-top: 10px;
+  }
+
+  .cad-diagram {
+    width: 100%;
+    display: block;
+    margin: 8px 0;
+  }
+
+  /* Back Cover & Colophon Styling (Page 8) */
+  .pull-quote {
+    border-left: 2pt solid var(--ink);
+    padding-left: 11px;
+    margin: 10px 0 14px 0;
+    font-style: italic;
+    font-size: 10pt;
+    line-height: 1.44;
+  }
+
+  .spec-box {
+    border: 0.85pt solid var(--ink);
+    padding: 10px 12px;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 7.8pt;
+    line-height: 1.45;
+    margin-top: 10px;
+  }
+
+  .spec-box strong {
+    display: block;
+    margin-bottom: 4px;
+    letter-spacing: 0.5px;
+  }
+
+  @media print {
+    body {
+      background: #ffffff;
+      padding: 0;
+      margin: 0;
+    }
+    .toolbar,
+    .sheet-label {
+      display: none !important;
+    }
+    .sheet {
+      box-shadow: none;
+      margin: 0;
+    }
+    body.single-mode .page {
+      box-shadow: none;
+      margin: 0;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="toolbar-info">
+    <strong>WALLYCAD.COM/2WEEK</strong> — BED 219 HALF-LETTER BOOKLET (5.5"&times;8.5" FINISHED)
+    <div class="toolbar-sub" id="mode-desc">Current Layout: 2-Up Saddle-Stitch Imposition on 11"&times;8.5" Letter Landscape (2 Sheets Duplex)</div>
+  </div>
+  <div class="toolbar-actions">
+    <button onclick="toggleFormat()">Switch to Direct 5.5"&times;8.5" Pages</button>
+    <button onclick="document.body.classList.toggle('no-guides')">Toggle Fold Guide</button>
+    <button class="primary" onclick="window.print()">Print Booklet</button>
+  </div>
+</div>
+
+<!-- ==================== SHEET 1: FRONT (OUTSIDE COVER SPREAD: P.8 | P.1) ==================== -->
+<div class="sheet-label">
+  <span>SHEET 1 — SIDE A (OUTSIDE SPREAD)</span>
+  <span>LEFT: PAGE 8 (BACK COVER) &bull; RIGHT: PAGE 1 (FRONT COVER)</span>
+</div>
+<section class="sheet" id="sheet-1a">
+
+  <!-- PAGE 8: BACK COVER & COLOPHON -->
+  <article class="page" data-page="8">
+    <div>
+      <div class="running-head">
+        <span>BED 219 &bull; COLOPHON</span>
+        <span>WALLYCAD.COM/2WEEK</span>
+      </div>
+      <div class="chapter-kicker">Closure Verified</div>
+      <h2>Suitable to Be Single</h2>
+
+      <div class="pull-quote">
+        "Nothing in Room 219 was borrowed, and nothing was staged for an audience. Both doors swung free without catching a corner; the center lane between the desk and the wall stayed open from end to end; and the single bed in the corner held the exact footprint one man needed to sleep, wake, and stand upright to his work. What had once felt like an emergency room sentence had resolved, at seventy-five, into a clean, self-supporting design."
+      </div>
+
+      <p>Compiled from the six-chapter autobiographical manuscript <strong>Bed 219</strong> by <strong>Bill Leendert Tonnesen</strong> ("Barstow Bill"), structural steel detailer, surveyor, and creator of WallyCAD.</p>
+
+      <div class="spec-box">
+        <strong>5.5"&times;8.5" BOOKLET ASSEMBLY (2-UP LETTER):</strong>
+        <div>1. Print Sheets 1 &amp; 2 double-sided (flip on short edge) at 100% scale on 11"&times;8.5" Landscape paper.</div>
+        <div>2. Nest Sheet 2 (Pages 3–6) inside Sheet 1 (Pages 1–2, 7–8).</div>
+        <div>3. Fold once down the dashed center spine to 5.5"&times;8.5" and staple or stitch along the fold.</div>
+      </div>
+    </div>
+    <div class="running-foot">
+      <span>CARSON VIEW SUITES &bull; LAS VEGAS, NV</span>
+      <span>PAGE 8</span>
+    </div>
+  </article>
+
+  <!-- PAGE 1: FRONT COVER -->
+  <article class="page" data-page="1">
+    <div class="cover-wrap">
+      <div>
+        <div class="running-head">
+          <span>WALLYCAD.COM/2WEEK</span>
+          <span>5.5"&times;8.5" EDITION</span>
+        </div>
+        <div class="cover-hero">
+          <h1 class="cover-title">BED 219</h1>
+          <div class="cover-subtitle">The Camarillo Extension.<br>Suitable to Be Single.</div>
+          <div class="cover-rule-box">
+            A SIX-CHAPTER SURVEYOR'S TRAVERSE<br>
+            FROM A 1972 INSTITUTIONAL COT TO A 9'&times;16' STUDIO
+          </div>
+          <div class="cover-stations">
+            I. EL MONTE &amp; CAMARILLO (1957–1972)<br>
+            II. TWO BLUEPRINTS AT HIGHGROVE (1975)<br>
+            III. FLOWER STREET &amp; THREE SONS (1976–1984)<br>
+            IV. THIRTEEN YEARS IN NORTH COUNTY (1984–1997)<br>
+            V. GREAT BASIN, FALLON 3 &amp; PORTLAND (1997–2026)<br>
+            VI. ROOM 219 CLOSURE, LAS VEGAS (OCT 2026)
+          </div>
+        </div>
+      </div>
+
+      <!-- Cover Traverse Emblem -->
+      <div>
+        <svg class="cad-diagram" viewBox="0 0 360 115" xmlns="http://www.w3.org/2000/svg">
+          <line x1="16" y1="54" x2="344" y2="54" stroke="#111" stroke-width="1" stroke-dasharray="5,3"/>
+          <!-- Origin Monument -->
+          <circle cx="48" cy="54" r="8" fill="none" stroke="#111" stroke-width="1.5"/>
+          <line x1="48" y1="38" x2="48" y2="70" stroke="#111" stroke-width="1"/>
+          <line x1="32" y1="54" x2="64" y2="54" stroke="#111" stroke-width="1"/>
+          <text x="18" y="88" font-family="Courier New, monospace" font-size="8.5" fill="#111">1972 CAMARILLO</text>
+          <!-- Center Turning Point -->
+          <polygon points="180,30 202,54 180,78 158,54" fill="none" stroke="#111" stroke-width="1.3"/>
+          <circle cx="180" cy="54" r="2.2" fill="#111"/>
+          <text x="136" y="96" font-family="Courier New, monospace" font-size="8" fill="#444">54-YEAR TRAVERSE</text>
+          <!-- Terminal Room 219 -->
+          <rect x="292" y="34" width="38" height="40" fill="none" stroke="#111" stroke-width="1.6"/>
+          <line x1="292" y1="34" x2="330" y2="74" stroke="#111" stroke-width="0.9"/>
+          <text x="278" y="88" font-family="Courier New, monospace" font-size="8.5" fill="#111">2026 RM 219</text>
+        </svg>
+        <div class="running-foot">
+          <span>BARSTOW BILL TONNESEN</span>
+          <span>PAGE 1</span>
+        </div>
+      </div>
+    </div>
+  </article>
+
+</section>
+
+<!-- ==================== SHEET 1: BACK (INSIDE SPREAD: P.2 | P.7) ==================== -->
+<div class="sheet-label">
+  <span>SHEET 1 — SIDE B (INSIDE SPREAD)</span>
+  <span>LEFT: PAGE 2 (CHAPTER 1) &bull; RIGHT: PAGE 7 (CHAPTER 6 &amp; FLOOR PLAN)</span>
+</div>
+<section class="sheet" id="sheet-1b">
+
+  <!-- PAGE 2: CHAPTER 1 -->
+  <article class="page" data-page="2">
+    <div>
+      <div class="running-head">
+        <span>CHAPTER 1 &bull; 1957 &amp; 1972</span>
+        <span>EL MONTE / CAMARILLO</span>
+      </div>
+      <div class="chapter-kicker">Origin Point</div>
+      <h2>Lovebirds &amp; Camarillo</h2>
+
+      <p class="lead">Bed 219, the Camarillo extension. Suitable to be single.</p>
+      <p>In a room nine feet wide by sixteen feet long, a single bed makes architectural sense. Tucked into the far corner opposite the entry and the bath, it leaves clear swing for the doors, room for a desk and a narrow chair, and an unobstructed lane down the center where one man can pace, think, or lay out a drawing without stepping over another person's shoes. Yet whenever Bill looked at Bed 219, the sightline ran backward across more than half a century to an institutional cot in 1972.</p>
+      <p>Long before he measured a room for one, he entered a contest to be two. In first grade in El Monte, vying against classmates Mike and Daniel for Vivian's notice, Bill stepped forward with a pair of ceramic lovebirds acquired from his mother—smooth, painted, and perched side by side on a single base. Taken by the lovebirds, Vivian chose Bill cleanly.</p>
+      <p>Sixteen years later, late one night in San Bernardino, the pressure inside his chest outran his ability to carry it. Mute at the emergency room admitting desk, he was placed in a bare observation room and transferred west to <strong>Camarillo State Hospital</strong>. After eight days inside, Bill walked out carrying a prescription bottle heavier than a toolbox, weaned himself off the medication one rough night at a time, and returned to sacking feed on the graveyard shift at Hal Kelly's grain mill.</p>
+      <p>Six months later, his brother Mike brought him to the Jacksons' house in Riverside, where Bill held court at Bible games while Lydia watched—until the day he walked through the Kingdom Hall doors with Mom at his side.</p>
+    </div>
+    <div class="running-foot">
+      <span>EXTENSION LINE: 1972</span>
+      <span>PAGE 2</span>
+    </div>
+  </article>
+
+  <!-- PAGE 7: CHAPTER 6 & ROOM 219 FLOOR PLAN -->
+  <article class="page" data-page="7">
+    <div>
+      <div class="running-head">
+        <span>CHAPTER 6 &bull; OCTOBER 2026</span>
+        <span>DOWNTOWN LAS VEGAS</span>
+      </div>
+      <div class="chapter-kicker">Station 219</div>
+      <h2>Traverse Closure</h2>
+
+      <p>October 2026 brought the long traverse south out of the Cascades and across the Mojave to Carson View Suites in Downtown Las Vegas—top of the exterior stairs, first door on the right. Settling the rent with Bernice, Bill took out his tape measure and verified the perimeter himself: <strong>9'-0" &times; 16'-0"</strong> (108" &times; 192"), drafting <em>ROOM 219 CARSON SUITES LV</em> into WallyCAD by evening.</p>
+
+      <!-- Architectural CAD Floor Plan of Room 219 -->
+      <svg class="cad-diagram" viewBox="0 0 360 175" xmlns="http://www.w3.org/2000/svg">
+        <!-- Outer Walls -->
+        <rect x="28" y="22" width="304" height="130" fill="none" stroke="#111" stroke-width="2"/>
+        <!-- Bath Enclosure -->
+        <line x1="106" y1="22" x2="106" y2="84" stroke="#111" stroke-width="1.5"/>
+        <line x1="28" y1="84" x2="82" y2="84" stroke="#111" stroke-width="1.5"/>
+        <path d="M 82 84 A 22 22 0 0 1 104 62" fill="none" stroke="#666" stroke-width="0.9" stroke-dasharray="3,2"/>
+        <text x="42" y="56" font-family="Courier New, monospace" font-size="9" fill="#111">BATH</text>
+        <!-- Entry Door -->
+        <line x1="28" y1="96" x2="28" y2="128" stroke="#fff" stroke-width="3"/>
+        <line x1="28" y1="128" x2="58" y2="128" stroke="#111" stroke-width="1.3"/>
+        <path d="M 58 128 A 30 30 0 0 0 28 98" fill="none" stroke="#666" stroke-width="0.9" stroke-dasharray="3,2"/>
+        <text x="34" y="144" font-family="Courier New, monospace" font-size="8.5" fill="#111">ENTRY</text>
+        <!-- Desk & Chair -->
+        <rect x="138" y="25" width="72" height="25" fill="none" stroke="#111" stroke-width="1.2"/>
+        <text x="158" y="40" font-family="Courier New, monospace" font-size="8.5" fill="#111">DESK</text>
+        <rect x="164" y="53" width="20" height="16" fill="none" stroke="#444" stroke-width="1"/>
+        <!-- Bed 219 -->
+        <rect x="242" y="25" width="87" height="58" fill="#f5f5f5" stroke="#111" stroke-width="1.5"/>
+        <rect x="309" y="33" width="15" height="42" fill="none" stroke="#111" stroke-width="1"/>
+        <text x="252" y="57" font-family="Courier New, monospace" font-size="9.5" font-weight="bold" fill="#111">BED 219</text>
+        <!-- Center Pacing Lane -->
+        <line x1="72" y1="108" x2="316" y2="108" stroke="#555" stroke-width="0.9" stroke-dasharray="4,3"/>
+        <text x="122" y="121" font-family="Courier New, monospace" font-size="8" fill="#444">UNOBSTRUCTED PACING LANE</text>
+        <!-- Dimension Lines -->
+        <text x="142" y="15" font-family="Courier New, monospace" font-size="9" fill="#111">16'-0" (192")</text>
+        <text x="342" y="106" font-family="Courier New, monospace" font-size="9" fill="#111" transform="rotate(90 342,106)">9'-0" (108")</text>
+      </svg>
+
+      <p>Riding RTC buses to West Charleston and East Las Vegas libraries and local pool halls, Bill saw on a quiet Sunday afternoon how every multi-legged traverse is judged by <strong>closure</strong>: tying the final coordinate back to the point of origin within tolerance. After fifty-four years, the extension line from 1972 had closed the loop.</p>
+    </div>
+    <div class="running-foot">
+      <span>ROOM 219 CARSON SUITES LV</span>
+      <span>PAGE 7</span>
+    </div>
+  </article>
+
+</section>
+
+<!-- ==================== SHEET 2: FRONT (OUTSIDE SPREAD: P.6 | P.3) ==================== -->
+<div class="sheet-label">
+  <span>SHEET 2 — SIDE A (OUTSIDE SPREAD)</span>
+  <span>LEFT: PAGE 6 (CHAPTER 5, PART 2) &bull; RIGHT: PAGE 3 (CHAPTER 2)</span>
+</div>
+<section class="sheet" id="sheet-2a">
+
+  <!-- PAGE 6: CHAPTER 5 (PART 2) -->
+  <article class="page" data-page="6">
+    <div>
+      <div class="running-head">
+        <span>CHAPTER 5 &bull; 2014–2026</span>
+        <span>UTAH, OREGON &amp; BARSTOW</span>
+      </div>
+      <div class="chapter-kicker">The Transit Arc</div>
+      <h2>Portland, Cascades &amp; Barstow</h2>
+
+      <p>By 2014, green felt in Las Vegas spoke the exact language of descriptive geometry. That November, after a conman named Charles flagged his KeyBank account right before a Social Security settlement cleared, Bill rode a $50 Greyhound ticket to Salt Lake City—buying a warm black pea coat at the UIH hostel, squaring the bank ledger, and tracing Ward 1 roots at FamilySearch before moving into Hoover Manor Apartment 13 and, in 2015, an upstairs studio at the Aztec Hotel and Casino.</p>
+      <p>After trading the Aztec too soon for a winter senior housing list in Hayfork in early 2018, Bill returned to the road. Across his northern arc—past Fife Fabrication in Redding and the permanent ink of <em>Tia</em> on his left wrist over Siskiyou Pass—Portland anchored at <strong>Room 113, The Metropolitan</strong>: detailing steel at Complete Fusion Welding, driving PDX shuttles, walking to Belmont, and riding a Hop Fastpass.</p>
+      <p>In June 2026, closing out Room 113, he rode the <em>Coast Starlight</em> south to Klamath Falls—proving through a summer in his 1/4-Dome tent, Snap Fitness, A Leap of Taste, and the Klamath Falls Library that he needed no four walls to hold his center.</p>
+      <p>At the hub of his entire map sat <strong>Barstow</strong>—the Mojave rail and Route 66 switchyard of the Route 66 Motel, Motel 6, and Barstow Senior Center that gave him his name: <strong>Barstow Bill</strong>.</p>
+    </div>
+    <div class="running-foot">
+      <span>BUS, PLANE, TRAIN TRAVELER</span>
+      <span>PAGE 6</span>
+    </div>
+  </article>
+
+  <!-- PAGE 3: CHAPTER 2 -->
+  <article class="page" data-page="3">
+    <div>
+      <div class="running-head">
+        <span>CHAPTER 2 &bull; 1975</span>
+        <span>HIGHGROVE, CALIFORNIA</span>
+      </div>
+      <div class="chapter-kicker">Double Frame</div>
+      <h2>Two Blueprints</h2>
+
+      <p>When Bill walked down the center aisle of the Highgrove Kingdom Hall half a pace behind Mom, Lydia looked over her shoulder and shifted along the row with a glance that assumed they were standing on the exact same ground.</p>
+      <p>Over the next six months, Bill lived across two sharply divided shifts. Five nights a week, he bucked hundred-pound feed sacks on the graveyard dock at Hal Kelly's grain mill, where nobody asked about prophecy or where a man had spent eight days in 1972. By afternoon, washed and shaved, he drove his Volkswagen into Riverside to meet Lydia outside the flower shop, where she carried the cool scent of damp stems and cut carnations beneath her perfume.</p>
+      <p>Fluent in scripture and dryly funny, Bill looked to Lydia like a steady brother built to anchor a Pioneer household. What she could not see was that he was building from an entirely different set of prints—hoping marriage, a congregation, and a shared address would act as a load-bearing wall against the isolation he had felt in San Bernardino.</p>
+      <p>On Saturday, <strong>July 19, 1975</strong>, with his brother David as best man and Mike and Gloria at their sides, they married at Highgrove and honeymooned along the beaches of San Diego—two unseen blueprints riding side by side in the same car.</p>
+    </div>
+    <div class="running-foot">
+      <span>JULY 19, 1975</span>
+      <span>PAGE 3</span>
+    </div>
+  </article>
+
+</section>
+
+<!-- ==================== SHEET 2: BACK (CENTERFOLD SPREAD: P.4 | P.5) ==================== -->
+<div class="sheet-label">
+  <span>SHEET 2 — SIDE B (CENTERFOLD SPREAD)</span>
+  <span>LEFT: PAGE 4 (CHAPTERS 3 &amp; 4) &bull; RIGHT: PAGE 5 (CHAPTER 5, PART 1)</span>
+</div>
+<section class="sheet" id="sheet-2b">
+
+  <!-- PAGE 4: CHAPTERS 3 & 4 -->
+  <article class="page" data-page="4">
+    <div>
+      <div class="running-head">
+        <span>CHAPTERS 3–4 &bull; 1976–1997</span>
+        <span>OC &amp; SAN DIEGO</span>
+      </div>
+      <div class="chapter-kicker">First Principles</div>
+      <h2>Three Sons &amp; 3D Code</h2>
+
+      <p>In 1976, Bill traded mill sacks for a parallel bar at Rucker Shaffer in Brea under Beanie Orund, then moved to CONRAC in Westminster. On Flower Street, three boys arrived in four years—Wesley (1977), Malcolm (1978), and Justin (1981)—before the family moved south in 1984 for thirteen years in San Diego North County.</p>
+      <p>Fifteen months after taking a designer drafter board at Eaton Leonard in Carlsbad, a sudden layoff cleared his desk. Through the winter hunt—including an interview at Utility Trailers on the morning of the <em>Challenger</em> disaster—Bill pressed on, securing steady work inking cadastral plats for the County Assessor and detailing steel at Escondido Metal Products.</p>
+      <p>At night at <strong>Palomar College</strong>, he mastered Calculus 3, Land Surveying, and Jon Mehnert's 1992 CAD class—writing a 3D <strong>Plane-to-Plane intersection</strong> routine in AutoLISP on the very first night and over 150 scripts in the dark after the house slept. In code, two planes met along one provable line. At home, a twenty-two-year fault line could not be surveyed away. In November 1997, at an Escondido RV park, Bill packed for one.</p>
+    </div>
+    <div class="running-foot">
+      <span>PLANE-TO-PLANE INTERSECTION</span>
+      <span>PAGE 4</span>
+    </div>
+  </article>
+
+  <!-- PAGE 5: CHAPTER 5 (PART 1) -->
+  <article class="page" data-page="5">
+    <div>
+      <div class="running-head">
+        <span>CHAPTER 5 &bull; 1997–2013</span>
+        <span>MOJAVE &amp; NEVADA</span>
+      </div>
+      <div class="chapter-kicker">Station to Station</div>
+      <h2>Fallon 3 &amp; The Curved Stair</h2>
+
+      <p>Climbing Cajon Pass in late 1997, solitude felt like headroom. After living spare in Victorville and surveying at eight thousand feet in Mammoth Lakes, Bill crossed into Carson City in 1999—working at Western Engineering and Southwest Gas and meeting Lorraine, who drove with him sixty miles east along Highway 50 to Fallon.</p>
+      <p>Across three Fallon residencies at <strong>SMI-Joist</strong> (1999–2007)—from Silver Sage RV Park and a training run to Bend, Oregon, to four-and-a-half years at Churchill Village Apartments with dinners at Bob and Jeri Kaster's—and a 2002–2003 pendulum between Western Conveyor in Adelanto, Mom's house on B Street in Colton, and Apple Valley with Ruthann, Bill learned to live station to station.</p>
+      <p>In Sparks, his final assignment at Rob Scherer Associates was a complex curved aluminum exhibit stair. When the shop blew up and moved to Ely, Bill returned to Colton with the project—coding AutoLISP on his PC in Mom's room on B Street until a 72-hour lockdown halted his job hunt and doctors recommended Social Security Disability, uncoupling his survival from any shop floor.</p>
+    </div>
+    <div class="running-foot">
+      <span>SURVEYOR'S TRAVERSE</span>
+      <span>PAGE 5</span>
+    </div>
+  </article>
+
+</section>
+
+<script>
+  let isSingle = false;
+  function toggleFormat() {
+    isSingle = !isSingle;
+    const body = document.body;
+    const pageStyle = document.getElementById('page-style');
+    const desc = document.getElementById('mode-desc');
+    const btn = event.target;
+
+    if (isSingle) {
+      body.classList.add('single-mode');
+      pageStyle.textContent = '@page { size: 5.5in 8.5in; margin: 0; }';
+      desc.textContent = 'Current Layout: Direct 5.5"×8.5" Statement Pages (8 Sequential Pages)';
+      btn.textContent = 'Switch to 2-Up Letter (11"×8.5")';
+      reorderForSingle(true);
+    } else {
+      body.classList.remove('single-mode');
+      pageStyle.textContent = '@page { size: 11in 8.5in; margin: 0; }';
+      desc.textContent = 'Current Layout: 2-Up Saddle-Stitch Imposition on 11"×8.5" Letter Landscape (2 Sheets Duplex)';
+      btn.textContent = 'Switch to Direct 5.5"×8.5" Pages';
+      reorderForSingle(false);
+    }
+  }
+
+  function reorderForSingle(toSequential) {
+    const sheets = [
+      document.getElementById('sheet-1a'),
+      document.getElementById('sheet-1b'),
+      document.getElementById('sheet-2a'),
+      document.getElementById('sheet-2b')
+    ];
+    const allPages = Array.from(document.querySelectorAll('.page'));
+
+    if (toSequential) {
+      allPages.sort((a, b) => Number(a.dataset.page) - Number(b.dataset.page));
+      allPages.forEach(p => sheets[0].appendChild(p));
+    } else {
+      const map = {};
+      allPages.forEach(p => { map[p.dataset.page] = p; });
+      sheets[0].append(map['8'], map['1']);
+      sheets[1].append(map['2'], map['7']);
+      sheets[2].append(map['6'], map['3']);
+      sheets[3].append(map['4'], map['5']);
+    }
+  }
+</script>
+
+</body>
+</html>
