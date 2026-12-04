@@ -87,6 +87,122 @@
     </style>
 </head>
 <body>
+    <!-- WALLYCAD UNIVERSAL PORTAL STRIP -->
+    <nav id="wally-portal-nav" data-theme="dark" aria-label="WallyCAD Portal Navigation">
+      <style>
+        #wally-portal-nav {
+          --wp-bg: #161616;
+          --wp-ink: #f0f0f0;
+          --wp-muted: #9e9e9e;
+          --wp-border: #383838;
+          --wp-pill-bg: #242424;
+          --wp-active-bg: #4cd98b;
+          --wp-active-ink: #111111;
+          --wp-hover-border: #4cd98b;
+          font-family: "Courier New", Courier, monospace;
+          background: var(--wp-bg);
+          color: var(--wp-ink);
+          border-bottom: 2px solid var(--wp-border);
+          padding: 8px 12px;
+          margin: 0 0 12px 0;
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          justify-content: space-between;
+          gap: 8px;
+          box-sizing: border-box;
+        }
+        #wally-portal-nav[data-theme="light"] {
+          --wp-bg: #ffffff;
+          --wp-ink: #111111;
+          --wp-muted: #444444;
+          --wp-border: #222222;
+          --wp-pill-bg: #f4f4f0;
+          --wp-active-bg: #0b4f32;
+          --wp-active-ink: #ffffff;
+          --wp-hover-border: #0b4f32;
+        }
+        #wally-portal-nav[data-theme="parchment"] {
+          --wp-bg: #fffdf9;
+          --wp-ink: #1a1917;
+          --wp-muted: #5a554c;
+          --wp-border: #2b2925;
+          --wp-pill-bg: #f8f5ee;
+          --wp-active-bg: #9C2A20;
+          --wp-active-ink: #ffffff;
+          --wp-hover-border: #9C2A20;
+        }
+        #wally-portal-nav * {
+          box-sizing: border-box;
+        }
+        #wally-portal-nav .wp-brand {
+          font-size: 12px;
+          font-weight: bold;
+          letter-spacing: 0.08em;
+          color: var(--wp-muted);
+          text-decoration: none;
+          text-transform: uppercase;
+          white-space: nowrap;
+        }
+        #wally-portal-nav .wp-links {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 6px;
+        }
+        #wally-portal-nav a.wp-link {
+          display: inline-flex;
+          align-items: center;
+          min-height: 34px;
+          padding: 4px 10px;
+          font-size: 13px;
+          font-weight: bold;
+          text-decoration: none;
+          color: var(--wp-ink);
+          background: var(--wp-pill-bg);
+          border: 1.5px solid var(--wp-border);
+          letter-spacing: 0.02em;
+        }
+        #wally-portal-nav a.wp-link:hover,
+        #wally-portal-nav a.wp-link:focus {
+          border-color: var(--wp-hover-border);
+          outline: none;
+        }
+        #wally-portal-nav a.wp-link.wp-active {
+          background: var(--wp-active-bg);
+          color: var(--wp-active-ink);
+          border-color: var(--wp-active-bg);
+        }
+        @media print {
+          #wally-portal-nav {
+            display: none !important;
+          }
+        }
+      </style>
+
+      <a class="wp-brand" href="/router">WALLYCAD // PORTALS</a>
+      <div class="wp-links">
+        <a class="wp-link" href="/router" data-match="/router">/router</a>
+        <a class="wp-link" href="/new" data-match="/new">/new</a>
+        <a class="wp-link" href="/rtwo" data-match="/rtwo,/routetwo">/rtwo</a>
+        <a class="wp-link" href="/qc" data-match="/qc">/qc</a>
+        <a class="wp-link" href="/cofp" data-match="/cofp,/billiards2">/cofp</a>
+        <a class="wp-link" href="/bed219" data-match="/bed219">/bed219</a>
+        <a class="wp-link" href="/ltutcws" data-match="/ltutcws">/ltutcws</a>
+      </div>
+
+      <script>
+        (function () {
+          var p = window.location.pathname.replace(/\/+$/, "") || "/";
+          document.querySelectorAll("#wally-portal-nav a.wp-link").forEach(function (a) {
+            var targets = (a.getAttribute("data-match") || "").split(",");
+            var hit = targets.some(function (t) {
+              return p === t || p.endsWith(t);
+            });
+            if (hit) a.classList.add("wp-active");
+          });
+        })();
+      </script>
+    </nav>
     <div class="header-container">
         <h2>LNK // ROUTER</h2>
         <a href="/qc" class="back-btn">&lt;&lt; BACK TO QC</a>
@@ -97,8 +213,6 @@
         <span class="group-label">Core &amp; Workflow</span>
         <div class="link-grid">
             <a href="https://wallycad.com/apps" class="vector-link">APPS</a>
-            <a href="https://wallycad.com/2week_print" class="vector-link">BED219</a>
-            <a href="https://wallycad.com/rotation" class="vector-link">ROTATION</a>
             <a href="https://wallycad.com/qc/" class="vector-link">QuickClick</a>
             <a href="https://wallycad.com/routetwo" class="vector-link">R2</a>
             <a href="https://wallycad.com/slideshow" class="vector-link">SlideShow</a>
