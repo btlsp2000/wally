@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LTUTCWS — Louie Edition Printable Spread (wallycad.com/ltutcws)</title>
+<style id="page-style">
+  @page {
+    size: 11in 8.5in;
+    margin: 0;
+  }
+</style>
+<style>
+  :root {
+    --ink: #111111;
+    --muted: #3a3a3a;
+    --rule: #777777;
+    --guide: #aaaaaa;
+    --tint: #f2f4f2;
+    --paper: #ffffff;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background: #242424;
+    color: var(--ink);
+    font-family: "Courier New", Courier, monospace;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 18px;
+  }
+
+  /* On-Screen Control Bar (Hidden in Print) */
+  .toolbar {
+    width: 11in;
+    max-width: 100%;
+    background: #141414;
+    color: #f2f2f2;
+    border: 1px solid #444444;
+    padding: 10px 14px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+  }
+
+  .toolbar-info strong {
+    color: #ffffff;
+    letter-spacing: 0.5px;
+  }
+
+  .toolbar-sub {
+    color: #bbbbbb;
+    font-size: 11px;
+    margin-top: 2px;
+  }
+
+  .toolbar-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  button {
+    background: #2e2e2e;
+    color: #ffffff;
+    border: 1px solid #666666;
+    padding: 6px 11px;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 11.5px;
+    cursor: pointer;
+  }
+
+  button:hover {
+    background: #464646;
+  }
+
+  button.primary {
+    background: #ffffff;
+    color: #000000;
+    font-weight: bold;
+    border-color: #ffffff;
+  }
+
+  /* Sheet Labels (Screen Only) */
+  .sheet-label {
+    width: 11in;
+    max-width: 100%;
+    color: #cccccc;
+    font-size: 11px;
+    margin: 4px 0;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  /* 11" x 8.5" Landscape 2-Up Spread */
+  .sheet {
+    width: 11in;
+    height: 8.5in;
+    background: var(--paper);
+    display: grid;
+    grid-template-columns: 5.5in 5.5in;
+    grid-template-rows: 8.5in;
+    position: relative;
+    margin-bottom: 18px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+    page-break-after: always;
+    break-after: page;
+  }
+
+  .sheet:last-of-type {
+    page-break-after: auto;
+    break-after: auto;
+  }
+
+  /* Center Fold Line */
+  .sheet::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 5.5in;
+    width: 0;
+    border-left: 0.75pt dashed var(--guide);
+    pointer-events: none;
+  }
+
+  body.no-guides .sheet::after {
+    display: none;
+  }
+
+  /* 5.5" x 8.5" Half-Letter Page */
+  .page {
+    width: 5.5in;
+    height: 8.5in;
+    padding: 0.46in 0.46in 0.42in 0.46in;
+    background: var(--paper);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Direct 5.5" x 8.5" Single-Page Mode */
+  body.single-mode .sheet-label {
+    display: none;
+  }
+
+  body.single-mode .sheet {
+    display: contents;
+  }
+
+  body.single-mode .page {
+    margin-bottom: 16px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    page-break-after: always;
+    break-after: page;
+  }
+
+  body.single-mode .page:last-of-type {
+    page-break-after: auto;
+    break-after: auto;
+  }
+
+  /* Interior Typography (Oversized & High-Contrast for Easy Reading) */
+  .running-head {
+    font-size: 7.5pt;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: var(--muted);
+    border-bottom: 1pt solid var(--ink);
+    padding-bottom: 4px;
+    margin-bottom: 11px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .step-badge {
+    display: inline-block;
+    background: var(--ink);
+    color: #ffffff;
+    font-size: 7.5pt;
+    font-weight: bold;
+    padding: 2px 7px;
+    letter-spacing: 0.6px;
+    margin-bottom: 5px;
+  }
+
+  h2 {
+    font-size: 14.5pt;
+    line-height: 1.15;
+    font-weight: bold;
+    margin-bottom: 8px;
+    letter-spacing: -0.2px;
+  }
+
+  p {
+    font-size: 9.4pt;
+    line-height: 1.38;
+    margin-bottom: 8px;
+    color: var(--ink);
+  }
+
+  .card-box {
+    border: 1pt solid var(--ink);
+    background: var(--tint);
+    padding: 8px 10px;
+    margin-bottom: 8px;
+  }
+
+  .card-box h3 {
+    font-size: 9.5pt;
+    font-weight: bold;
+    text-transform: uppercase;
+    border-bottom: 0.75pt solid var(--ink);
+    padding-bottom: 3px;
+    margin-bottom: 5px;
+  }
+
+  ul.clean-list {
+    list-style: none;
+    font-size: 8.8pt;
+    line-height: 1.36;
+  }
+
+  ul.clean-list li {
+    margin-bottom: 4px;
+    padding-left: 12px;
+    position: relative;
+  }
+
+  ul.clean-list li::before {
+    content: ">";
+    position: absolute;
+    left: 0;
+    font-weight: bold;
+  }
+
+  .rule-callout {
+    border-left: 3pt solid var(--ink);
+    background: var(--tint);
+    padding: 7px 10px;
+    font-size: 8.8pt;
+    line-height: 1.36;
+    font-weight: bold;
+    margin-top: 6px;
+  }
+
+  .running-foot {
+    font-size: 7.5pt;
+    color: var(--muted);
+    border-top: 0.75pt solid var(--rule);
+    padding-top: 4px;
+    margin-top: 6px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  /* Cover Page (Page 1) */
+  .cover-wrap {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+  }
+
+  .cover-kicker {
+    font-size: 8.5pt;
+    font-weight: bold;
+    letter-spacing: 1px;
+    margin-top: 6px;
+    margin-bottom: 6px;
+  }
+
+  h1.cover-title {
+    font-size: 32pt;
+    line-height: 0.98;
+    font-weight: bold;
+    letter-spacing: -1px;
+    margin-bottom: 8px;
+  }
+
+  .cover-sub {
+    font-size: 11.5pt;
+    font-weight: bold;
+    line-height: 1.28;
+    margin-bottom: 12px;
+  }
+
+  .cover-guarantee {
+    border: 1.5pt solid var(--ink);
+    background: var(--tint);
+    padding: 10px 11px;
+    font-size: 8.8pt;
+    line-height: 1.38;
+    margin-bottom: 12px;
+  }
+
+  .toc-box {
+    border-top: 1pt solid var(--ink);
+    border-bottom: 1pt solid var(--ink);
+    padding: 8px 0;
+    font-size: 8.4pt;
+    line-height: 1.48;
+  }
+
+  .toc-row {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  /* Back Cover Doors (Page 8) */
+  .door-item {
+    border: 1pt solid var(--ink);
+    padding: 7px 9px;
+    margin-bottom: 7px;
+  }
+
+  .door-item strong {
+    display: block;
+    font-size: 9.2pt;
+    margin-bottom: 2px;
+  }
+
+  .door-item span {
+    font-size: 8.2pt;
+    line-height: 1.3;
+    display: block;
+    color: var(--muted);
+  }
+
+  .fold-guide {
+    border: 1pt dashed var(--ink);
+    background: var(--tint);
+    padding: 7px 9px;
+    font-size: 7.8pt;
+    line-height: 1.36;
+  }
+
+  svg.diagram {
+    width: 100%;
+    display: block;
+    margin: 6px 0;
+  }
+
+  @media print {
+    body {
+      background: #ffffff;
+      padding: 0;
+      margin: 0;
+    }
+    .toolbar,
+    .sheet-label {
+      display: none !important;
+    }
+    .sheet {
+      box-shadow: none;
+      margin: 0;
+    }
+    body.single-mode .page {
+      box-shadow: none;
+      margin: 0;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="toolbar-info">
+    <strong>WALLYCAD.COM/LTUTCWS</strong> — LOUIE EDITION PRINTABLE SPREAD (5.5"&times;8.5" BOOKLET)
+    <div class="toolbar-sub" id="mode-desc">Layout: 2-Up Saddle-Stitch Imposition on 11"&times;8.5" Letter Landscape (2 Sheets Duplex)</div>
+  </div>
+  <div class="toolbar-actions">
+    <button onclick="toggleFormat()">Switch to Direct 5.5"&times;8.5" Pages</button>
+    <button onclick="document.body.classList.toggle('no-guides')">Toggle Fold Guide</button>
+    <button class="primary" onclick="window.print()">Print Spread</button>
+  </div>
+</div>
+
+<!-- ==================== SHEET 1: FRONT (OUTSIDE SPREAD: P.8 | P.1) ==================== -->
+<div class="sheet-label">
+  <span>SHEET 1 — SIDE A (OUTSIDE COVER SPREAD)</span>
+  <span>LEFT: PAGE 8 (DIRECT DOORS &amp; BACK) &bull; RIGHT: PAGE 1 (FRONT COVER)</span>
+</div>
+<section class="sheet" id="sheet-1a">
+
+  <!-- PAGE 8: BACK COVER & ONE-CLICK DOORS -->
+  <article class="page" data-page="8">
+    <div>
+      <div class="running-head">
+        <span>STEP 7 &bull; DIRECT DOORS</span>
+        <span>WALLYCAD.COM/LTUTCWS</span>
+      </div>
+      <div class="step-badge">STEP 7 OF 7</div>
+      <h2>One-Click Direct Doors</h2>
+      <p>Open the Louie Sandbox on your computer or phone, then tap any big card directly—no typing long addresses:</p>
+
+      <div class="door-item">
+        <strong>1. Louie Practice Page &rarr; wallycad.com/ltutcws</strong>
+        <span>Interactive buttons, search box, mock booking, and cart sandbox.</span>
+      </div>
+      <div class="door-item">
+        <strong>2. The Calculus of Pool &rarr; wallycad.com/cofp</strong>
+        <span>Bill's book on stroke geometry, cut angles, and inning play.</span>
+      </div>
+      <div class="door-item">
+        <strong>3. WallyCAD Router &rarr; wallycad.com/router</strong>
+        <span>Central directory of simple drawing and coordinate utilities.</span>
+      </div>
+      <div class="door-item">
+        <strong>4. QuickClick Grid &rarr; wallycad.com/qc</strong>
+        <span>Tap or click grid points to draw lines cleanly like a ruler.</span>
+      </div>
+
+      <div class="fold-guide">
+        <strong>BOOKLET ASSEMBLY (2 SHEETS, 11"&times;8.5" LANDSCAPE):</strong><br>
+        1. Print Sheets 1 &amp; 2 double-sided (Flip on Short Edge) at 100%.<br>
+        2. Nest Sheet 2 (Pages 3–6) inside Sheet 1 (Pages 1–2, 7–8).<br>
+        3. Fold once along the dashed center spine to 5.5"&times;8.5".
+      </div>
+    </div>
+    <div class="running-foot">
+      <span>PREPARED FOR LOUIE BY BARSTOW BILL</span>
+      <span>PAGE 8</span>
+    </div>
+  </article>
+
+  <!-- PAGE 1: FRONT COVER -->
+  <article class="page" data-page="1">
+    <div class="cover-wrap">
+      <div>
+        <div class="running-head">
+          <span>WALLYCAD.COM/LTUTCWS</span>
+          <span>LOUIE EDITION</span>
+        </div>
+        <div class="cover-kicker">POCKET FIELD GUIDE • COMPUTER &amp; PHONE</div>
+        <h1 class="cover-title">LTUTCWS</h1>
+        <div class="cover-sub">Learn To Use The Computer &amp; Phone Without Sweating</div>
+
+        <div class="cover-guarantee">
+          <strong>SAFE EXPERIMENTATION RULE:</strong><br>
+          You cannot break the computer, erase your device, or spend money by exploring. Every screen follows the same simple habits shown inside this booklet.
+        </div>
+
+        <div class="toc-box">
+          <div class="toc-row"><span><strong>STEP 1.</strong> Computer &amp; Phone Navigating</span><span>P. 2</span></div>
+          <div class="toc-row"><span><strong>STEP 2.</strong> Clicking, Tapping &amp; Typing</span><span>P. 3</span></div>
+          <div class="toc-row"><span><strong>STEP 3.</strong> Searching Safely (Skip Ads)</span><span>P. 4</span></div>
+          <div class="toc-row"><span><strong>STEP 4.</strong> Booking Rides, Seats &amp; Tables</span><span>P. 5</span></div>
+          <div class="toc-row"><span><strong>STEP 5.</strong> Ordering &amp; Cart Checkout</span><span>P. 6</span></div>
+          <div class="toc-row"><span><strong>STEP 6.</strong> Screen Grid &amp; Pool Table Aim</span><span>P. 7</span></div>
+          <div class="toc-row"><span><strong>STEP 7.</strong> One-Click Direct Doors</span><span>P. 8</span></div>
+        </div>
+      </div>
+
+      <div>
+        <svg class="diagram" viewBox="0 0 340 62" xmlns="http://www.w3.org/2000/svg">
+          <rect x="8" y="8" width="136" height="44" fill="none" stroke="#111" stroke-width="1.4"/>
+          <line x1="8" y1="20" x2="144" y2="20" stroke="#111" stroke-width="1"/>
+          <text x="18" y="37" font-family="Courier New, monospace" font-size="9" font-weight="bold" fill="#111">COMPUTER SCREEN</text>
+          <line x1="152" y1="30" x2="188" y2="30" stroke="#111" stroke-width="1.4"/>
+          <polygon points="184,26 192,30 184,34" fill="#111"/>
+          <polygon points="156,26 148,30 156,34" fill="#111"/>
+          <rect x="200" y="6" width="132" height="48" rx="6" fill="none" stroke="#111" stroke-width="1.4"/>
+          <text x="218" y="34" font-family="Courier New, monospace" font-size="9" font-weight="bold" fill="#111">PHONE SCREEN</text>
+        </svg>
+        <div class="running-foot">
+          <span>BARSTOW BILL TONNESEN</span>
+          <span>PAGE 1</span>
+        </div>
+      </div>
+    </div>
+  </article>
+
+</section>
+
+<!-- ==================== SHEET 1: BACK (INSIDE SPREAD: P.2 | P.7) ==================== -->
+<div class="sheet-label">
+  <span>SHEET 1 — SIDE B (INSIDE COVER SPREAD)</span>
+  <span>LEFT: PAGE 2 (STEP 1: NAVIGATING) &bull; RIGHT: PAGE 7 (STEP 6: SCREEN &amp; POOL GRID)</span>
+</div>
+<section class="sheet" id="sheet-1b">
+
+  <!-- PAGE 2: STEP 1 — COMPUTER & PHONE NAVIGATING -->
+  <article class="page" data-page="2">
+    <div>
+      <div class="running-head">
+        <span>STEP 1 &bull; NAVIGATING</span>
+        <span>COMPUTER &amp; PHONE</span>
+      </div>
+      <div class="step-badge">STEP 1 OF 7</div>
+      <h2>Computer &amp; Phone Navigating</h2>
+      <p>A computer and a smartphone do the exact same jobs—only your fingers move differently across the glass or desk.</p>
+
+      <div class="card-box">
+        <h3>On a Computer (Mouse &amp; Keys)</h3>
+        <ul class="clean-list">
+          <li><strong>Open / Select:</strong> Left-click once on any button or underlined link.</li>
+          <li><strong>Scroll Down:</strong> Roll the wheel on top of the mouse, or press <strong>Spacebar</strong>.</li>
+          <li><strong>Go Back:</strong> Click the <strong>&larr; Back</strong> arrow at the top-left corner of the window.</li>
+          <li><strong>Tabs at Top:</strong> Each tab is like a separate sheet of paper on a desk.</li>
+        </ul>
+      </div>
+
+      <div class="card-box">
+        <h3>On a Phone (Touchscreen)</h3>
+        <ul class="clean-list">
+          <li><strong>Open / Select:</strong> Tap once gently with the flat pad of one finger.</li>
+          <li><strong>Scroll Down:</strong> Slide one finger upward on the screen.</li>
+          <li><strong>Enlarge Small Print:</strong> Place two fingers on the glass and spread them apart.</li>
+          <li><strong>Home Screen:</strong> Swipe up from the bottom edge (or press Home) to see your main icons.</li>
+        </ul>
+      </div>
+
+      <div class="rule-callout">
+        EMERGENCY ESCAPE RULE: If a screen ever looks confusing, tap the &larr; Back arrow or return to the Home screen. Nothing is lost.
+      </div>
+    </div>
+    <div class="running-foot">
+      <span>WALLYCAD.COM/LTUTCWS</span>
+      <span>PAGE 2</span>
+    </div>
+  </article>
+
+  <!-- PAGE 7: STEP 6 — COORDINATES & POOL TABLE AIM -->
+  <article class="page" data-page="7">
+    <div>
+      <div class="running-head">
+        <span>STEP 6 &bull; COORDINATES</span>
+        <span>SCREEN &amp; TABLE GRID</span>
+      </div>
+      <div class="step-badge">STEP 6 OF 7</div>
+      <h2>The Screen Is a Pool Table Grid</h2>
+      <p>Every computer or phone screen measures positions with two numbers—<strong>X (across)</strong> and <strong>Y (up and down)</strong>—just like aiming a shot between two balls on green cloth.</p>
+
+      <!-- Inline SVG Pool Table Coordinate Diagram -->
+      <svg class="diagram" viewBox="0 0 340 185" xmlns="http://www.w3.org/2000/svg">
+        <!-- Table Frame -->
+        <rect x="16" y="14" width="308" height="156" fill="#f3f5f3" stroke="#111" stroke-width="2.2"/>
+        <!-- Grid Lines -->
+        <line x1="93" y1="14" x2="93" y2="170" stroke="#bbbbbb" stroke-width="0.8" stroke-dasharray="3,2"/>
+        <line x1="170" y1="14" x2="170" y2="170" stroke="#bbbbbb" stroke-width="0.8" stroke-dasharray="3,2"/>
+        <line x1="247" y1="14" x2="247" y2="170" stroke="#bbbbbb" stroke-width="0.8" stroke-dasharray="3,2"/>
+        <line x1="16" y1="66" x2="324" y2="66" stroke="#bbbbbb" stroke-width="0.8" stroke-dasharray="3,2"/>
+        <line x1="16" y1="118" x2="324" y2="118" stroke="#bbbbbb" stroke-width="0.8" stroke-dasharray="3,2"/>
+        <!-- 6 Pockets -->
+        <circle cx="22" cy="20" r="8" fill="#111"/>
+        <circle cx="170" cy="18" r="8" fill="#111"/>
+        <circle cx="318" cy="20" r="8" fill="#111"/>
+        <circle cx="22" cy="164" r="8" fill="#111"/>
+        <circle cx="170" cy="166" r="8" fill="#111"/>
+        <circle cx="318" cy="164" r="8" fill="#111"/>
+        <!-- Shot Line -->
+        <line x1="93" y1="118" x2="247" y2="66" stroke="#111" stroke-width="2" stroke-dasharray="6,4"/>
+        <!-- Cue Ball (Point 1) -->
+        <circle cx="93" cy="118" r="10" fill="#ffffff" stroke="#111" stroke-width="2"/>
+        <text x="54" y="142" font-family="Courier New, monospace" font-size="8" font-weight="bold" fill="#111">1. CUE (X1,Y1)</text>
+        <!-- Object Ball (Point 2) -->
+        <circle cx="247" cy="66" r="10" fill="#111111"/>
+        <text x="200" y="48" font-family="Courier New, monospace" font-size="8" font-weight="bold" fill="#111">2. TARGET (X2,Y2)</text>
+      </svg>
+
+      <div class="card-box">
+        <h3>Try It in the Louie Sandbox</h3>
+        <ul class="clean-list">
+          <li><strong>Click / Tap #1:</strong> Sets your Cue Ball position on the felt.</li>
+          <li><strong>Click / Tap #2:</strong> Draws the exact aim line, distance, and shot angle automatically.</li>
+          <li><strong>QuickClick (wallycad.com/qc):</strong> Uses the exact same two-tap habit to draft shop layouts and angles.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="running-foot">
+      <span>DESCRIPTIVE GEOMETRY ON SCREEN</span>
+      <span>PAGE 7</span>
+    </div>
+  </article>
+
+</section>
+
+<!-- ==================== SHEET 2: FRONT (OUTSIDE SPREAD: P.6 | P.3) ==================== -->
+<div class="sheet-label">
+  <span>SHEET 2 — SIDE A (OUTSIDE SPREAD)</span>
+  <span>LEFT: PAGE 6 (STEP 5: ORDERING) &bull; RIGHT: PAGE 3 (STEP 2: CLICK &amp; TYPE)</span>
+</div>
+<section class="sheet" id="sheet-2a">
+
+  <!-- PAGE 6: STEP 5 — ORDERING PRACTICE -->
+  <article class="page" data-page="6">
+    <div>
+      <div class="running-head">
+        <span>STEP 5 &bull; ORDERING</span>
+        <span>MENU &amp; CART CHECKOUT</span>
+      </div>
+      <div class="step-badge">STEP 5 OF 7</div>
+      <h2>Ordering Food &amp; Supplies Online</h2>
+      <p>Whether ordering breakfast at a diner or supplies for the house, every online store uses the exact same three-step basket:</p>
+
+      <div class="card-box">
+        <h3>The 3-Step Cart Sequence</h3>
+        <ul class="clean-list">
+          <li><strong>1. Add to Cart:</strong> Tap <em>+ Add to Cart</em> next to each item you want. Nothing is bought yet.</li>
+          <li><strong>2. Review Your Cart:</strong> Tap the <em>Cart / Basket</em> icon to check quantities and remove extras.</li>
+          <li><strong>3. Place Order:</strong> Confirm pickup or delivery address, verify the final total, and press <em>Place Order</em>.</li>
+        </ul>
+      </div>
+
+      <div class="card-box">
+        <h3>Checklist Before Pressing "Place Order"</h3>
+        <ul class="clean-list">
+          <li><strong>Pickup vs. Delivery:</strong> Check that the store address or delivery door is right.</li>
+          <li><strong>Subtotal vs. Final Total:</strong> Look at tax and any delivery fee before paying.</li>
+          <li><strong>Sandbox Practice:</strong> Test adding coffee, oatmeal, or a notebook in Step 5 at <strong>wallycad.com/ltutcws</strong> with zero real charges.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="running-foot">
+      <span>ZERO-CHARGE PRACTICE CART</span>
+      <span>PAGE 6</span>
+    </div>
+  </article>
+
+  <!-- PAGE 3: STEP 2 — CLICKING & TYPING -->
+  <article class="page" data-page="3">
+    <div>
+      <div class="running-head">
+        <span>STEP 2 &bull; CLICK &amp; TYPE</span>
+        <span>KEYBOARD &amp; TOUCHPAD</span>
+      </div>
+      <div class="step-badge">STEP 2 OF 7</div>
+      <h2>Pointing, Clicking &amp; Typing</h2>
+      <p>To type words into any box on a screen, you must first place the blinking cursor inside that box.</p>
+
+      <div class="card-box">
+        <h3>Step-by-Step Typing</h3>
+        <ul class="clean-list">
+          <li><strong>1. Wake the Box:</strong> Click or tap inside the white rectangle. A blinking vertical bar (<strong>|</strong>) appears.</li>
+          <li><strong>2. Phone Keyboard:</strong> On a smartphone, tapping inside a box automatically pops up the letter keys on the bottom half of the screen.</li>
+          <li><strong>3. Type Words:</strong> Press one key at a time—no need to rush.</li>
+        </ul>
+      </div>
+
+      <div class="card-box">
+        <h3>The Four Most Useful Keys</h3>
+        <ul class="clean-list">
+          <li><strong>Spacebar:</strong> The long bar at the bottom puts a space between words.</li>
+          <li><strong>Backspace (&larr;):</strong> Erases one letter to the left every time you tap it.</li>
+          <li><strong>Enter / Return:</strong> Starts a new line or submits a search box.</li>
+          <li><strong>Shift (&uarr;):</strong> Makes the next letter a CAPITAL letter.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="running-foot">
+      <span>PRACTICE PAD ON /LTUTCWS</span>
+      <span>PAGE 3</span>
+    </div>
+  </article>
+
+</section>
+
+<!-- ==================== SHEET 2: BACK (CENTERFOLD SPREAD: P.4 | P.5) ==================== -->
+<div class="sheet-label">
+  <span>SHEET 2 — SIDE B (CENTERFOLD SPREAD)</span>
+  <span>LEFT: PAGE 4 (STEP 3: SEARCHING) &bull; RIGHT: PAGE 5 (STEP 4: BOOKING)</span>
+</div>
+<section class="sheet" id="sheet-2b">
+
+  <!-- PAGE 4: STEP 3 — SEARCHING SAFELY -->
+  <article class="page" data-page="4">
+    <div>
+      <div class="running-head">
+        <span>STEP 3 &bull; SEARCHING</span>
+        <span>FINDING ANSWERS</span>
+      </div>
+      <div class="step-badge">STEP 3 OF 7</div>
+      <h2>Searching for Hours, Places &amp; Routes</h2>
+      <p>You do not need full sentences to search. Type two to four clear keywords—like a label on a file folder—and press <strong>Enter</strong>.</p>
+
+      <div class="card-box">
+        <h3>Clean Keyword Examples</h3>
+        <ul class="clean-list">
+          <li><strong>Diner Hours:</strong> <em>Dennys Fremont St hours</em></li>
+          <li><strong>Pool Hall / Center:</strong> <em>Heritage Park pool schedule</em></li>
+          <li><strong>Local Transit:</strong> <em>RTC Las Vegas bus route</em></li>
+        </ul>
+      </div>
+
+      <div class="card-box">
+        <h3>How to Read Search Results</h3>
+        <ul class="clean-list">
+          <li><strong>Top Boxes ("Sponsored" or "Ad"):</strong> Companies pay to sit at the very top. Scroll right past them.</li>
+          <li><strong>Direct Results Below:</strong> Pick the plain listing underneath that shows the official hours, phone number, or map.</li>
+        </ul>
+      </div>
+
+      <div class="rule-callout">
+        GOLDEN RULE OF SEARCHING: Never click a flashing "Download" or "Warning" banner. Stick to plain text titles.
+      </div>
+    </div>
+    <div class="running-foot">
+      <span>SKIP ADS &bull; PICK DIRECT LINKS</span>
+      <span>PAGE 4</span>
+    </div>
+  </article>
+
+  <!-- PAGE 5: STEP 4 — BOOKING PRACTICE -->
+  <article class="page" data-page="5">
+    <div>
+      <div class="running-head">
+        <span>STEP 4 &bull; BOOKING</span>
+        <span>RESERVATIONS &amp; TICKETS</span>
+      </div>
+      <div class="step-badge">STEP 4 OF 7</div>
+      <h2>Booking Rides, Seats &amp; Tables</h2>
+      <p>Whether reserving a pool lane, a bus ticket, a diner booth, or a library computer, every booking screen asks for the same four facts:</p>
+
+      <div class="card-box">
+        <h3>The Four Booking Boxes</h3>
+        <ul class="clean-list">
+          <li><strong>1. WHAT:</strong> Choose the service, route, or table size from the drop-down list.</li>
+          <li><strong>2. DATE:</strong> Pick the month and day on the calendar grid.</li>
+          <li><strong>3. TIME:</strong> Select Morning, Afternoon, or exact departure hour.</li>
+          <li><strong>4. NAME &amp; PHONE:</strong> Enter your name so they can hold your spot.</li>
+        </ul>
+      </div>
+
+      <div class="card-box">
+        <h3>Saving Your Confirmation</h3>
+        <ul class="clean-list">
+          <li><strong>Confirmation Number:</strong> When you press <em>Confirm</em>, a short code (such as <strong>REF-4821</strong>) appears on screen.</li>
+          <li><strong>Pocket Habit:</strong> Jot that code and time onto a folded index card in your pocket so you never have to dig for it at the counter.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="running-foot">
+      <span>WHAT &bull; DATE &bull; TIME &bull; NAME</span>
+      <span>PAGE 5</span>
+    </div>
+  </article>
+
+</section>
+
+<script>
+  let isSingle = false;
+  function toggleFormat() {
+    isSingle = !isSingle;
+    const body = document.body;
+    const pageStyle = document.getElementById('page-style');
+    const desc = document.getElementById('mode-desc');
+    const btn = event.target;
+
+    if (isSingle) {
+      body.classList.add('single-mode');
+      pageStyle.textContent = '@page { size: 5.5in 8.5in; margin: 0; }';
+      desc.textContent = 'Layout: Direct 5.5"×8.5" Statement Pages (8 Sequential Pages)';
+      btn.textContent = 'Switch to 2-Up Letter (11"×8.5")';
+      reorderPages(true);
+    } else {
+      body.classList.remove('single-mode');
+      pageStyle.textContent = '@page { size: 11in 8.5in; margin: 0; }';
+      desc.textContent = 'Layout: 2-Up Saddle-Stitch Imposition on 11"×8.5" Letter Landscape (2 Sheets Duplex)';
+      btn.textContent = 'Switch to Direct 5.5"×8.5" Pages';
+      reorderPages(false);
+    }
+  }
+
+  function reorderPages(toSequential) {
+    const sheets = [
+      document.getElementById('sheet-1a'),
+      document.getElementById('sheet-1b'),
+      document.getElementById('sheet-2a'),
+      document.getElementById('sheet-2b')
+    ];
+    const allPages = Array.from(document.querySelectorAll('.page'));
+
+    if (toSequential) {
+      allPages.sort((a, b) => Number(a.dataset.page) - Number(b.dataset.page));
+      allPages.forEach(p => sheets[0].appendChild(p));
+    } else {
+      const map = {};
+      allPages.forEach(p => { map[p.dataset.page] = p; });
+      sheets[0].append(map['8'], map['1']);
+      sheets[1].append(map['2'], map['7']);
+      sheets[2].append(map['6'], map['3']);
+      sheets[3].append(map['4'], map['5']);
+    }
+  }
+</script>
+
+</body>
+</html>
