@@ -53,17 +53,17 @@
             <div class="catalogue-title">STANDALONE CATALOGUE</div>
             <div class="catalogue-item">
                 <h4>ARC GENERATOR</h4>
-                <p>Radial sweeps & Tuple verification.</p>
+                <p>Radial sweeps &amp; Tuple verification.</p>
                 <button onclick="window.open('arc-generator.html', '_blank')">LAUNCH MODULE</button>
             </div>
             <div class="catalogue-item">
                 <h4>WALLY-DECK</h4>
-                <p>2D joist framing & DXF generation.</p>
+                <p>2D joist framing &amp; DXF generation.</p>
                 <button onclick="window.open('wally-deck.html', '_blank')">LAUNCH MODULE</button>
             </div>
             <div class="catalogue-item">
                 <h4>PERIMETER TRAVERSE</h4>
-                <p>Fencing bounds & takeoff calculation.</p>
+                <p>Fencing bounds &amp; takeoff calculation.</p>
                 <button onclick="window.open('traverse.html', '_blank')">LAUNCH MODULE</button>
             </div>
             <div class="catalogue-item">
@@ -84,6 +84,7 @@
         <button onclick="exec('CIRCLE')">CIRCLE</button>
         <button onclick="exec('TEXT')">TEXT</button>
         <button onclick="exec('DIM')">DIM</button>
+        <button onclick="exec('MID')" style="color:var(--print); border-color:var(--print);">MID</button>
         <button onclick="openScriptModal()" style="color:#10b981; border-color:#10b981; font-weight:bold;">SCRIPT</button>
         <span style="width:1px; height:20px; background:#444; margin:0 5px;"></span>
         <button onclick="centerView()">ZOOM E</button>
@@ -106,7 +107,8 @@
                     <button onclick="openScriptModal()" style="flex:1; margin-top:3px; background:var(--accent); color:#000; font-weight:bold;">RUN SCRIPT</button>
                 </div>
                 <div class="control-row" style="margin-bottom:0;">
-                    <button onclick="exportScript()" style="width:100%; margin-top:3px; color:var(--print); border-color:var(--print); font-weight:bold;">EXPORT SCRIPT</button>
+                    <button onclick="exportScript()" style="flex:1; margin-top:3px; color:var(--print); border-color:var(--print); font-weight:bold;">EXPORT SCRIPT</button>
+                    <button onclick="exportDXF()" style="flex:1; margin-top:3px; color:#56b6c2; border-color:#56b6c2; font-weight:bold;">EXPORT DXF</button>
                 </div>
             </div>
 
@@ -158,19 +160,38 @@
     
     <div id="cmd-bar">
         <span id="cmd-prompt">COMMAND:</span>
-        <input id="cmd-input" type="text" autocomplete="off" placeholder="Type command, SCRIPT, or paste multi-line script / [SDJ] string...">
+        <input id="cmd-input" type="text" autocomplete="off" placeholder="Type command, MID, SCRIPT, EXPORT DXF, or paste script / [SDJ] string...">
         <span id="cmd-history" style="color:#666; margin-left:10px;"></span>
     </div>
     <input type="file" id="protocol-input" style="display:none" onchange="handleProtocol(this)">
 
 <script>
-let state = { ents: [], view: { x: 0, y: 0, scale: 5, panStart: null }, mouse: { worldX: 0, worldY: 0 }, osnap: null, selection: null, showWatermark: true, isMeasuring: false, measureStart: null };
+let state = {
+    ents: [],
+    view: { x: 0, y: 0, scale: 5, panStart: null },
+    mouse: { worldX: 0, worldY: 0 },
+    osnap: null,
+    selection: null,
+    showWatermark: true,
+    isMeasuring: false,
+    measureStart: null,
+    isMidpointing: false,
+    midStart: null
+};
 const DIM_FONT_SIZE = 12;
 
 window.addEventListener('keydown', e => {        
     if (e.key === 'Escape') {
         closeScriptModal();
         document.getElementById('catalogue-modal').style.display = 'none';
+        if (state.isMeasuring || state.isMidpointing) {
+            state.isMeasuring = false;
+            state.measureStart = null;
+            state.isMidpointing = false;
+            state.midStart = null;
+            log("COMMAND CANCELLED");
+            draw();
+        }
     }
     if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') {            
         if (e.key === 'Delete' || e.key === 'Backspace') {                
@@ -196,6 +217,7 @@ class M {
     sub(v){return new M(this.x-v.x,this.y-v.y)} 
     mul(s){return new M(this.x*s,this.y*s)} 
     div(s){return new M(this.x/s,this.y/s)} 
+    mid(v){return this.add(v).div(2)}
     cross(v){return (this.x*v.y)-(this.y*v.x)} 
     dot(v){return (this.x*v.x)+(this.y*v.y)} 
     mag(){return Math.sqrt(this.x**2+this.y**2)} 
@@ -288,6 +310,25 @@ window.onload=()=>{
 };
 
 function log(txt){document.getElementById('cmd-history').innerText=txt;}
+
+function plotMidpointResult(p1, p2, placeMarker = true) {
+    const m = new M(p1.x, p1.y).mid(new M(p2.x, p2.y));
+    const midStr = `${m.x.toFixed(4)} ${m.y.toFixed(4)}`;
+
+    if (placeMarker) {
+        const r = Math.max(0.25, 6 / state.view.scale);
+        const geo = `${m.x - r},${m.y}\n${m.x + r},${m.y}\n\n${m.x},${m.y - r}\n${m.x},${m.y}\n${m.x},${m.y + r}`;
+        createEnt('LINE', geo, 0);
+    }
+
+    navigator.clipboard.writeText(midStr).then(() => {
+        log(`MIDPOINT: ${midStr} (COPIED)`);
+    }).catch(() => {
+        log(`MIDPOINT: ${midStr}`);
+    });
+
+    return m;
+}
 
 function openScriptModal() {
     document.getElementById('script-modal').style.display = 'block';
@@ -413,6 +454,219 @@ function exportScript() {
     });
 }
 
+function fmtDxf(n) {
+    return Number(n || 0).toFixed(6);
+}
+
+function dxfLine(layer, x1, y1, x2, y2) {
+    return [
+        '0', 'LINE',
+        '8', layer,
+        '10', fmtDxf(x1),
+        '20', fmtDxf(y1),
+        '30', '0.000000',
+        '11', fmtDxf(x2),
+        '21', fmtDxf(y2),
+        '31', '0.000000'
+    ];
+}
+
+function dxfCircle(layer, cx, cy, r) {
+    return [
+        '0', 'CIRCLE',
+        '8', layer,
+        '10', fmtDxf(cx),
+        '20', fmtDxf(cy),
+        '30', '0.000000',
+        '40', fmtDxf(Math.abs(r))
+    ];
+}
+
+function dxfText(layer, x, y, height, text, rotDeg = 0, hAlign = 0, vAlign = 0) {
+    const cleanText = String(text || '').replace(/[\r\n]+/g, ' ');
+    const out = [
+        '0', 'TEXT',
+        '8', layer,
+        '10', fmtDxf(x),
+        '20', fmtDxf(y),
+        '30', '0.000000',
+        '40', fmtDxf(Math.max(0.01, height)),
+        '1', cleanText
+    ];
+    if (Math.abs(rotDeg) > 1e-6) {
+        out.push('50', fmtDxf(rotDeg));
+    }
+    if (hAlign !== 0 || vAlign !== 0) {
+        out.push('72', String(hAlign));
+        out.push('73', String(vAlign));
+        out.push('11', fmtDxf(x));
+        out.push('21', fmtDxf(y));
+        out.push('31', '0.000000');
+    }
+    return out;
+}
+
+function exportDXF() {
+    if (state.ents.length === 0) {
+        log("ERROR: WORKSPACE EMPTY");
+        return;
+    }
+
+    const ext = getExtents() || { mX: 0, mY: 0, MX: 100, MY: 100 };
+    const dxf = [
+        '0', 'SECTION',
+        '2', 'HEADER',
+        '9', '$ACADVER',
+        '1', 'AC1009',
+        '9', '$INSUNITS',
+        '70', '1',
+        '9', '$EXTMIN',
+        '10', fmtDxf(ext.mX),
+        '20', fmtDxf(ext.mY),
+        '30', '0.000000',
+        '9', '$EXTMAX',
+        '10', fmtDxf(ext.MX),
+        '20', fmtDxf(ext.MY),
+        '30', '0.000000',
+        '0', 'ENDSEC',
+        '0', 'SECTION',
+        '2', 'TABLES',
+        '0', 'TABLE',
+        '2', 'LAYER',
+        '70', '6',
+        '0', 'LAYER', '2', '0', '70', '0', '62', '7', '6', 'CONTINUOUS',
+        '0', 'LAYER', '2', 'WALLY_LINES', '70', '0', '62', '3', '6', 'CONTINUOUS',
+        '0', 'LAYER', '2', 'WALLY_WALLS', '70', '0', '62', '4', '6', 'CONTINUOUS',
+        '0', 'LAYER', '2', 'WALLY_CIRCLES', '70', '0', '62', '2', '6', 'CONTINUOUS',
+        '0', 'LAYER', '2', 'WALLY_TEXT', '70', '0', '62', '7', '6', 'CONTINUOUS',
+        '0', 'LAYER', '2', 'WALLY_DIMS', '70', '0', '62', '1', '6', 'CONTINUOUS',
+        '0', 'ENDTAB',
+        '0', 'ENDSEC',
+        '0', 'SECTION',
+        '2', 'ENTITIES'
+    ];
+
+    let entityCount = 0;
+
+    state.ents.forEach(ent => {
+        const blocks = parseBlocks(ent.geo);
+        blocks.forEach(pts => {
+            if (!pts || pts.length === 0) return;
+
+            if (ent.type === 'TEXT' || ent.type === 'SQFONT') {
+                const scaleMultiplier = ent.thick > 0 ? ent.thick : 1;
+                const textHeight = 10 * scaleMultiplier;
+                dxf.push(...dxfText('WALLY_TEXT', pts[0].x, pts[0].y, textHeight, ent.text || 'TEXT'));
+                entityCount++;
+            }
+            else if (ent.type === 'CIRCLE') {
+                dxf.push(...dxfCircle('WALLY_CIRCLES', pts[0].x, pts[0].y, ent.thick));
+                entityCount++;
+            }
+            else if (ent.type === 'WALL' && ent.thick > 0) {
+                const geo = ComputeGeometry(pts, ent.thick);
+                if (geo) {
+                    const rails = [geo.joints.map(j => j.L), geo.joints.map(j => j.R)];
+                    rails.forEach(rail => {
+                        for (let i = 0; i < rail.length - 1; i++) {
+                            dxf.push(...dxfLine('WALLY_WALLS', rail[i].x, rail[i].y, rail[i + 1].x, rail[i + 1].y));
+                            entityCount++;
+                        }
+                    });
+                }
+            }
+            else if (ent.type.startsWith('DIM') && pts.length >= 2) {
+                const p1 = pts[0];
+                const p2 = pts[1];
+                const offsetDist = ent.thick !== 0 ? ent.thick : 15;
+                const overshoot = 3;
+
+                let dp1, dp2, ext1Start, ext1End, ext2Start, ext2End, dist;
+
+                if (ent.type === 'DIMV') {
+                    dist = Math.abs(p2.y - p1.y);
+                    const baseX = p1.x + offsetDist;
+                    dp1 = { x: baseX, y: p1.y };
+                    dp2 = { x: baseX, y: p2.y };
+                    ext1Start = { x: p1.x + Math.sign(offsetDist) * 2, y: p1.y };
+                    ext1End   = { x: baseX + Math.sign(offsetDist) * overshoot, y: p1.y };
+                    ext2Start = { x: p2.x + Math.sign(offsetDist) * 2, y: p2.y };
+                    ext2End   = { x: baseX + Math.sign(offsetDist) * overshoot, y: p2.y };
+                } else if (ent.type === 'DIMH') {
+                    dist = Math.abs(p2.x - p1.x);
+                    const baseY = p1.y + offsetDist;
+                    dp1 = { x: p1.x, y: baseY };
+                    dp2 = { x: p2.x, y: baseY };
+                    ext1Start = { x: p1.x, y: p1.y + Math.sign(offsetDist) * 2 };
+                    ext1End   = { x: p1.x, y: baseY + Math.sign(offsetDist) * overshoot };
+                    ext2Start = { x: p2.x, y: p2.y + Math.sign(offsetDist) * 2 };
+                    ext2End   = { x: p2.x, y: baseY + Math.sign(offsetDist) * overshoot };
+                } else {
+                    const dx = p2.x - p1.x;
+                    const dy = p2.y - p1.y;
+                    dist = Math.hypot(dx, dy) || 1e-6;
+                    const nx = -dy / dist;
+                    const ny = dx / dist;
+                    dp1 = { x: p1.x + nx * offsetDist, y: p1.y + ny * offsetDist };
+                    dp2 = { x: p2.x + nx * offsetDist, y: p2.y + ny * offsetDist };
+                    ext1Start = { x: p1.x + nx * 2, y: p1.y + ny * 2 };
+                    ext1End   = { x: dp1.x + nx * overshoot, y: dp1.y + ny * overshoot };
+                    ext2Start = { x: p2.x + nx * 2, y: p2.y + ny * 2 };
+                    ext2End   = { x: dp2.x + nx * overshoot, y: dp2.y + ny * overshoot };
+                }
+
+                // Extension lines
+                dxf.push(...dxfLine('WALLY_DIMS', ext1Start.x, ext1Start.y, ext1End.x, ext1End.y));
+                dxf.push(...dxfLine('WALLY_DIMS', ext2Start.x, ext2Start.y, ext2End.x, ext2End.y));
+
+                // Dimension line
+                const vAngle = Math.atan2(dp2.y - dp1.y, dp2.x - dp1.x);
+                const vx = Math.cos(vAngle) * overshoot;
+                const vy = Math.sin(vAngle) * overshoot;
+                dxf.push(...dxfLine('WALLY_DIMS', dp1.x - vx, dp1.y - vy, dp2.x + vx, dp2.y + vy));
+
+                // 45-degree architectural ticks
+                const tickSize = 4;
+                const tickAngle = vAngle + (Math.PI / 4);
+                const tx = Math.cos(tickAngle) * tickSize;
+                const ty = Math.sin(tickAngle) * tickSize;
+                dxf.push(...dxfLine('WALLY_DIMS', dp1.x - tx, dp1.y - ty, dp1.x + tx, dp1.y + ty));
+                dxf.push(...dxfLine('WALLY_DIMS', dp2.x - tx, dp2.y - ty, dp2.x + tx, dp2.y + ty));
+
+                // Dimension text
+                let textAngle = vAngle;
+                if (textAngle < -Math.PI / 2 + 0.01 || textAngle > Math.PI / 2 + 0.01) {
+                    textAngle += Math.PI;
+                }
+                const deg = (textAngle * 180) / Math.PI;
+                const perpX = -Math.sin(textAngle) * 2;
+                const perpY = Math.cos(textAngle) * 2;
+                const midX = (dp1.x + dp2.x) / 2 + perpX;
+                const midY = (dp1.y + dp2.y) / 2 + perpY;
+                const dimText = ent.text ? ent.text : dist.toFixed(2);
+                dxf.push(...dxfText('WALLY_DIMS', midX, midY, DIM_FONT_SIZE, dimText, deg, 1, 1));
+                entityCount += 6;
+            }
+            else {
+                for (let i = 0; i < pts.length - 1; i++) {
+                    dxf.push(...dxfLine('WALLY_LINES', pts[i].x, pts[i].y, pts[i + 1].x, pts[i + 1].y));
+                    entityCount++;
+                }
+            }
+        });
+    });
+
+    dxf.push('0', 'ENDSEC', '0', 'EOF');
+
+    const dxfPayload = dxf.join('\r\n') + '\r\n';
+    const blob = new Blob([dxfPayload], { type: 'application/dxf' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'wallycad_v17.dxf';
+    a.click();
+    log(`EXPORTED ${entityCount} DXF ENTITIES (R12 ASCII)`);
+}
+
 function splitScriptLines(raw) {
     const lines = [];
     let current = '';
@@ -480,6 +734,10 @@ function exec(c, batchMode = false){
 
     if(cmd.startsWith('[')){ processSDJString(raw); return; }
 
+    if (cmd === 'EXPORT DXF' || cmd === 'EXPORTDXF' || cmd === 'DXF') {
+        exportDXF();
+        return;
+    }
     if (cmd === 'EXPORT SCRIPT' || cmd === 'EXPORTSCRIPT') {
         exportScript();
         return;
@@ -494,7 +752,23 @@ function exec(c, batchMode = false){
         return;
     }
 
-    if(cmd==='WALL') {
+    if (cmd === 'MID' || cmd === 'MIDPOINT') {
+        state.isMeasuring = false;
+        state.measureStart = null;
+        state.isMidpointing = true;
+        state.midStart = null;
+        log("MIDPOINT: CLICK FIRST POINT");
+        return;
+    }
+    else if (cmd.startsWith('MID ') || cmd.startsWith('MIDPOINT ')) {
+        const { nums } = parseCoordTokens(raw.split(/\s+/).slice(1));
+        if (nums.length >= 4) {
+            plotMidpointResult({ x: nums[0], y: nums[1] }, { x: nums[2], y: nums[3] }, true);
+        } else {
+            log("ERROR: USAGE MID x1 y1 x2 y2");
+        }
+    }
+    else if(cmd==='WALL') {
         createEnt('WALL',"0,0\n20,0",5);
     }
     else if(cmd.startsWith('WALL ')) {
@@ -634,7 +908,6 @@ function exec(c, batchMode = false){
         if (head === 'DIMH' || (head === 'DIM' && tokens[1] && tokens[1].toUpperCase() === 'H')) dimType = 'DIMH';
         if (head === 'DIMV' || (head === 'DIM' && tokens[1] && tokens[1].toUpperCase() === 'V')) dimType = 'DIMV';
 
-        // Support parameterized script form: DIM[H|V] x1 y1 x2 y2 [OFFSET:d] ["label"]
         if (tokens.length >= 5 && tokens[1].toUpperCase() !== 'H' && tokens[1].toUpperCase() !== 'V') {
             let offset = 15;
             let cleaned = raw.replace(/^DIM[HV]?\s+/i, '');
@@ -687,6 +960,8 @@ function exec(c, batchMode = false){
         log(`${dimType} TEMPLATE CREATED`);
     }
     else if(cmd === 'DIST') {
+        state.isMidpointing = false;
+        state.midStart = null;
         state.isMeasuring = true;
         state.measureStart = null;
         log("MEASURE: CLICK FIRST SNAP POINT");
@@ -964,7 +1239,46 @@ function draw(){
         ctx.setLineDash([]); 
     }
 
-    if(state.osnap){ ctx.strokeStyle='yellow'; ctx.lineWidth=2/state.view.scale; let s=6/state.view.scale; ctx.strokeRect(state.osnap.x-s/2,state.osnap.y-s/2,s,s); }
+    if (state.isMidpointing && state.midStart) {
+        const curPt = state.osnap ? state.osnap : { x: state.mouse.worldX, y: state.mouse.worldY };
+        const mx = (state.midStart.x + curPt.x) / 2;
+        const my = (state.midStart.y + curPt.y) / 2;
+        const d = 5 / state.view.scale;
+
+        ctx.strokeStyle = '#e5c07b';
+        ctx.lineWidth = 1 / state.view.scale;
+        ctx.setLineDash([4 / state.view.scale, 4 / state.view.scale]);
+        ctx.beginPath();
+        ctx.moveTo(state.midStart.x, state.midStart.y);
+        ctx.lineTo(curPt.x, curPt.y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.beginPath();
+        ctx.moveTo(mx, my + d);
+        ctx.lineTo(mx + d, my);
+        ctx.lineTo(mx, my - d);
+        ctx.lineTo(mx - d, my);
+        ctx.closePath();
+        ctx.stroke();
+    }
+
+    if (state.osnap) {
+        const s = 6 / state.view.scale;
+        ctx.lineWidth = 2 / state.view.scale;
+        if (state.osnap.kind === 'MID') {
+            ctx.strokeStyle = '#00ffff';
+            ctx.beginPath();
+            ctx.moveTo(state.osnap.x, state.osnap.y + s * 0.7);
+            ctx.lineTo(state.osnap.x - s * 0.6, state.osnap.y - s * 0.5);
+            ctx.lineTo(state.osnap.x + s * 0.6, state.osnap.y - s * 0.5);
+            ctx.closePath();
+            ctx.stroke();
+        } else {
+            ctx.strokeStyle = 'yellow';
+            ctx.strokeRect(state.osnap.x - s / 2, state.osnap.y - s / 2, s, s);
+        }
+    }
     ctx.restore();
 
     if (state.showWatermark) {
@@ -1002,6 +1316,22 @@ function onDown(e){
             }
             return;
         }
+        if (state.isMidpointing) {
+            const pt = state.osnap
+                ? { x: state.osnap.x, y: state.osnap.y }
+                : { x: state.mouse.worldX, y: state.mouse.worldY };
+
+            if (!state.midStart) {
+                state.midStart = pt;
+                log(`MID P1: ${pt.x.toFixed(2)}, ${pt.y.toFixed(2)} - CLICK SECOND POINT`);
+            } else {
+                plotMidpointResult(state.midStart, pt, true);
+                state.isMidpointing = false;
+                state.midStart = null;
+                draw();
+            }
+            return;
+        }
         const r=cvsRect(); const mx=((e.clientX-r.left)-state.view.x)/state.view.scale; const my=-((e.clientY-r.top)-state.view.y)/state.view.scale;        
         const hit=state.ents.find(ent=>parseBlocks(ent.geo).some(pts=>pts.some(p=>Math.hypot(p.x-mx,p.y-my)<2))); selectEnt(hit);    
     }
@@ -1010,9 +1340,40 @@ function onDown(e){
 function onMove(e){
     if(state.view.panStart){ state.view.x=state.view.panStart.vx+(e.clientX-state.view.panStart.x); state.view.y=state.view.panStart.vy+(e.clientY-state.view.panStart.y); draw(); return; }
     const r=cvsRect(); state.mouse.worldX=((e.clientX-r.left)-state.view.x)/state.view.scale; state.mouse.worldY=-((e.clientY-r.top)-state.view.y)/state.view.scale;
-    state.osnap = null; state.ents.forEach(ent=>{ parseBlocks(ent.geo).forEach(pts=>pts.forEach(p=>{if(Math.hypot(p.x-state.mouse.worldX,p.y-state.mouse.worldY)<15/state.view.scale) state.osnap=p;})); });
+
+    state.osnap = null;
+    const snapTol = 15 / state.view.scale;
+
+    // 1. Endpoint Vertex Snap (Priority)
+    state.ents.forEach(ent => {
+        parseBlocks(ent.geo).forEach(pts => pts.forEach(p => {
+            if (Math.hypot(p.x - state.mouse.worldX, p.y - state.mouse.worldY) < snapTol) {
+                state.osnap = { x: p.x, y: p.y, kind: 'END' };
+            }
+        }));
+    });
+
+    // 2. Segment Midpoint Snap
+    if (!state.osnap) {
+        state.ents.forEach(ent => {
+            if (ent.type === 'LINE' || ent.type === 'WALL') {
+                parseBlocks(ent.geo).forEach(pts => {
+                    for (let i = 0; i < pts.length - 1; i++) {
+                        const mx = (pts[i].x + pts[i + 1].x) / 2;
+                        const my = (pts[i].y + pts[i + 1].y) / 2;
+                        if (Math.hypot(mx - state.mouse.worldX, my - state.mouse.worldY) < snapTol) {
+                            state.osnap = { x: mx, y: my, kind: 'MID' };
+                        }
+                    }
+                });
+            }
+        });
+    }
+
     const tt=document.getElementById('nice-title')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'nice-title'}));
-    tt.innerText = state.osnap ? `X:${state.osnap.x.toFixed(2)} Y:${state.osnap.y.toFixed(2)} (SNAP)` : `X:${state.mouse.worldX.toFixed(2)} Y:${state.mouse.worldY.toFixed(2)}`;
+    tt.innerText = state.osnap
+        ? `X:${state.osnap.x.toFixed(2)} Y:${state.osnap.y.toFixed(2)} (${state.osnap.kind} SNAP)`
+        : `X:${state.mouse.worldX.toFixed(2)} Y:${state.mouse.worldY.toFixed(2)}`;
     tt.style.display=(e.target.id==='canvas'?'block':'none'); tt.style.left=(e.clientX+15)+'px'; tt.style.top=(e.clientY+15)+'px'; draw();
 }
 function onUp(){state.view.panStart=null;} 
