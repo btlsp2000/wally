@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>6 Years With Mike (2020–2026) — 5.5"×8.5" Printable Booklet</title>
+<style id="page-style">
+  @page {
+    size: 11in 8.5in;
+    margin: 0;
+  }
+</style>
+<style>
+  :root {
+    --ink: #111111;
+    --muted: #4a4a4a;
+    --rule: #888888;
+    --guide: #bbbbbb;
+    --tint: #f5f5f3;
+    --paper: #ffffff;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background: #252525;
+    color: var(--ink);
+    font-family: Georgia, "Times New Roman", serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 18px;
+  }
+
+  /* Control Toolbar (Hidden on Print) */
+  .toolbar {
+    width: 11in;
+    max-width: 100%;
+    background: #161616;
+    color: #f0f0f0;
+    border: 1px solid #444444;
+    padding: 10px 14px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 12px;
+  }
+
+  .toolbar-info strong {
+    color: #ffffff;
+    letter-spacing: 0.5px;
+  }
+
+  .toolbar-sub {
+    color: #bbbbbb;
+    font-size: 11px;
+    margin-top: 2px;
+  }
+
+  .toolbar-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  button {
+    background: #303030;
+    color: #ffffff;
+    border: 1px solid #666666;
+    padding: 6px 11px;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 11.5px;
+    cursor: pointer;
+  }
+
+  button:hover {
+    background: #484848;
+  }
+
+  button.primary {
+    background: #ffffff;
+    color: #000000;
+    font-weight: bold;
+    border-color: #ffffff;
+  }
+
+  .sheet-label {
+    width: 11in;
+    max-width: 100%;
+    color: #cccccc;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 11px;
+    margin: 6px 0 4px 0;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  /* 11" x 8.5" Landscape 2-Up Imposition */
+  .sheet {
+    width: 11in;
+    height: 8.5in;
+    background: var(--paper);
+    display: grid;
+    grid-template-columns: 5.5in 5.5in;
+    grid-template-rows: 8.5in;
+    position: relative;
+    margin-bottom: 18px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+    page-break-after: always;
+    break-after: page;
+  }
+
+  .sheet:last-of-type {
+    page-break-after: auto;
+    break-after: auto;
+  }
+
+  .sheet::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 5.5in;
+    width: 0;
+    border-left: 0.75pt dashed var(--guide);
+    pointer-events: none;
+  }
+
+  body.no-guides .sheet::after {
+    display: none;
+  }
+
+  /* 5.5" x 8.5" Page */
+  .page {
+    width: 5.5in;
+    height: 8.5in;
+    padding: 0.5in 0.48in 0.44in 0.48in;
+    background: var(--paper);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Direct 5.5" x 8.5" Single-Page Mode */
+  body.single-mode .sheet-label {
+    display: none;
+  }
+
+  body.single-mode .sheet {
+    display: contents;
+  }
+
+  body.single-mode .page {
+    margin-bottom: 16px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    page-break-after: always;
+    break-after: page;
+  }
+
+  body.single-mode .page:last-of-type {
+    page-break-after: auto;
+    break-after: auto;
+  }
+
+  /* Typography */
+  .running-head {
+    font-family: "Courier New", Courier, monospace;
+    font-size: 7.5pt;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--muted);
+    border-bottom: 0.75pt solid var(--ink);
+    padding-bottom: 4px;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .part-kicker {
+    font-family: "Courier New", Courier, monospace;
+    font-size: 7.8pt;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 0.9px;
+    color: var(--muted);
+    margin-bottom: 3px;
+  }
+
+  h2 {
+    font-size: 14.5pt;
+    line-height: 1.15;
+    font-weight: bold;
+    margin-bottom: 9px;
+    letter-spacing: -0.2px;
+  }
+
+  p {
+    font-size: 9.5pt;
+    line-height: 1.4;
+    margin-bottom: 8pt;
+    text-align: left;
+  }
+
+  .running-foot {
+    font-family: "Courier New", Courier, monospace;
+    font-size: 7.5pt;
+    color: var(--muted);
+    border-top: 0.5pt solid var(--rule);
+    padding-top: 4px;
+    margin-top: 6px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  /* Cover Drafting Block */
+  .cover-wrap {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+  }
+
+  .drafted-title-box {
+    margin-top: 10px;
+    margin-bottom: 14px;
+  }
+
+  .cover-sub {
+    font-size: 12.5pt;
+    font-style: italic;
+    line-height: 1.32;
+    margin-bottom: 14px;
+  }
+
+  .cover-rule-box {
+    border-top: 1.2pt solid var(--ink);
+    border-bottom: 1.2pt solid var(--ink);
+    padding: 9px 0;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 8pt;
+    line-height: 1.5;
+    letter-spacing: 0.4px;
+  }
+
+  .cover-stations {
+    font-family: "Courier New", Courier, monospace;
+    font-size: 7.9pt;
+    line-height: 1.55;
+    color: var(--muted);
+    margin-top: 10px;
+  }
+
+  .pull-quote {
+    border-left: 2pt solid var(--ink);
+    padding-left: 11px;
+    margin: 10px 0 12px 0;
+    font-style: italic;
+    font-size: 9.8pt;
+    line-height: 1.42;
+  }
+
+  .spec-box {
+    border: 0.85pt solid var(--ink);
+    background: var(--tint);
+    padding: 9px 11px;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 7.6pt;
+    line-height: 1.45;
+    margin-top: 8px;
+  }
+
+  .spec-box strong {
+    display: block;
+    margin-bottom: 3px;
+  }
+
+  svg.diagram {
+    width: 100%;
+    display: block;
+  }
+
+  @media print {
+    body {
+      background: #ffffff;
+      padding: 0;
+      margin: 0;
+    }
+    .toolbar,
+    .sheet-label {
+      display: none !important;
+    }
+    .sheet {
+      box-shadow: none;
+      margin: 0;
+    }
+    body.single-mode .page {
+      box-shadow: none;
+      margin: 0;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="toolbar-info">
+    <strong>WALLYCAD.COM/ARMIKE</strong> — 6 YEARS WITH MIKE (2020–2026) 5.5"&times;8.5" BOOKLET
+    <div class="toolbar-sub" id="mode-desc">Layout: 2-Up Saddle-Stitch Imposition on 11"&times;8.5" Letter Landscape (2 Sheets Duplex)</div>
+  </div>
+  <div class="toolbar-actions">
+    <button onclick="toggleFormat()">Switch to Direct 5.5"&times;8.5" Pages</button>
+    <button onclick="document.body.classList.toggle('no-guides')">Toggle Fold Guide</button>
+    <button class="primary" onclick="window.print()">Print Booklet</button>
+  </div>
+</div>
+
+<!-- ==================== SHEET 1: FRONT (OUTSIDE SPREAD: P.8 | P.1) ==================== -->
+<div class="sheet-label">
+  <span>SHEET 1 — SIDE A (OUTSIDE COVER SPREAD)</span>
+  <span>LEFT: PAGE 8 (BACK COVER &amp; COLOPHON) &bull; RIGHT: PAGE 1 (FRONT COVER)</span>
+</div>
+<section class="sheet" id="sheet-1a">
+
+  <!-- PAGE 8: BACK COVER & COLOPHON -->
+  <article class="page" data-page="8">
+    <div>
+      <div class="running-head">
+        <span>ARMIKE ARCHIVE &bull; COLOPHON</span>
+        <span>WALLYCAD.COM/ARMIKE</span>
+      </div>
+      <div class="part-kicker">In Memoriam</div>
+      <h2>Michael "Mike" Tonnesen</h2>
+      <p><strong>March 12, 1953 – June 3, 2026</strong></p>
+
+      <div class="pull-quote">
+        "Across six years from Coquille to Alaska and back to Springfield, Mike had succeeded at the hardest assignment any man ever faces: being unmistakably himself. Preserved in the Adventure Road Trips archive, those six years remain closed within tolerance—true to the man, and true to the road they shared."
+      </div>
+
+      <p>Written and compiled by his brother <strong>Bill Leendert Tonnesen</strong> ("Bei" / "Barstow Bill").</p>
+
+      <div class="spec-box">
+        <strong>5.5"&times;8.5" BOOKLET ASSEMBLY (2-UP LETTER):</strong>
+        <div>1. Print Sheets 1 &amp; 2 double-sided (Flip on Short Edge) at 100% scale on 11"&times;8.5" Landscape paper.</div>
+        <div>2. Nest Sheet 2 (Pages 3–6) inside Sheet 1 (Pages 1–2, 7–8).</div>
+        <div>3. Fold once down the dashed center spine to 5.5"&times;8.5" and staple or stitch along the fold.</div>
+      </div>
+    </div>
+    <div class="running-foot">
+      <span>ADVENTURE ROAD TRIPS</span>
+      <span>PAGE 8</span>
+    </div>
+  </article>
+
+  <!-- PAGE 1: FRONT COVER (WITH RULED DRAFTING TITLE BLOCK) -->
+  <article class="page" data-page="1">
+    <div class="cover-wrap">
+      <div>
+        <div class="running-head">
+          <span>WALLYCAD.COM/ARMIKE</span>
+          <span>5.5"&times;8.5" EDITION</span>
+        </div>
+
+        <!-- Drafted Ruled-Line Title Block SVG -->
+        <div class="drafted-title-box">
+          <svg class="diagram" viewBox="0 0 360 128" xmlns="http://www.w3.org/2000/svg">
+            <!-- Top Title Guidelines -->
+            <line x1="6" y1="14" x2="354" y2="14" stroke="#777" stroke-width="0.7"/>
+            <line x1="6" y1="46" x2="354" y2="46" stroke="#111" stroke-width="1.1"/>
+            <text x="14" y="40" font-family="Courier New, monospace" font-size="28" font-weight="bold" letter-spacing="1.5" fill="#111">6 YEARS WITH</text>
+            <!-- Second Line Guidelines -->
+            <line x1="6" y1="56" x2="210" y2="56" stroke="#777" stroke-width="0.7"/>
+            <line x1="6" y1="88" x2="354" y2="88" stroke="#111" stroke-width="1.3"/>
+            <text x="58" y="82" font-family="Courier New, monospace" font-size="30" font-weight="bold" letter-spacing="3" fill="#111">MIKE</text>
+            <!-- Date Range -->
+            <text x="64" y="114" font-family="Georgia, serif" font-size="18" font-style="italic" letter-spacing="1.5" fill="#111">2020 &ndash; 2026</text>
+          </svg>
+        </div>
+
+        <div class="cover-sub">Coquille, Timberline, Alaska, and the Last Mile in Springfield</div>
+
+        <div class="cover-rule-box">
+          ADVENTURE ROAD TRIPS &bull; BROTHERHOOD CHRONICLE<br>
+          SUB-FLOORS, WORK DESKS, DODGE RAM &amp; OPEN HIGHWAY
+        </div>
+
+        <div class="cover-stations">
+          PART 1. THE COQUILLE ANCHOR (2020–2021)<br>
+          PART 2. SUB-FLOORS, LUMBER &amp; WORK DESKS (2021–2023)<br>
+          PART 3. MOUNTAIN GRADES &amp; TIMBERLINE LODGE (AUG 2023)<br>
+          PART 4. CAMPFIRE SMOKE &amp; THE ROSEBURG RUN (2024)<br>
+          PART 5. NORTH TO ALASKA (MID-2025)<br>
+          PART 6. OXYGEN, MOTEL 6 &amp; "BYE, BEI" (JUNE 2026)
+        </div>
+      </div>
+
+      <div>
+        <div class="running-foot">
+          <span>BILL LEENDERT TONNESEN ("BEI")</span>
+          <span>PAGE 1</span>
+        </div>
+      </div>
+    </div>
+  </article>
+
+</section>
+
+<!-- ==================== SHEET 1: BACK (INSIDE SPREAD: P.2 | P.7) ==================== -->
+<div class="sheet-label">
+  <span>SHEET 1 — SIDE B (INSIDE COVER SPREAD)</span>
+  <span>LEFT: PAGE 2 (PART 1: COQUILLE ANCHOR) &bull; RIGHT: PAGE 7 (PART 6: JUNE 2026)</span>
+</div>
+<section class="sheet" id="sheet-1b">
+
+  <!-- PAGE 2: PART 1 -->
+  <article class="page" data-page="2">
+    <div>
+      <div class="running-head">
+        <span>PART 1 &bull; 2020–2021</span>
+        <span>COQUILLE, OREGON</span>
+      </div>
+      <div class="part-kicker">Part One</div>
+      <h2>The Coquille Anchor</h2>
+
+      <p>When the calendar turned into 2020, the road bent toward Coquille, a quiet timber and river town tucked into the coastal hills of southwestern Oregon. After Joreen died, Coquille was where Mike wanted to be—away from city sprawl, grounded on his own piece of Oregon soil where a man could step out the door into damp coastal air and work with his hands without anyone looking over his shoulder.</p>
+      <p>Between Bill and his younger brother stood more than sixty years of shared history and two very different blueprints for living. Back in the 1970s, Mike had gone east to Brooklyn Bethel, anchoring his life inside the congregation with steady, unshakeable conviction, while Bill had spent decades following drafting boards, AutoLISP code, and transit lines across California, Nevada, and the Northwest.</p>
+      <p>Neither brother tried to convert the other in Coquille. What held them together across those six years was older and simpler than doctrine: two brothers raised on the same Southern California streets, speaking the shorthand of family where Bill was still "Bei" and the rules of brotherhood required no explanation.</p>
+    </div>
+    <div class="running-foot">
+      <span>6 YEARS WITH MIKE (2020–2026)</span>
+      <span>PAGE 2</span>
+    </div>
+  </article>
+
+  <!-- PAGE 7: PART 6 -->
+  <article class="page" data-page="7">
+    <div>
+      <div class="running-head">
+        <span>PART 6 &bull; JUNE 2026</span>
+        <span>SPRINGFIELD, OREGON</span>
+      </div>
+      <div class="part-kicker">Part Six</div>
+      <h2>Oxygen, Motel 6, and "Bye, Bei"</h2>
+
+      <p>By the winter of 2025 and the spring of 2026, the pace had slowed, and the weight of failing health began to show in every movement.</p>
+      <p>In early June 2026, at a Motel 6 in Springfield, Oregon, the six-year run reached its final station. Bill's last memory of his brother was seeing Mike from behind inside the cab of the Dodge Ram, tethered to an oxygen tank—still holding onto the wheel and his own independence right up to the end. Before pulling away, Mike offered two quiet, familiar words: <em>"Bye, Bei."</em></p>
+      <p>Days later, on June 3, 2026, Mike passed away. His formal memorial service focused heavily on sermons and institutional standing, leaving out much of the sawdust, river roads, redwoods, and quiet humor that had defined the man Bill actually knew. Yet Bill needed no pulpit summary to measure his brother's life: Mike had succeeded at being unmistakably himself.</p>
+    </div>
+    <div class="running-foot">
+      <span>MARCH 12, 1953 – JUNE 3, 2026</span>
+      <span>PAGE 7</span>
+    </div>
+  </article>
+
+</section>
+
+<!-- ==================== SHEET 2: FRONT (OUTSIDE SPREAD: P.6 | P.3) ==================== -->
+<div class="sheet-label">
+  <span>SHEET 2 — SIDE A (OUTSIDE SPREAD)</span>
+  <span>LEFT: PAGE 6 (PART 5: ALASKA 2025) &bull; RIGHT: PAGE 3 (PART 2: SUB-FLOOR &amp; DESKS)</span>
+</div>
+<section class="sheet" id="sheet-2a">
+
+  <!-- PAGE 6: PART 5 -->
+  <article class="page" data-page="6">
+    <div>
+      <div class="running-head">
+        <span>PART 5 &bull; MID-2025</span>
+        <span>INSIDE PASSAGE &amp; ALASKA</span>
+      </div>
+      <div class="part-kicker">Part Five</div>
+      <h2>North to Alaska</h2>
+
+      <p>In the summer of 2025, the road trips widened beyond the Pacific Northwest altogether, carrying Bill and Mike north to Alaska for a scenic voyage and coastal road exploration.</p>
+      <p>From the deck of the ship and along northern highways flanked by spruce forests, tidewater glaciers, and steep granite fjords, the scale of the country dwarfed every town and shop yard they had ever known.</p>
+      <p>For two brothers who had grown up in El Monte and Southern California, standing at the rail together watching cold northern water break below the hull was an unexpected gift late in the traverse—one more clean coordinate added to the map before the grades grew steeper.</p>
+    </div>
+    <div class="running-foot">
+      <span>ADVENTURE ROAD TRIPS ARCHIVE</span>
+      <span>PAGE 6</span>
+    </div>
+  </article>
+
+  <!-- PAGE 3: PART 2 -->
+  <article class="page" data-page="3">
+    <div>
+      <div class="running-head">
+        <span>PART 2 &bull; 2021–2023</span>
+        <span>COQUILLE BUILD</span>
+      </div>
+      <div class="part-kicker">Part Two</div>
+      <h2>Sub-Floors, Lumber, and Work Desks</h2>
+
+      <p>In Coquille, conversation happened best when both men had tools in reach.</p>
+      <p>Across 2021 and into 2023, Bill spent stretches on the property turning raw timber and reclaimed lumber into solid, square structures. Down in the framing, he worked on the sub-floor in Coquille—measuring joists, checking levels, and setting the deck true so every board carried its load without give. Out of reclaimed lumber and salvaged hardware, he built two work desks—Desk One and a second matching frame—fitting the joints cleanly by eye and square.</p>
+      <p>Mike moved through those projects at his own deliberate pace, offering dry commentary, hauling materials in his Dodge Ram, and letting the quiet rhythm of sawdust and hand tools fill the afternoon. For a veteran structural steel detailer, framing a sub-floor and building sturdy desks beside his brother was the most direct form of geometry: plumb, level, and built to hold.</p>
+    </div>
+    <div class="running-foot">
+      <span>SUB-FLOOR &amp; DESK ONE</span>
+      <span>PAGE 3</span>
+    </div>
+  </article>
+
+</section>
+
+<!-- ==================== SHEET 2: BACK (CENTERFOLD SPREAD: P.4 | P.5) ==================== -->
+<div class="sheet-label">
+  <span>SHEET 2 — SIDE B (CENTERFOLD SPREAD)</span>
+  <span>LEFT: PAGE 4 (PART 3: TIMBERLINE LODGE) &bull; RIGHT: PAGE 5 (PART 4: ROSEBURG RUN)</span>
+</div>
+<section class="sheet" id="sheet-2b">
+
+  <!-- PAGE 4: PART 3 -->
+  <article class="page" data-page="4">
+    <div>
+      <div class="running-head">
+        <span>PART 3 &bull; AUGUST 2023</span>
+        <span>MOUNT HOOD, OREGON</span>
+      </div>
+      <div class="part-kicker">Part Three</div>
+      <h2>Mountain Grades &amp; Timberline Lodge</h2>
+
+      <p>By August 2023, the two brothers pointed north out of the coastal valleys and climbed the forested flanks of Mount Hood to Timberline Lodge.</p>
+      <p>At six thousand feet, where heavy hand-hewn timbers and massive stone hearths stood anchored against the high Cascade wind, Mike and Bill walked the stone terraces and looked out across the ridges. Together they shared a lifelong instinct for the open highway—the same pull that carried them through towering coastal redwoods and along two-lane river corridors where there was no schedule to punch and no meeting bell to answer.</p>
+      <p>Standing outside the lodge in the bright August air, two brothers in their seventies needed very few words to appreciate solid timber, mountain grade, and the simple fact of having made the climb side by side.</p>
+    </div>
+    <div class="running-foot">
+      <span>ELEVATION 6,000 FT &bull; MOUNT HOOD</span>
+      <span>PAGE 4</span>
+    </div>
+  </article>
+
+  <!-- PAGE 5: PART 4 -->
+  <article class="page" data-page="5">
+    <div>
+      <div class="running-head">
+        <span>PART 4 &bull; MAY 2024</span>
+        <span>COQUILLE TO ROSEBURG</span>
+      </div>
+      <div class="part-kicker">Part Four</div>
+      <h2>Campfire Smoke &amp; The Roseburg Run</h2>
+
+      <p>May 2024 brought Bill back to Coquille, pitching his tent beside a crackling fire pit under the tall Oregon evergreens. In the evening chill, with woodsmoke rising straight through the branches and sparks drifting into the dark, the campsite felt like a self-contained outpost—simple, unhurried, and stripped of every unnecessary complication.</p>
+      <p>Later, when the road called east toward Klamath Falls, Bill climbed up into the cab of Mike's Dodge Ram for the haul across the mountains. Rather than taking the flattest line, they turned through Roseburg along the scenic corridor lined with waterfalls—watching white water pour over dark basalt ledges as the truck climbed steadily out of the Umpqua drainage toward the high basin.</p>
+      <p>Riding shotgun beside Mike while the miles rolled under the tires, Bill saw his brother completely in his element: behind the wheel, unhurried, taking the scenic route simply because it was worth seeing.</p>
+    </div>
+    <div class="running-foot">
+      <span>DODGE RAM &bull; UMPQUA WATERFALLS</span>
+      <span>PAGE 5</span>
+    </div>
+  </article>
+
+</section>
+
+<script>
+  let isSingle = false;
+  function toggleFormat() {
+    isSingle = !isSingle;
+    const body = document.body;
+    const pageStyle = document.getElementById('page-style');
+    const desc = document.getElementById('mode-desc');
+    const btn = event.target;
+
+    if (isSingle) {
+      body.classList.add('single-mode');
+      pageStyle.textContent = '@page { size: 5.5in 8.5in; margin: 0; }';
+      desc.textContent = 'Layout: Direct 5.5"×8.5" Statement Pages (8 Sequential Pages)';
+      btn.textContent = 'Switch to 2-Up Letter (11"×8.5")';
+      reorderPages(true);
+    } else {
+      body.classList.remove('single-mode');
+      pageStyle.textContent = '@page { size: 11in 8.5in; margin: 0; }';
+      desc.textContent = 'Layout: 2-Up Saddle-Stitch Imposition on 11"×8.5" Letter Landscape (2 Sheets Duplex)';
+      btn.textContent = 'Switch to Direct 5.5"×8.5" Pages';
+      reorderPages(false);
+    }
+  }
+
+  function reorderPages(toSequential) {
+    const sheets = [
+      document.getElementById('sheet-1a'),
+      document.getElementById('sheet-1b'),
+      document.getElementById('sheet-2a'),
+      document.getElementById('sheet-2b')
+    ];
+    const allPages = Array.from(document.querySelectorAll('.page'));
+
+    if (toSequential) {
+      allPages.sort((a, b) => Number(a.dataset.page) - Number(b.dataset.page));
+      allPages.forEach(p => sheets[0].appendChild(p));
+    } else {
+      const map = {};
+      allPages.forEach(p => { map[p.dataset.page] = p; });
+      sheets[0].append(map['8'], map['1']);
+      sheets[1].append(map['2'], map['7']);
+      sheets[2].append(map['6'], map['3']);
+      sheets[3].append(map['4'], map['5']);
+    }
+  }
+</script>
+
+</body>
+</html>
