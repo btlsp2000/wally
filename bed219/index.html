@@ -1,0 +1,810 @@
+
+bed219-booklet.html
+100%
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="icon" type="image/png" href="https://wallycad.com/gtfav.webp">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Bed 219 — 5.5"×8.5" Half-Letter Booklet | Bill Tonnesen</title>
+<style>
+:root {
+  --bg: #f8f5ee;
+  --sheet: #fffdf9;
+  --ink: #1a1917;
+  --muted: #5a554c;
+  --rule: #2b2925;
+  --light-rule: #d6cfc2;
+  --accent: #9c2a20;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: #e5dfd2;
+  color: var(--ink);
+  font-family: "Georgia", "Times New Roman", serif;
+  font-size: 10.5pt;
+  line-height: 1.48;
+  padding: 14px 10px 40px;
+}
+
+.print-controls {
+  max-width: 820px;
+  margin: 0 auto 14px;
+  background: var(--sheet);
+  border: 2px solid var(--rule);
+  padding: 12px 16px;
+  font-family: "Courier New", Courier, monospace;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.print-controls .info {
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.print-controls .info strong {
+  color: var(--accent);
+  text-transform: uppercase;
+}
+
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ctrl-btn {
+  background: var(--bg);
+  color: var(--ink);
+  border: 1.5px solid var(--rule);
+  font-family: "Courier New", Courier, monospace;
+  font-size: 13px;
+  font-weight: bold;
+  padding: 7px 12px;
+  cursor: pointer;
+}
+
+.ctrl-btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.ctrl-btn:hover {
+  border-color: var(--accent);
+}
+
+/* On-screen preview: 5.5in x 8.5in half-letter pages */
+#booklet-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+.half-page {
+  width: 5.5in;
+  min-height: 8.5in;
+  background: var(--sheet);
+  border: 1.5px solid var(--rule);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+  padding: 0.5in 0.52in 0.48in;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+}
+
+.page-header {
+  font-family: "Courier New", Courier, monospace;
+  font-size: 7.5pt;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border-bottom: 0.75pt solid var(--light-rule);
+  padding-bottom: 3pt;
+  margin-bottom: 10pt;
+  display: flex;
+  justify-content: space-between;
+}
+
+.page-body {
+  flex: 1;
+}
+
+.page-footer {
+  font-family: "Courier New", Courier, monospace;
+  font-size: 8pt;
+  color: var(--muted);
+  border-top: 0.75pt solid var(--light-rule);
+  padding-top: 4pt;
+  margin-top: 8pt;
+  display: flex;
+  justify-content: space-between;
+}
+
+/* Cover & Title Styling */
+.cover-box {
+  height: 100%;
+  border: 2pt double var(--rule);
+  padding: 0.45in 0.35in;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: center;
+}
+
+.cover-kicker {
+  font-family: "Courier New", Courier, monospace;
+  font-size: 8.5pt;
+  font-weight: bold;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.cover-title {
+  font-family: "Courier New", Courier, monospace;
+  font-size: 32pt;
+  font-weight: bold;
+  letter-spacing: 0.08em;
+  line-height: 1.05;
+  margin: 10pt 0;
+}
+
+.cover-rule {
+  width: 65%;
+  height: 2pt;
+  background: var(--rule);
+  margin: 8pt auto;
+}
+
+.cover-sub {
+  font-style: italic;
+  font-size: 12pt;
+  color: var(--ink);
+  margin-bottom: 6pt;
+}
+
+.cover-tagline {
+  font-family: "Courier New", Courier, monospace;
+  font-size: 9pt;
+  color: var(--muted);
+}
+
+.cover-spec {
+  font-family: "Courier New", Courier, monospace;
+  font-size: 8pt;
+  border-top: 1pt solid var(--rule);
+  padding-top: 8pt;
+  line-height: 1.45;
+}
+
+/* Manuscript Typography */
+h2.chap-title {
+  font-family: "Courier New", Courier, monospace;
+  font-size: 13pt;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--accent);
+  border-bottom: 1.25pt solid var(--rule);
+  padding-bottom: 3pt;
+  margin-bottom: 9pt;
+}
+
+.page-body p {
+  font-size: 9.75pt;
+  line-height: 1.44;
+  margin-bottom: 7.5pt;
+  text-align: justify;
+  hyphens: auto;
+  text-indent: 1.25em;
+}
+
+.page-body p.no-indent {
+  text-indent: 0;
+}
+
+.toc-list {
+  list-style: none;
+  margin-top: 10pt;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 8.8pt;
+}
+
+.toc-list li {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 0.75pt dashed var(--light-rule);
+  padding: 5pt 0;
+}
+
+.colophon-box {
+  font-family: "Courier New", Courier, monospace;
+  font-size: 8pt;
+  line-height: 1.45;
+  border: 1pt solid var(--rule);
+  padding: 10pt;
+  background: var(--bg);
+  margin-top: 10pt;
+}
+
+/* Imposed 2-up landscape sheets (hidden on screen unless imposed preview toggled) */
+body.imposed-view #booklet-stage {
+  gap: 20px;
+}
+
+.imposed-sheet {
+  width: 11in;
+  height: 8.5in;
+  background: #ffffff;
+  border: 1.5px solid #222;
+  display: grid;
+  grid-template-columns: 5.5in 5.5in;
+  position: relative;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.imposed-sheet::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 5.5in;
+  border-left: 0.5pt dashed #999;
+  pointer-events: none;
+}
+
+.imposed-sheet .half-page {
+  border: none;
+  box-shadow: none;
+  width: 5.5in;
+  height: 8.5in;
+}
+
+@media screen and (max-width: 600px) {
+  .half-page {
+    width: 100%;
+    min-height: auto;
+    padding: 18px 16px;
+  }
+}
+
+/* =========================================================================
+   PRINT STYLESHEETS:
+   Mode A (Default): Direct 5.5in x 8.5in Half-Letter Portrait Pages
+   Mode B (body.print-imposed): 11in x 8.5in Landscape 2-Up Saddle-Stitch
+   ========================================================================= */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  #wally-portal-nav, .print-controls {
+    display: none !important;
+  }
+  #booklet-stage {
+    display: block !important;
+  }
+  .half-page {
+    width: 5.5in !important;
+    height: 8.5in !important;
+    min-height: 8.5in !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    page-break-after: always;
+    break-after: page;
+  }
+  .half-page:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+  h2.chap-title, .cover-kicker {
+    color: #000000 !important;
+  }
+
+  /* 2-Up Saddle-Stitch Imposition on 8.5" x 11" Landscape */
+  body.print-imposed .imposed-sheet {
+    width: 11in !important;
+    height: 8.5in !important;
+    border: none !important;
+    box-shadow: none !important;
+    page-break-after: always;
+    break-after: page;
+  }
+  body.print-imposed .imposed-sheet::after {
+    border-left: 0.4pt dotted #bbb;
+  }
+  body.print-imposed .imposed-sheet .half-page {
+    page-break-after: avoid !important;
+    break-after: avoid !important;
+  }
+}
+</style>
+<style id="dynamic-page-rule">
+  @page { size: 5.5in 8.5in; margin: 0; }
+</style>
+</head>
+<body>
+
+<!-- WALLYCAD UNIVERSAL PORTAL STRIP -->
+<nav id="wally-portal-nav" data-theme="parchment" aria-label="WallyCAD Portal Navigation">
+  <style>
+    #wally-portal-nav {
+      --wp-bg: #fffdf9;
+      --wp-ink: #1a1917;
+      --wp-muted: #5a554c;
+      --wp-border: #2b2925;
+      --wp-pill-bg: #f8f5ee;
+      --wp-active-bg: #9C2A20;
+      --wp-active-ink: #ffffff;
+      --wp-hover-border: #9C2A20;
+      font-family: "Courier New", Courier, monospace;
+      background: var(--wp-bg);
+      color: var(--wp-ink);
+      border-bottom: 2px solid var(--wp-border);
+      padding: 8px 12px;
+      margin: 0 0 12px 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-sizing: border-box;
+    }
+    #wally-portal-nav * { box-sizing: border-box; }
+    #wally-portal-nav .wp-brand {
+      font-size: 12px;
+      font-weight: bold;
+      letter-spacing: 0.08em;
+      color: var(--wp-muted);
+      text-decoration: none;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    #wally-portal-nav .wp-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    #wally-portal-nav a.wp-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 34px;
+      padding: 4px 10px;
+      font-size: 13px;
+      font-weight: bold;
+      text-decoration: none;
+      color: var(--wp-ink);
+      background: var(--wp-pill-bg);
+      border: 1.5px solid var(--wp-border);
+      letter-spacing: 0.02em;
+    }
+    #wally-portal-nav a.wp-link:hover,
+    #wally-portal-nav a.wp-link:focus {
+      border-color: var(--wp-hover-border);
+      outline: none;
+    }
+    #wally-portal-nav a.wp-link.wp-active {
+      background: var(--wp-active-bg);
+      color: var(--wp-active-ink);
+      border-color: var(--wp-active-bg);
+    }
+    @media print {
+      #wally-portal-nav { display: none !important; }
+    }
+  </style>
+  <a class="wp-brand" href="/router">WALLYCAD // PORTALS</a>
+  <div class="wp-links">
+    <a class="wp-link" href="/router" data-match="/router">/router</a>
+    <a class="wp-link" href="/new" data-match="/new">/new</a>
+    <a class="wp-link" href="/rtwo" data-match="/rtwo,/routetwo">/rtwo</a>
+    <a class="wp-link" href="/qc" data-match="/qc">/qc</a>
+    <a class="wp-link" href="/cofp" data-match="/cofp,/billiards2">/cofp</a>
+    <a class="wp-link" href="/bed219" data-match="/bed219">/bed219</a>
+    <a class="wp-link" href="/ltutcws" data-match="/ltutcws">/ltutcws</a>
+  </div>
+  <script>
+    (function () {
+      var p = window.location.pathname.replace(/\/+$/, "") || "/";
+      document.querySelectorAll("#wally-portal-nav a.wp-link").forEach(function (a) {
+        var targets = (a.getAttribute("data-match") || "").split(",");
+        if (targets.some(function (t) { return p === t || p.endsWith(t); })) {
+          a.classList.add("wp-active");
+        }
+      });
+    })();
+  </script>
+</nav>
+
+<div class="print-controls">
+  <div class="info">
+    <strong>BED 219 // 5.5&Prime; &times; 8.5&Prime; HALF-LETTER BOOKLET</strong><br/>
+    <span id="page-summary">Auto-paginated into exact 5.5&Prime;&times;8.5&Prime; booklet signatures. Choose direct Half-Letter or 2-Up Letter Saddle-Stitch.</span>
+  </div>
+  <div class="btn-row">
+    <button class="ctrl-btn primary" onclick="printHalfLetter()">Print 5.5&Prime;&times;8.5&Prime; Pages</button>
+    <button class="ctrl-btn" onclick="printSaddleStitch()">Print 2-Up Saddle-Stitch (8.5&Prime;&times;11&Prime;)</button>
+    <button class="ctrl-btn" id="toggle-view-btn" onclick="toggleImposedPreview()">Preview 2-Up Spreads</button>
+  </div>
+</div>
+
+<!-- Hidden Source Manuscript -->
+<div id="source-manuscript" style="display:none;">
+  <section data-chapter="Chapter 1">
+    <p class="no-indent">Bed 219, the Camarillo extension. Suitable to be single.</p>
+    <p>In a room nine feet wide by sixteen feet long, a single bed makes architectural sense. Tucked into the far corner opposite the entry and the bath, it leaves clear swing for the doors, room for a desk and a narrow chair, and an unobstructed lane down the center where one man can pace, think, or lay out a drawing without stepping over another person's shoes. There is no wasted footage and no negotiation over space. Yet whenever Bill looked at the clean, self-contained geometry of Bed 219, the sightline ran straight backward across more than half a century, like a structural extension line drawn on vellum, terminating at an institutional cot in 1972.</p>
+    <p>Long before he ever measured a room for one, Bill had once entered a contest to be two.</p>
+    <p>It happened in the first grade in El Monte, when the rules of the world were small enough to fit inside a classroom and clear enough for a six-year-old to master. Vivian was the prize&mdash;the girl at the center of the room's quiet gravity&mdash;and Bill was not the only boy vying for her notice. Two classmates, Mike and Daniel, stood directly in his path. Each of the three competitors brought Vivian a gift to declare his case. Mike and Daniel made their offerings, and then Bill stepped forward with a pair of ceramic lovebirds he had acquired from his mother. Smooth, painted, and perched side by side on a single base, the figurines caught Vivian's eye immediately. Taken by the lovebirds, she chose Bill over Mike and Daniel. Bill won the contest and Vivian's affection cleanly, with nothing held back and nothing left to explain.</p>
+    <p>Sixteen years later, the rules had vanished, and nothing was clean.</p>
+    <p>Six months before he ever sat in a living room in Riverside, Camarillo State Hospital discharged Bill after eight days. The sequence had begun late one night in San Bernardino, when the pressure inside his chest finally outran his ability to carry it. Extremely agitated and completely unable to talk, Bill had barely managed to steer his Volkswagen into the parking lot of San Bernardino Community Hospital. He left the engine cooling in the dark and forced himself across the asphalt to the emergency room's front door, making it over the threshold on sheer momentum alone. Under the harsh fluorescent glare of the admitting desk, his throat stayed sealed. A young man who could ordinarily hold his own on a loading dock, over a drafting board, or in a scripture debate stood mute before the intake staff, checking himself in without a spoken word.</p>
+    <p>They placed him in a bare observation room for the mentally disturbed to ride out the rest of the dark&mdash;four blank walls, a narrow cot, and a door that latched from the corridor. By morning there were no local answers left. Orderlies transferred him west across the basin, past the citrus groves and the coastal foothills, into the sprawling wards of Camarillo State Hospital.</p>
+    <p>Eight days. Inside, time narrowed to medication calls, polished linoleum, and the unyielding dimensions of a single institutional bed. When Camarillo released him eight days later, he walked back out into the California light carrying a prescription bottle that weighed heavier than a toolbox. Back in the Inland Empire, he weaned himself off the medication one rough night at a time, sweating out the chemical fog until his hands steadied enough to return to the graveyard shift at the mill&mdash;sacking feed and working the dock in the dark, where nobody asked where a man had gone for a week and a half.</p>
+    <p>Six months after that discharge, his brother Mike&mdash;already preparing to head to Brooklyn Bethel&mdash;brought Bill along to an evening gathering at the Jacksons' house in Riverside.</p>
+    <p>To anyone in that living room, none of San Bernardino or Camarillo showed. In Lydia's case, what she saw across the room was an entirely different man: Bill was tall, a fellow Jehovah's Witness, a brother headed to Bethel&mdash;and Bill was good at Bible games. He worked through the questions with dry, effortless timing, carrying the amusement that night at the Jacksons' while Lydia, a dedicated Pioneer, watched him hold court. To her, he looked like a man already built for a household, steady and sure of his footing.</p>
+    <p>Yet after the laughter at the Jacksons' faded, Bill didn't show up again soon. He drew back into his own quiet orbit, keeping his distance as though some part of him were still standing outside the emergency room doors in San Bernardino, measuring the gap between the brother at the Bible game and the man who had spent eight days in a state ward.</p>
+    <p>He stayed away until the day he finally made his visit to the Kingdom Hall&mdash;walking through the front doors with Mom at his side.</p>
+    <p>It was the same mother who had once placed a pair of ceramic lovebirds into a first-grader's hands in El Monte so he could outbid Mike and Daniel for Vivian's favor. Back then, two birds on a single porcelain perch had been enough to win the day. Walking into the Kingdom Hall beside Mom, with Camarillo six months behind him and Lydia waiting in the rows ahead, the stakes were no longer a schoolyard contest&mdash;and the question planted in Bed 219 was already waiting for its answer.</p>
+  </section>
+
+  <section data-chapter="Chapter 2">
+    <p class="no-indent">The glass doors of the Highgrove Kingdom Hall swung inward against the Inland Empire heat, letting out a rush of cool, conditioned air scented with floor wax, cedar, and freshly mimeographed study sheets. Mom stepped across the threshold beside him, her handbag hooked neatly over her forearm, her posture carrying the quiet, unassailable certainty that had guided her since the early days in El Monte.</p>
+    <p>Bill walked down the center aisle half a pace behind her, tall in a pressed dark suit, his hands steady at his sides. Inside, the hall had the plain, functional symmetry of a drafting exercise&mdash;no stained glass, no altar, no ornate woodwork, just straight rows of seats aimed squarely at a modest wooden podium. Heads turned toward the back as they entered. Halfway up on the right, Lydia looked over her shoulder.</p>
+    <p>At the Jacksons' house weeks earlier, she had been curled comfortably on a living-room sofa, laughing as Bill worked his way through the Bible trivia questions. Here, in her meeting dress with a leather-bound Bible resting in her lap, she sat with the straight-backed poise of a regular Pioneer. When she recognized the tall brother walking in beside his mother, surprise gave way to a quick, unmistakable warmth. She shifted along the row, clearing space with a glance that assumed, without a shadow of doubt, that they were standing on the exact same ground.</p>
+    <p>That assumption became the foundation of everything that followed.</p>
+    <p>Over the next six months, Bill lived across two sharply divided shifts that never quite touched at the edges. Five nights a week, he clocked into the graveyard shift at Hal Kelly's grain mill, trading the suit jacket for work boots, denim, and the heavy dust of rolled barley and mash. Under the yellow glare of the loading-dock lamps, he bucked hundred-pound feed sacks, ran the floor until dawn, and breathed air thick with chaff and diesel exhaust. Nobody on the graveyard dock asked about prophecy, field service, or where a young man had spent eight days in 1972. The work was physical, measurable, and finite: you stacked the pallet, cleared the manifest, and went home as the sun came up over the Box Springs Mountains.</p>
+    <p>By afternoon, washed and shaved, he drove the Volkswagen into Riverside to meet Lydia.</p>
+    <p>She worked as a florist then, and whenever Bill picked her up near the shop, she carried the faint, cool scent of damp stems, fern fronds, and cut carnations beneath her perfume. He liked watching the precision in her fingers when she talked about arranging sprays or wiring boutonnieres&mdash;a practical craft he understood instinctively from years over a T-square and triangle. They drove the tree-lined avenues of Riverside, stopped at quiet diners, or spent evenings with Mike and Gloria, who were moving toward their own plans as Mike prepared for his assignment at Brooklyn Bethel.</p>
+    <p>Around Lydia, Bill was attentive, dryly funny, and fluent in the language she loved. A draftsman learns the rules of any system by studying its conventions until he can reproduce them cleanly on paper, and Bill had absorbed the cadence of the meetings since boyhood. When scripture came up, he knew the chapters and the cross-references cold. When congregation brothers clapped him on the shoulder after Sunday talks, he nodded with easy composure. Lydia looked at him and saw a tall, thoughtful Witness&mdash;a man who stood beside his mother in the front rows, held his own with Bethel-bound Mike, and possessed the calm gravity to anchor a Pioneer household.</p>
+    <p>What she could not see was that Bill was building from an entirely different set of prints.</p>
+    <p>He had not come back to the Kingdom Hall out of burning doctrinal conviction. He had come back because Camarillo had shown him what happened when a man stood alone without structure, without witnesses, without a fixed coordinate to hold him to the earth. In San Bernardino, with his throat locked shut under the emergency room lights, there had been nothing to brace against. Marriage, as he measured it through the winter and spring of 1975, looked like a load-bearing wall. If a single bed in a state ward meant drift and isolation, then a wife, a congregation, and a shared address promised permanence. He did not lie to Lydia with malice; he simply kept the sealed door of 1972 bolted from the inside and hoped that stepping into the role would eventually make the role real.</p>
+    <p>By early summer, the engagement was set, and Lydia stepped back from her counter at the flower shop to prepare for the wedding.</p>
+    <p>On Saturday, July 19, 1975, the midsummer heat sat heavy over the citrus groves surrounding Highgrove. Inside the Kingdom Hall, every row was filled. The room remained unadorned save for the arrangements Lydia's own eye had chosen&mdash;clean white and green sprays flanking the platform, understated and crisp against the paneled wall.</p>
+    <p>Bill stood at the front beside his younger brother David, who served as best man, straight-backed and solemn in his rented formal wear. Mike and Gloria stood at their sides, representing the brotherly orbit that had brought Bill to the Jacksons' house half a year before. When Lydia came down the aisle, luminous and resolute, there was no hesitation in her step.</p>
+    <p>The congregation overseer took his place behind the podium and opened his Bible, delivering the marriage discourse in measured, familiar phrases&mdash;speaking of a threefold cord not quickly torn apart, of mutual respect, and of a house built upon solid rock rather than sand. Bill stood tall through every minute of it, his hands folded calmly in front of him, answering the vows in a clear, level voice that gave away nothing of the night he had stood mute at an admitting desk thirty miles away.</p>
+    <p>When the talk concluded and they walked back up the aisle together into the bright July afternoon, friends and family crowded the steps outside the Highgrove hall, laughing in the heat and pressing hands before the couple climbed into the Volkswagen and turned south toward the coast.</p>
+    <p>They spent their honeymoon in San Diego, walking along the harbor and the beaches where the marine breeze swept away the inland dust. Watching Lydia take in the ocean air, delighted by every street and shoreline they explored, Bill felt the unmistakable pull of a fresh start. Yet even as they mapped out where they would live and what kind of life they would build, two unseen blueprints rode side by side in the same car&mdash;hers drawn in the certainty of shared faith, and his drafted in quiet hope that four walls and a vow would be strong enough to keep the dark outside.</p>
+  </section>
+
+  <section data-chapter="Chapter 3">
+    <p class="no-indent">When the honeymoon ended and the Volkswagen turned north out of San Diego, the ocean breeze gave way to the dry inland heat of a duplex on Lemon Street in Riverside. For a few months Bill kept to the familiar rhythm of the graveyard shift, coming home at dawn with mill dust in his cuffs while Lydia set about turning four rented rooms into a proper Witness household. Yet every afternoon, watching her arrange cut flowers on the kitchen table with brisk, practiced certainty, Bill knew a loading dock was no foundation for the life they had just promised to build.</p>
+    <p>In 1976, he traded the feed sacks for a parallel bar and took a drafting board at Rucker Shaffer in Brea.</p>
+    <p>Walking back into an engineering room felt like stepping onto solid ground after years of walking loose gravel. Under the steady eye of Beanie Orund&mdash;a seasoned draftsman who could spot a blown tolerance or a missing centerline from across the aisle&mdash;Bill fell back into the discipline he had first learned in Long Beach classrooms and early aerospace shops. They moved west into Orange County and settled into a house on Flower Street, a modest place with a yard and enough bedrooms to look ahead. Over the drafting board, the static that had once locked his throat in San Bernardino had no purchase. Vellum obeyed simple, unarguable laws: every line started at a known coordinate, every angle closed to three hundred and sixty degrees, and if a layout didn't balance on paper, you erased it and drew it true before a single piece of steel was ever cut.</p>
+    <p>A year after taking the board in Brea, the dimensions of Flower Street changed permanently.</p>
+    <p>Wesley arrived first in 1977, small enough to fit along Bill's forearm yet heavy enough to tilt the entire gravity of the house. Malcolm followed in 1978, and Justin came along in 1981&mdash;three boys in four years, turning the quiet floor plan on Flower Street into a gauntlet of cribs, scuffed baseboards, plastic trucks, and bicycles tangled on the front walk. In 1979, Bill moved over to CONRAC in Westminster, settling into a five-year run at the board that kept the mortgage paid and groceries on the counter while the boys grew out of their shoes faster than Lydia could line them up by the door.</p>
+    <p>Lydia met the noise and motion of those years with the same fierce, unyielding devotion she had once given to pioneering. Between caring for three young sons, keeping the house spotless, and preparing for weekly meetings at the Kingdom Hall, her map of the world remained clear and unbroken. Bill carried his end with quiet endurance&mdash;working full days over layouts in Westminster, coming home to roughhouse on the living-room rug with Wesley, Malcolm, and Justin, and sitting beside Lydia in the Kingdom Hall rows on Sundays in a pressed suit.</p>
+    <p>Yet even in a house loud with three boys' voices, the two blueprints from 1975 never quite merged into a single drawing. When Bill bent over his drafting table late at night, tracing crisp pencil lines under a swing-arm lamp while the house slept, he felt an unmistakable calm that had nothing to do with congregation schedules or doctrinal certainty. The craft itself was his anchor. Out in the living room, he was a husband, a father of three, and a brother in good standing; at the board, he was simply a draftsman measuring real space in inches and feet, keeping the perimeter intact through sheer daily diligence.</p>
+    <p>By 1984, three growing boys had stretched the walls of the Flower Street house to their limit. After eight years in Orange County, every closet was full and every bedroom doubled up. When an opening came through at Eaton Leonard in Carlsbad for a designer drafter, Bill saw both a step forward in his trade and breathing room for the family.</p>
+    <p>They packed up the furniture, loaded Wesley, Malcolm, and Justin into the car, and pointed south toward San Diego North County&mdash;returning to the same coastal air where Bill and Lydia had walked along the harbor nine summers earlier. On paper, the move looked like pure expansion: a bigger career step, a growing family of five, and a fresh set of coordinates near the ocean. Only Bill knew how carefully he was still shoring up the interior walls, hoping that if he kept building forward fast enough, the hairline cracks from 1972 would never have a reason to widen.</p>
+  </section>
+
+  <section data-chapter="Chapter 4">
+    <p class="no-indent">For thirteen years&mdash;from 1984 until November 1997&mdash;San Diego North County was the widest, longest continuous coordinate of Bill's adult life, stretching between the coastal hills of Carlsbad and the inland valleys of Vista, San Marcos, and Escondido.</p>
+    <p>At first, the move south from Orange County looked like the expansion he had been trying to draft since 1975. Settling with Lydia and the boys into an upstairs apartment on Escondido Avenue in Vista, Bill commuted to Eaton Leonard in Carlsbad, where the ocean air stayed cool well into the afternoon and the work ran clean and steady. There was space around the edges of the family&mdash;room for Wesley, Malcolm, and Justin to tear through the neighborhood on bikes, room for Lydia to unpack every box from Flower Street without stacking things in the hall, and room at the board for Bill to stretch his legs as a designer drafter.</p>
+    <p>Fifteen months later, the floor dropped out without warning.</p>
+    <p>A downturn in the regional manufacturing market hit Eaton Leonard in a single afternoon, and Bill walked out to his car with a summary layoff notice in his hand and three young sons waiting at home. There was no dramatic warning sign, no gradual tapering of hours&mdash;just the abrupt silence of a desk cleared before five o'clock. For a man who still remembered the fluorescent glare of the San Bernardino admitting desk and the heavy quiet of Camarillo, sudden unmoored space carried an old, familiar chill.</p>
+    <p>He did not let himself drift. Through the winter job hunt that trailed into early 1986, he kept pushing forward&mdash;even driving north to the City of Industry for a drafting interview at Utility Trailers on the morning of January 28, 1986, the very day the space shuttle <em>Challenger</em> broke apart across television screens in office lobbies across Southern California. Later that year, he secured steady ground as a tax map drafter for the San Diego County Assessor's Office, trading mechanical assemblies for cadastral plats, parcel numbers, and metes-and-bounds descriptions. All day long, Bill inked the exact legal lines that separated one owner's land from another's&mdash;bearings, distances, easements, and right-of-way curves measured to the hundredth of a foot. Between steady shop tenures&mdash;including a 1989&ndash;1990 run detailing metalwork at Escondido Metal Products out of a shared office space in Vista&mdash;he also turned out hand-rendered concrete and landscaping plans on the side to keep the household ledger balanced. It was quiet, exact work that kept the family afloat through the middle of the decade, even as the invisible boundary line running down the center of his own roof grew harder to ignore.</p>
+    <p>At night, after dinner with Lydia and the boys, Bill drove the winding roads into San Marcos to sit in classrooms at Palomar College.</p>
+    <p>What started as a practical effort to sharpen his trade turned into an intellectual awakening that changed the entire axis of his life. Over the semesters, he worked his way through Calculus 3 and three full courses in Land Surveying, trading guesswork for spherical trigonometry, closure errors, and true north. Then, in 1992, he walked into Jon Mehnert's CAD Architecture class on the first night of the term and watched the physical drafting board give way to pure programmatic geometry.</p>
+    <p>Seated near him, the class had barely begun, Jon was being pummeled by a student with a question. &ldquo;In AutoCAD lines can be extended to other lines, but can planes, 3d-faces be extended to other 3d-faces?&rdquo; It may be possible, Jon replied, but I know of no command that does it.</p>
+    <p>Bill went to work. He knew he could build a program to do it. He would combine his AutoCAD and AutoLISP knowledge with everything he had sharpened in Calculus 3, Land Surveying, and the old board discipline of descriptive geometry. While the rest of the room settled into introductory menus, Bill pulled the problem apart from first principles. In AutoCAD's internal database, a <em>3DFACE</em> was nothing mysterious: just four corner coordinates in three-dimensional space, tucked behind DXF group codes 10, 11, 12, and 13. Where most drafters saw a surface on a screen, Bill saw two infinite mathematical planes waiting to be solved.</p>
+    <p>Working quietly at his terminal, he mapped out the vector algebra in AutoLISP. Take three non-collinear vertices from the first <em>3DFACE</em> and three from the second to define both planes. Compute the normal vector perpendicular to each surface using cross products, then take the cross product of those two normals to find the exact directional bearing of the single line where the two planes met in space. Once that line of intersection was fixed, all that remained was extending the boundary edges of the first <em>3DFACE</em> along its own plane until they struck that line, rewriting the corner coordinates so the surface stretched cleanly&mdash;plane to plane&mdash;without a fraction of an inch of guesswork. No auxiliary views taped to the edge of a drafting board; no projection lines labored over with a lead holder and triangle.</p>
+    <p>Before that first night of class ended, Bill had written and tested the three-dimensional Plane-to-Plane intersection routine in code&mdash;answering the student's question on the spot and giving Jon Mehnert a working command AutoCAD itself hadn't bothered to build. One routine became ten, and ten became more than a hundred and fifty custom scripts written late at night at his desk after the house had gone dark. At the keyboard, nothing depended on belief, social compliance, or keeping up appearances in a Sunday suit. A plane intersected another plane along a single, provable line in space, whether anyone in the room agreed with it or not.</p>
+    <p>Inside the house, that same insistence on first principles left nowhere for the old compromise to hide.</p>
+    <p>For nearly twenty years, the marriage had been held upright by sheer forward motion: infants turning into schoolboys, schoolboys turning into teenagers, rent and mortgages, schedules, groceries, and the steady weekly rhythm of the Kingdom Hall. Lydia had never wavered from the ground she stood on the day she met him at the Jacksons' house in Riverside. Her devotion to the congregation, to field service, and to the life she believed they had vowed to build at Highgrove was total and unshakeable.</p>
+    <p>Bill could no longer match her step. The quiet compliance he had worn like a borrowed coat since 1975 had worn thin at every seam. He had entered the marriage hoping that a wife, three sons, and a congregation would anchor him against the memory of 1972; instead, the years in North County had taught him that a man cannot live permanently inside someone else's blueprint without hollowing himself out. Conversations at the kitchen table grew shorter, polite on the surface and miles apart underneath, separated by a fault line neither of them could survey away.</p>
+    <p>By November 1997, Wesley, Malcolm, and Justin were grown or nearly grown, and the scaffolding that had kept the household together for twenty-two years had nothing left to hold up.</p>
+    <p>The end did not come in a courtroom speech or a dramatic farewell. It came quietly in North County, at an RV park in Escondido, where Bill packed what belonged to one man and stepped out of the marriage he had spent half his adult life trying to sustain. Leaving Lydia behind in San Diego County meant walking away from thirteen years of North County and the longest continuous coordinate he had ever known&mdash;yet as he pulled out onto the highway alone, headed north toward Cajon Pass and the Mojave beyond, the geometry felt strangely familiar. After twenty-two years of trying to fit a double frame, he was back to measuring space for one.</p>
+  </section>
+
+  <section data-chapter="Chapter 5">
+    <p class="no-indent">The climb up Cajon Pass in late 1997 felt like crossing a state line even before Bill reached the top of the grade. Behind him lay twenty-two years of coastal fog, tax maps, Kingdom Hall pews, and the quiet finality of the Escondido RV park; ahead opened the wide, pale expanse of the Mojave.</p>
+    <p>He settled first in the Victor Valley, living spare in Victorville with his belongings pared down to what one man could load, haul, and account for on his own. Without a family schedule dictating every hour, the days took on a clean, unhurried geometry. Mornings and afternoons often found him at a table in the Hesperia library, notebook open beside a portable keyboard, refining AutoLISP routines and sketching layouts while desert wind pushed dust across the parking lot outside. For the first time since 1972, solitude did not feel like a locked observation room. It felt like headroom.</p>
+    <p>By 1998, the road pulled him north up Highway 395, past Red Rock Canyon and the Owens Valley, climbing into the thin, bright air of Mammoth Lakes and Crowley Lake.</p>
+    <p>At eight thousand feet in the Eastern Sierra, nothing survived on guesswork. Taking a drafting and surveying post at Triad Holmes Associates, Bill spent his days working through mountain topography, snow-load framing, and property traverses beneath the granite wall of the Minarets. In Mammoth, winter arrived early and stayed late, burying curbs and fences under six feet of snowpack and reducing the town to plowed corridors and steep metal roofs. Bill liked the honesty of high-altitude engineering: wind, gravity, and winter cold tested every calculation without sentiment.</p>
+    <p>When the Sierra contract ran its course in 1999, he turned east across the Nevada line, dropping down off the mountain grade into Eagle Valley and the quiet state capital of Carson City, wedged between the pine-covered flanks of the Carson Range and the pale sagebrush hills to the east.</p>
+    <p>Bill pulled his RV into a park on the edge of town, leveling the rig and settling into the spare, self-contained rhythm he had carried north from Victorville and Mammoth. Starting fresh in a new state meant taking the work in front of him first and letting the drafting board follow. He hired on at Western Engineering and Surveying, a firm run by two partners, spending his first two months in Nevada doing general labor and cutting display furniture parts. After years of structural steel, cadastral plats, and mountain traverses, working with a saw and his hands was a grounded, unpretentious bridge&mdash;keeping his days structured while he learned the lay of the valley.</p>
+    <p>Two months in, the line swung back toward his true trade. Bill transitioned to Southwest Gas Company for a six-month run in CAD, trading shop dust for utility corridors, pipe layouts, and engineering schematics mapped across the northern Nevada basin. Sitting at his workstation each day with the sagebrush hills framed beyond the glass, he fell easily back into the clean precision of coordinates, offsets, and verifiable tolerances.</p>
+    <p>It was during those months in Carson City that he met Lorraine. Separated from her husband and navigating her own crossroads, she brought an easy, practical warmth into the quiet spaces outside the office&mdash;turning lone evenings at the RV park into shared company and unhurried weekend drives around the valley.</p>
+    <p>By late November 1999, as the six-month CAD stretch at Southwest Gas neared its close, word came of an opening sixty miles east in the Lahontan Valley at SMI-Joist. With Lorraine at the wheel, they pointed east out of Carson City along Highway 50, crossing the open desert basins toward Fallon for the job interview. Lorraine helped him secure the position&mdash;a turning point that opened an eight-year, three-part chapter in Fallon between 1999 and 2007, even as the move east quietly marked the beginning of the end of their time together.</p>
+    <p>For that first Fallon arrival in late November 1999, Bill rolled out of Carson City and set up his RV at Silver Sage RV Park on Highway 50, five miles down the road from the plant. Inside the engineering office, working under Steve and Tony Ray, he stepped into what felt like a glorious winning streak. Laying out open-web steel joists and girders in CAD, he translated raw architectural spans into shop drawings that dictated every cut and weld out on the plant floor. He loved walking through the doors each morning, pushing the company software so hard with custom joist routines that he nearly broke the computer, and earning a three-week assignment north to SMI's satellite office in Bend, Oregon to train the staff there&mdash;a trip that gave him his first taste of the Pacific Northwest.</p>
+    <p>Yet even at the height of that run, nothing in the desert stayed fixed for long. Lorraine left, thinning the RV back down to a single man's footprint; long evenings found Bill making the sixty-mile run west to Reno just to sit in the dark of a movie theater; and when a twenty-five-employee layoff swept through the plant in 2001, the first Fallon chapter closed as abruptly as it had opened.</p>
+    <p>It would not stay closed. After swings through Bend and down to Colton, the road pulled him back across the basin for a second stint at SMI-Joist&mdash;stepping back into the familiar detailing room as though picking up a T-square he had only laid down the afternoon before.</p>
+    <p>Between his Fallon stints, the traverse swung south once more in 2002 and 2003, returning him to the familiar valley floor of Colton while pulling him straight back up Cajon Pass each week toward Adelanto and the Mojave. Out on the wind-scoured edge of the High Desert in Adelanto, Bill took a drafting seat at Western Conveyor. Compared to the heavy structural runs in Fallon or the mountain surveys in Mammoth, it was a straightforward, utilitarian job&mdash;laying out conveyor frames, rollers, and mechanical assemblies to shop tolerance without fanfare, reading the prints, drawing the steel true, and letting the floor build what he put on paper.</p>
+    <p>Outside the plant gates, however, his life ran like a pendulum swinging back and forth across Cajon Pass between two very different coordinates. Down below the grade in Colton, he stayed at Mom's house on B Street near Mt. Vernon, sleeping under a roof anchored by his mother's long, unyielding presence while keeping his own gear packed light enough to move at a moment's notice. Up above the pass in Apple Valley, he spent the other half of his nights and weekends with Ruthann, trading the Inland Empire haze for Joshua trees, wide desert lots, and cool Mojave evenings. Between B Street in Colton, Ruthann's place in Apple Valley, and the drafting board in Adelanto, Bill traced the same three-sided circuit week after week&mdash;a holding pattern disguised as forward motion that confirmed old Southern California coordinates could never give him a permanent center of gravity.</p>
+    <p>Before long, the pendulum swung north again. Returning out of Colton for a third residency in Fallon and the longest stay of all, Bill traded the RV park on Highway 50 for a four-and-a-half-year stretch at Churchill Village Apartments. By then, the rhythm of the town fit him like an old work jacket: days given over to the clean, unarguable logic of joists, girders, and structural schedules, and evenings spent over dinners with Bob and Jeri Kaster, steady check-ins at the Fallon Rural Mental Health Clinic, and quiet hours at his own desk refining code and drawings.</p>
+    <p>Across those desert years&mdash;including a stretch at Nevada Power in Henderson and a detailing post at Rob Scherer Associates in Sparks&mdash;a clear pattern emerged, one that a surveyor would have recognized immediately on a traverse sheet. Bill was no longer trying to build a single, permanent monument out of bricks, vows, or congregation standing. Instead, he moved from station to station, setting his transit, taking an accurate reading, completing the work in front of him, and packing up clean when the job was done.</p>
+    <p>In Sparks, his final assignment at Rob Scherer Associates was the kind of geometric puzzle a veteran detailer lives for: a curved aluminum stair, built as part of an exhibit platform. Complex, challenging, and deeply rewarding, the stair demanded compound radial transitions, shifting tread angles, and unforgiving tolerances where every bevel had to hold before a single piece of aluminum was cut. Then the blowup happened. Almost overnight, the shop came apart; Rob said goodbye, handed Bill his last paycheck, and packed up the company&mdash;taking everything with him east across the desert to Ely.</p>
+    <p>Left standing in Sparks with his final check in hand, Bill turned south once more to Colton, returning to Mom's house on B Street. He had taken the curved stair project with him, and back on B Street&mdash;sitting on a chair with his PC set up inside Mom's room&mdash;he kept working the problem on his own terms, writing AutoLISP routines to solve the stair's three-dimensional curves in code. Outside that room, however, he searched and searched for his next drafting job, pushing hard against the familiar anxiety of starting over from zero until a seventy-two-hour lockdown closed down the pursuit. Behind locked doors once again&mdash;an unmistakable echo of San Bernardino and Camarillo more than three decades earlier&mdash;the frantic hunt for the next shop chair came to an abrupt halt. When the seventy-two hours ended, the doctors looked at the long arc of his breaks and recoveries and recommended Social Security Disability. Bill proceeded only reluctantly, yet that reluctant turn permanently uncoupled his survival from whether a plant stayed open or a sudden blowup cleared his desk.</p>
+    <p>By 2014, the traverse brought him into Las Vegas&mdash;arriving in transition from Portland, camping briefly near Boulder Highway and Sunset, and discovering a new obsession over green felt at senior centers and neighborhood pool halls, where carom angles, spin, and tangent lines spoke the exact same language as descriptive geometry.</p>
+    <p>Those early months in the valley also introduced him to the rough-edged fringe economy along Boulder Highway and the Senior Center pool room, personified by two local operators: Bernie and Charles. Bernie drifted between shelters in Whitney and corner lots along the highway, working a self-styled chaplain persona and trading in small street-level favors and angles. Charles, whom Bill met at a bus stop across from the Rainbow Club in Henderson and over the pool tables, initially looked like a fellow student of the game&mdash;until he pulled a check scam that flagged Bill's KeyBank account right as a three-thousand-dollar Social Security settlement was due to clear. With no KeyBank branches in Nevada, Bill bought a fifty-dollar Greyhound ticket in November 2014 and rode through the red-rock walls of the Virgin River Gorge to Salt Lake City to close the compromised account in person. Checking into the Utah International Hostel near downtown in the historic Ward 1 neighborhood, he bought a heavy black pea coat against the cold wind dropping off the Wasatch Front&mdash;a rugged layer that stayed with him through years of winter camps and depot layovers. Once he squared the ledger at KeyBank, he walked the wide cardinal survey grid of his ancestral Ward 1 streets and spent unhurried hours in the FamilySearch lab watching generations open across a printed fan chart, before riding the bus south back to Las Vegas and landing in Hoover Manor Apartment 13 within sight of the Stratosphere.</p>
+    <p>In 2015, he moved just up the road into an upstairs studio apartment at the Aztec Hotel and Casino, off the corner of Las Vegas Boulevard and Sahara Avenue.</p>
+    <p>Up one flight of stairs from the casino floor, the noise of the Boulevard dropped away the moment the door clicked shut. The studio was compact, self-contained, and proportioned for one man&mdash;room for a bed, a small table for his laptop and notebooks, a chair by the lamp, and enough clear floor to pace through a problem without catching a hip on a corner. Mornings started upstairs with hot coffee and oatmeal; afternoons took him out the front door onto the RTC bus line toward public library tables or green felt pool tables; and evenings brought him back up the stairs to his own quiet coordinates. For more than two years, Bill loved living there, standing squarely on his own terms in the middle of a twenty-four-hour city.</p>
+    <p>Then, late in 2017, a notice arrived telling him his name had finally reached the top of a three-year housing waiting list in Hayfork, a small timber town tucked deep into the Trinity County mountains of Northern California.</p>
+    <p>On paper, a dedicated senior apartment at Eskaton Hayfork Manor looked like long-term security. On the morning of December 12, 2017, just past eight o'clock, Bill carried his gear down the stairs of the Aztec Hotel and Casino for the last time, handed back the key, and turned north toward the winter pines. When he arrived in Hayfork on January 5, 2018, and set a newly acquired recliner inside his new unit, the cold math of the move showed through almost immediately. Despite the quiet beauty of morning mist lifting off the ridges and an unexpected creative spark conversing with Gini, he had traded a self-sufficient Las Vegas studio on the main transit spine for rural isolation on a sparse Trinity Transit schedule. Within weeks, Bill recognized the error in calculation. By late March 2018, he faxed his move-out notice, packed his gear back onto the bus, and returned to the open road.</p>
+    <p>Along his broader northern arc&mdash;reaching back to 2008 and continuing through the years that followed&mdash;the road carried him through mountain and steel towns like Portola, Weaverville, and Redding, where he detailed steel at Fife Fabrication and acquired the permanent ink of &ldquo;Tia&rdquo; on his left inside wrist before crossing the Siskiyou Pass into Oregon.</p>
+    <p>Dropping down into the damp, evergreen basin of the Willamette Valley, Portland felt like stepping into an entirely different atmosphere after years of desert glare. Rain misted off the river bridges, moss clung to brick walls, and the city moved to the steady hum of TriMet buses, MAX light rail trains, and freight yards along the Willamette. At the center of that northern base sat Room 113 at The Metropolitan on Northwest Everett Street&mdash;a compact studio apartment that served as his Portland zero-point. Long before he ever measured out Room 219 in Las Vegas, Room 113 taught him the quiet discipline of a single-room anchor: a place to keep his gear squared away, brew morning coffee, spread notebooks beside his laptop, and step directly out the door into a walkable neighborhood with every resource within reach.</p>
+    <p>From Northwest Portland, his work and routines ran along clean, repeatable lines. When structural steel called, he took his skills east toward 105th and Sandy to detail custom and structural metalwork at Complete Fusion Welding&mdash;demanding, high-stakes shop drafting where every bevel, weld, and dimension had to hold under load. Between drafting runs, he took practical work that kept him moving across the metro area, driving airport shuttles near PDX, staffing a county computer lab in Gresham, and walking away cleanly whenever an employer tried to rewrite the terms of the job without his consent. Outside work hours, carrying a Hop Fastpass and a pack holding his Dell laptop and folded scratch paper, Bill claimed quiet tables at the Northwest Library and East County Library, traced long, calculated walks out to Belmont for meals, and lined up angles over green felt at neighborhood pool tables&mdash;even placing third in a senior center tournament across the river in Beaverton. From that Portland base, his regional map stretched outward along the rails and highways&mdash;west toward the timber coast at Coquille, and south through Eugene and Salem.</p>
+    <p>Yet just as in the desert, Bill never mistook a good station for a permanent monument. Over the years, he watched the streets outside Northwest Everett shift as civic decay crept closer to the doorstep. By June 2026, after testing the city's baseline through season after season of rain, he packed his gear out of Room 113 at The Metropolitan and closed out his Portland zero-point, boarding the <em>Coast Starlight</em> south through Eugene and stepping off late into the crisp, high-desert air of Klamath Falls.</p>
+    <p>On the eastern slope of the Cascades, where dark timber ridges gave way to sagebrush flats and wide Basin sky, Klamath Falls became his final northern proving ground. Arriving with no lease waiting and no automobile parked at the depot, Bill treated the town the way a seasoned surveyor treats a remote field station&mdash;establishing a lean, self-contained perimeter and running his days on strict, repeatable geometry. Nights belonged to his modified 1/4-Dome tent and 15-degree REI NEMO Spoon-shape sleeping bag, pitched out where the wind came cool off Upper Klamath Lake while mail arrived via General Delivery at the post office. By morning, he stepped back into town and turned public spaces into a complete working household: workouts and hot showers at Snap Fitness, oatmeal and drip coffee at A Leap of Taste, and long, productive hours at a quiet table in the Klamath Falls Library drafting memoir pages, solving coordinate geometry, and refining browser-native CAD utilities&mdash;broken up by Klamath IDEA talks at Watershed Row or shooting angles over green felt at a local pool hall. Living out of a tent with a library card, a gym key, and a notebook, Bill verified through the summer of 2026 that he no longer needed four walls to hold his center of gravity.</p>
+    <p>On August 9, 2026, the northern arc turned south. Riding the bus west out of Klamath Falls across the southern Cascades, Bill stopped overnight at the Motel 6 in Medford before boarding a delayed Allegiant Flight 59 the next morning toward Las Vegas&mdash;linking back into the Mojave transit spine through Barstow and up along the pine shoulder of Route 2 in Wrightwood.</p>
+    <p>At the center of his entire transit map sat Barstow&mdash;the sun-bleached Mojave switchyard where Interstate 15, Interstate 40, the main-line rail yards, and the old asphalt of Route 66 converged. Whenever his routes bent between Southern California, the Sierra, Nevada, and the Pacific Northwest, Barstow served as the central junction monument where bearings were checked and recalculated. Across repeated layovers and stays, its spare grid became an open-air studio: afternoons spent sketching articulated trailer geometry and folding crisp geometric origami at the Barstow library, Black Bear Diner, or Starbucks while freight horns echoed off the hills, and easy hours at the Barstow Senior Center where director Joyce Brady kept the doors welcoming. Nights took whatever shelter the season called for&mdash;behind the curtains of the Route 66 Motel or the Motel 6 along Main Street, or pitched under the wide Mojave sky in his modified 1/4-Dome tent through triple-digit summer afternoons and sharp desert nights. Out of that junction came the name he carried into Las Vegas pool rooms and onto the title pages of his own books: Barstow Bill.</p>
+    <p>Somewhere along those miles between California, Nevada, and Oregon, the tools of his trade had undergone the same quiet reduction as his living quarters. The heavy oak drafting tables, parallel bars, and rolled tubes of vellum gave way to a compact laptop, custom AutoLISP scripts, and browser-native parametric CAD utilities he coded himself in lean, zero-dependency HTML and JavaScript, alongside the pages of his memoirs and technical manuals. Even the automobile&mdash;once the lifeline that had carried him to the San Bernardino emergency room in 1972 and down the coast with Lydia in 1975&mdash;dropped off the inventory list. Bill became a traveler of passenger trains, intercity buses, regional flights, and city transit passes, carrying his entire office in a pack and claiming quiet tables in public libraries across Oregon, Nevada, and California.</p>
+    <p>Every move stripped away another layer of unnecessary weight. What remained at seventy-five was portable, self-contained, and proven under load: a sharp eye for three-dimensional geometry, a notebook full of prose and structural sketches, and the hard-won knowledge of how much space a single man actually requires to stand upright and do his work.</p>
+    <p>Yet every traverse eventually looks back toward its point of origin. By the autumn of 2026, nearly nine years after walking down the stairs of the Aztec and only months after closing out Room 113 in Portland and proving his footing in Klamath Falls, the road turned south once more toward the Nevada desert&mdash;pointing straight toward Downtown Las Vegas, a second-floor door at Carson View Suites, and the nine-by-sixteen-foot footprint of Room 219.</p>
+  </section>
+
+  <section data-chapter="Chapter 6">
+    <p class="no-indent">October 2026 brought the long traverse south out of the Cascades and across the Mojave, ending at the foot of an exterior staircase in Downtown Las Vegas.</p>
+    <p>At Carson View Suites, Room 219 sat at the top of the stairs, first door on the right. Bill settled the eight-hundred-seventy-five-dollar monthly rent with Bernice, took the key, and carried his pack up the steps. When the door swung open, he stepped across the threshold and took in the entire floor plan in a single sweep.</p>
+    <p>The room came furnished, right down to clean linens already fitted over the mattress in the far corner opposite the entry and the bath. For a man who had spent decades reading structural steel drawings and cadastral plats, stepping into an unfamiliar room meant only one thing: verifying the dimensions for himself. Out came the tape measure and a folded sheet of pocket scratch paper. He checked the perimeter wall to wall&mdash;nine feet wide by sixteen feet long, one hundred eight inches by one hundred ninety-two&mdash;noted the wall thicknesses, swung both the entry and bathroom doors through their full arcs to mark their clearances, and logged the exact offsets of the dresser, the small refrigerator, the television, and the desk.</p>
+    <p>By evening, he had opened his Dell laptop and drafted the footprint directly into WallyCAD, labeling the file <strong>ROOM 219 CARSON SUITES LV</strong>. On the screen, the lines closed cleanly. Even the folding chair tucked beside the desk became a small engineering problem&mdash;an opportunity to measure out fresh foam padding and build proper upholstery rather than settle for what was given.</p>
+    <p>Over the weeks that followed, the rhythm of Downtown Las Vegas settled back into the easy, unforced cadence he had once known upstairs at the Aztec. Without an automobile to insure, park, or repair, Bill moved across the valley on Regional Transportation Commission buses, carrying a transit pass, a ring of four QR-code reference cards, and folded scratch paper in his pocket. Afternoons took him to quiet tables at the West Charleston and East Las Vegas libraries, or into local halls where green felt pool tables turned every shot into a practical exercise in angles, spin, and tangent lines. On Sundays, he came back up the stairs to Room 219, poured coffee, opened his notebook beside the laptop, and worked through the afternoon in uninterrupted quiet.</p>
+    <p>It was on one of those quiet Sunday afternoons, sitting on the edge of Bed 219 with the afternoon light falling across the desk, that the entire geometry of his life finally came into focus.</p>
+    <p>In land surveying, every multi-legged traverse is judged by a single test: <strong>closure</strong>. You start at a known monument, run your bearings and distances across miles of uneven ground, turn angle after angle around obstacles and ridges, and at the end of the line you check whether your final coordinate ties back to the point of origin within tolerance.</p>
+    <p>For more than fifty years, the institutional cot in Camarillo State Hospital had stood in Bill's memory like an open, unresolved error&mdash;an emergency ward at the end of a late-night drive to San Bernardino in 1972, when his throat had locked shut and solitude had looked like collapse. Afraid of what that single bed meant, he had walked into the Highgrove Kingdom Hall beside his mother in 1975, reaching back toward the simple certainty of a first-grade classroom in El Monte, where two ceramic lovebirds on a single base had once been enough to win Vivian and settle the score. He had spent twenty-two years trying to make a double blueprint hold, raising Wesley, Malcolm, and Justin, inking property lines by day and writing three-dimensional intersection code by night, before finally packing out of Escondido in 1997 and spending nearly three decades crossing California, Nevada, and Oregon one station at a time&mdash;through Fallon, Sparks, Salt Lake City, and Barstow, coding curved stairs in Mom's room on B Street after a seventy-two-hour lockdown finally unhooked his livelihood from a company floor, anchoring in Portland's Room 113 and testing the Cascades, glimpsing the right single-room footprint upstairs at the Aztec Hotel and Casino, trading it away too soon for a winter cul-de-sac in Hayfork, and riding the long circuit back until another upstairs door in Downtown Las Vegas gave him the chance to reclaim it.</p>
+    <p>Looking around the nine-by-sixteen-foot studio now, Bill saw that the extension line from 1972 had not led to a dead end after all. It had simply taken fifty-four years to close the loop.</p>
+    <p>Nothing in Room 219 was borrowed, and nothing was staged for an audience. Both doors swung free without catching a corner; the center lane between the desk and the wall stayed open from end to end; and the single bed in the corner held the exact footprint one man needed to sleep, wake, and stand upright to his work. What had once felt like an emergency room sentence had resolved, at seventy-five, into a clean, self-supporting design.</p>
+    <p class="no-indent">Bed 219, the Camarillo extension. Suitable to be single.</p>
+  </section>
+</div>
+
+<!-- Paginated Booklet Output -->
+<main id="booklet-stage" aria-label="5.5 by 8.5 Booklet Pages"></main>
+
+<script>
+(function () {
+  var stage = document.getElementById("booklet-stage");
+  var sections = Array.from(document.querySelectorAll("#source-manuscript section"));
+  var pages = [];
+  var chapterStarts = {};
+  var imposedPreview = false;
+
+  function makeHalfPage(headerLeft, headerRight, footerLeft, footerRight) {
+    var page = document.createElement("article");
+    page.className = "half-page";
+    page.innerHTML =
+      '<div class="page-header"><span>' + headerLeft + '</span><span>' + headerRight + '</span></div>' +
+      '<div class="page-body"></div>' +
+      '<div class="page-footer"><span>' + footerLeft + '</span><span>' + footerRight + '</span></div>';
+    return page;
+  }
+
+  function buildBooklet() {
+    stage.innerHTML = "";
+    pages = [];
+    chapterStarts = {};
+
+    // Page 1: Front Cover
+    var cover = document.createElement("article");
+    cover.className = "half-page";
+    cover.innerHTML =
+      '<div class="cover-box">' +
+        '<div class="cover-kicker">RouteTwo &bull; Traverse Monograph</div>' +
+        '<div>' +
+          '<h1 class="cover-title">BED 219</h1>' +
+          '<div class="cover-rule"></div>' +
+          '<div class="cover-sub">The Camarillo Extension</div>' +
+          '<div class="cover-tagline">Suitable to Be Single</div>' +
+        '</div>' +
+        '<div class="cover-spec">' +
+          '<strong>Bill Leendert Tonnesen</strong><br/>' +
+          '1972 Camarillo &rarr; 2026 Carson View Suites (9&prime;&times;16&prime;)<br/>' +
+          'Half-Letter Edition (5.5&Prime; &times; 8.5&Prime;) &bull; wallycad.com/bed219' +
+        '</div>' +
+      '</div>';
+    stage.appendChild(cover);
+    pages.push(cover);
+
+    // Page 2: Contents & Room 219 Survey Datum
+    var tocPage = makeHalfPage("BED 219", "CONTENTS &amp; DATUM", "Bill Tonnesen", "ii");
+    tocPage.querySelector(".page-body").innerHTML =
+      '<h2 class="chap-title">Contents</h2>' +
+      '<ul class="toc-list" id="toc-list"></ul>' +
+      '<div class="colophon-box">' +
+        '<strong>SURVEY &amp; PRINT SPECIFICATION</strong><br/>' +
+        '&bull; Trim Size: 5.5&Prime; &times; 8.5&Prime; (Half-Letter)<br/>' +
+        '&bull; Room 219 Span: 9&prime;0&Prime; &times; 16&prime;0&Prime; (108&Prime; &times; 192&Prime;)<br/>' +
+        '&bull; Origin: San Bernardino / Camarillo (1972)<br/>' +
+        '&bull; Closure: Downtown Las Vegas, NV (2026)' +
+      '</div>';
+    stage.appendChild(tocPage);
+    pages.push(tocPage);
+
+    // Flow Chapters 1-6 into exact 5.5" x 8.5" pages
+    var pageNum = 1;
+    var activePage = null;
+    var activeBody = null;
+
+    function openStoryPage(chapName, isFirstOfChap) {
+      var p = makeHalfPage("BED 219", chapName, "Suitable to Be Single", String(pageNum));
+      stage.appendChild(p);
+      pages.push(p);
+      activePage = p;
+      activeBody = p.querySelector(".page-body");
+      if (isFirstOfChap) {
+        chapterStarts[chapName] = pageNum;
+        var h2 = document.createElement("h2");
+        h2.className = "chap-title";
+        h2.textContent = chapName;
+        activeBody.appendChild(h2);
+      }
+      pageNum++;
+    }
+
+    sections.forEach(function (sec) {
+      var chapName = sec.getAttribute("data-chapter");
+      var paras = Array.from(sec.querySelectorAll("p"));
+      openStoryPage(chapName, true);
+
+      paras.forEach(function (srcP) {
+        var clone = srcP.cloneNode(true);
+        activeBody.appendChild(clone);
+
+        // If paragraph overflows the 8.5" page box, split at word boundary onto next page
+        if (activePage.scrollHeight > activePage.clientHeight + 1) {
+          activeBody.removeChild(clone);
+          var words = srcP.innerHTML.split(" ");
+          var low = 1;
+          var high = words.length;
+          var best = 0;
+
+          while (low <= high) {
+            var mid = Math.floor((low + high) / 2);
+            var testP = document.createElement("p");
+            if (srcP.classList.contains("no-indent")) testP.className = "no-indent";
+            testP.innerHTML = words.slice(0, mid).join(" ");
+            activeBody.appendChild(testP);
+            if (activePage.scrollHeight <= activePage.clientHeight + 1) {
+              best = mid;
+              low = mid + 1;
+            } else {
+              high = mid - 1;
+            }
+            activeBody.removeChild(testP);
+          }
+
+          if (best > 6) {
+            var firstPart = document.createElement("p");
+            if (srcP.classList.contains("no-indent")) firstPart.className = "no-indent";
+            firstPart.innerHTML = words.slice(0, best).join(" ");
+            activeBody.appendChild(firstPart);
+
+            openStoryPage(chapName, false);
+            var restPart = document.createElement("p");
+            restPart.className = "no-indent";
+            restPart.innerHTML = words.slice(best).join(" ");
+            activeBody.appendChild(restPart);
+          } else {
+            openStoryPage(chapName, false);
+            activeBody.appendChild(clone);
+          }
+        }
+      });
+    });
+
+    // Pad total page count to multiple of 4 for clean 2-up saddle-stitch folding
+    while (pages.length % 4 !== 0) {
+      var isBackCover = (pages.length + 1) % 4 === 0;
+      var padPage = document.createElement("article");
+      padPage.className = "half-page";
+      if (isBackCover) {
+        padPage.innerHTML =
+          '<div class="cover-box">' +
+            '<div class="cover-kicker">End of Traverse</div>' +
+            '<div>' +
+              '<div class="cover-sub">&ldquo;Bed 219, the Camarillo extension.<br/>Suitable to be single.&rdquo;</div>' +
+              '<div class="cover-rule"></div>' +
+              '<div class="cover-tagline">wallycad.com/bed219 &bull; wallycad.com/rtwo</div>' +
+            '</div>' +
+            '<div class="cover-spec">Bill Leendert Tonnesen &bull; Las Vegas, NV</div>' +
+          '</div>';
+      } else {
+        padPage.innerHTML =
+          '<div class="page-header"><span>BED 219</span><span>FIELD NOTES</span></div>' +
+          '<div class="page-body"></div>' +
+          '<div class="page-footer"><span>Room 219 &bull; 9&prime;&times;16&prime;</span><span>&mdash;</span></div>';
+      }
+      stage.appendChild(padPage);
+      pages.push(padPage);
+    }
+
+    // Populate Table of Contents page numbers
+    var tocList = document.getElementById("toc-list");
+    var chapLabels = [
+      ["Chapter 1", "El Monte, Camarillo & The Kingdom Hall (1972–1975)"],
+      ["Chapter 2", "Highgrove & Two Unseen Blueprints (1975)"],
+      ["Chapter 3", "Rucker Shaffer, Flower Street & Three Sons (1976–1984)"],
+      ["Chapter 4", "North County & 1992 AutoLISP First Principles (1984–1997)"],
+      ["Chapter 5", "Fallon, Sparks, Salt Lake, Portland & Klamath (1997–2026)"],
+      ["Chapter 6", "Carson View Suites Room 219 & Traverse Closure (2026)"]
+    ];
+    tocList.innerHTML = chapLabels.map(function (item) {
+      return '<li><span><strong>' + item[0] + '</strong> &mdash; ' + item[1] + '</span><span>p. ' + (chapterStarts[item[0]] || "") + '</span></li>';
+    }).join("");
+
+    var sheets = pages.length / 4;
+    document.getElementById("page-summary").textContent =
+      "Paginated to " + pages.length + " half-letter pages (" + sheets + " double-sided 8.5"×11" sheets for saddle-stitch folding).";
+  }
+
+  function renderView() {
+    if (!imposedPreview) {
+      document.body.classList.remove("imposed-view");
+      stage.innerHTML = "";
+      pages.forEach(function (p) { stage.appendChild(p); });
+      document.getElementById("toggle-view-btn").textContent = "Preview 2-Up Spreads";
+      return;
+    }
+
+    document.body.classList.add("imposed-view");
+    stage.innerHTML = "";
+    var n = pages.length;
+    // Saddle-stitch imposition order: [n, 1], [2, n-1], [n-2, 3], [4, n-3]...
+    for (var s = 0; s < n / 2; s++) {
+      var sheet = document.createElement("div");
+      sheet.className = "imposed-sheet";
+      var leftIdx, rightIdx;
+      if (s % 2 === 0) {
+        leftIdx = n - 1 - s;
+        rightIdx = s;
+      } else {
+        leftIdx = s;
+        rightIdx = n - 1 - s;
+      }
+      sheet.appendChild(pages[leftIdx].cloneNode(true));
+      sheet.appendChild(pages[rightIdx].cloneNode(true));
+      stage.appendChild(sheet);
+    }
+    document.getElementById("toggle-view-btn").textContent = "Single-Page View";
+  }
+
+  window.toggleImposedPreview = function () {
+    imposedPreview = !imposedPreview;
+    renderView();
+  };
+
+  window.printHalfLetter = function () {
+    var prev = imposedPreview;
+    imposedPreview = false;
+    renderView();
+    document.body.classList.remove("print-imposed");
+    document.getElementById("dynamic-page-rule").textContent = "@page { size: 5.5in 8.5in; margin: 0; }";
+    window.print();
+    if (prev) {
+      imposedPreview = true;
+      renderView();
+    }
+  };
+
+  window.printSaddleStitch = function () {
+    var prev = imposedPreview;
+    imposedPreview = true;
+    renderView();
+    document.body.classList.add("print-imposed");
+    document.getElementById("dynamic-page-rule").textContent = "@page { size: 11in 8.5in; margin: 0; }";
+    window.print();
+    document.body.classList.remove("print-imposed");
+    if (!prev) {
+      imposedPreview = false;
+      renderView();
+    }
+  };
+
+  buildBooklet();
+})();
+</script>
+</body>
+</html>
+Displaying bed219-booklet.html. Page 1 of 7
