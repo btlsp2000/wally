@@ -3,7 +3,1164 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WallyCAD — Universal Translation Matrix (/utm)</title>
+  <title>WallyCAD — Universal<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>WallyCAD | Universal Translation Matrix v2.1</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Courier New', Courier, monospace;
+    background-color: #121212;
+    color: #00ff00;
+    margin: 0;
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    gap: 10px;
+  }
+
+  /* Header & Top Controls */
+  .header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid #333;
+    padding-bottom: 8px;
+    gap: 10px;
+  }
+  .title-block h2 { margin: 0; color: #fff; letter-spacing: 2px; font-size: 17px; }
+  .title-block p { margin: 3px 0 0 0; color: #888; font-size: 11px; }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+
+  /* Transform Strip */
+  .transform-bar {
+    background-color: #1a1a1a;
+    border: 1px solid #333;
+    padding: 6px 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+  }
+  .transform-group {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .transform-group label { color: #9e9e9e; font-size: 11px; }
+  .pivot-label { color: #ffab40 !important; font-weight: bold; }
+  .transform-bar input[type="number"] {
+    width: 64px;
+    background: #0a0a0a;
+    border: 1px solid #4CAF50;
+    color: #00ff00;
+    font-family: inherit;
+    font-size: 12px;
+    padding: 3px 5px;
+    outline: none;
+  }
+  .transform-bar input.pivot-input {
+    border-color: #ff9800;
+    color: #ffab40;
+  }
+  .transform-bar select {
+    background: #0a0a0a;
+    border: 1px solid #4CAF50;
+    color: #00ff00;
+    font-family: inherit;
+    font-size: 12px;
+    padding: 3px 6px;
+    outline: none;
+  }
+
+  .btn {
+    background-color: #4CAF50;
+    color: #000;
+    border: none;
+    padding: 5px 9px;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: bold;
+    cursor: pointer;
+    border-radius: 2px;
+    text-transform: uppercase;
+  }
+  .btn:hover { background-color: #66BB6A; }
+  .btn:active { background-color: #388E3C; }
+  .btn-secondary {
+    background-color: #263238;
+    color: #80cbc4;
+    border: 1px solid #4CAF50;
+  }
+  .btn-secondary:hover { background-color: #37474F; }
+  .btn-active {
+    background-color: #4CAF50;
+    color: #000;
+  }
+  .btn-danger {
+    background-color: #3e1a1a;
+    color: #ef9a9a;
+    border: 1px solid #f44336;
+  }
+  .btn-danger:hover { background-color: #5c2323; }
+
+  /* Workspace Split: 2x2 Matrix + Live 2D Preview */
+  .workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1.85fr) minmax(300px, 1fr);
+    gap: 12px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .matrix-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 12px;
+    min-height: 0;
+  }
+
+  @media (max-width: 1024px) {
+    body { height: auto; min-height: 100vh; }
+    .workspace { grid-template-columns: 1fr; }
+    .matrix-grid { grid-template-columns: 1fr 1fr; grid-template-rows: 220px 220px; }
+    .preview-node { height: 340px; }
+  }
+  @media (max-width: 680px) {
+    .matrix-grid { grid-template-columns: 1fr; grid-template-rows: repeat(4, 190px); }
+  }
+
+  .matrix-node, .preview-node {
+    background-color: #1a1a1a;
+    border: 1px solid #4CAF50;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    min-height: 0;
+    min-width: 0;
+  }
+  .node-header {
+    background-color: #2d2d2d;
+    padding: 6px 10px;
+    font-weight: bold;
+    font-size: 11px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #4CAF50;
+    gap: 6px;
+  }
+  .node-actions { display: flex; gap: 5px; }
+
+  textarea {
+    flex: 1;
+    background-color: #0a0a0a;
+    color: #e0e0e0;
+    border: none;
+    padding: 10px;
+    font-family: inherit;
+    font-size: 12px;
+    line-height: 1.4;
+    resize: none;
+    outline: none;
+  }
+  textarea:focus { box-shadow: inset 0 0 10px rgba(76, 175, 80, 0.25); }
+
+  /* Preview Canvas Styling */
+  .canvas-wrap {
+    flex: 1;
+    position: relative;
+    background-color: #070907;
+    overflow: hidden;
+    min-height: 0;
+    cursor: crosshair;
+  }
+  #preview-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .canvas-hud {
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    pointer-events: none;
+    font-size: 10px;
+    color: #80cbc4;
+    background: rgba(10, 14, 10, 0.78);
+    padding: 3px 7px;
+    border: 1px solid #263238;
+  }
+
+  .error-flash { border-color: #f44336 !important; }
+
+  /* Status & Geometry Footer */
+  .status-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #1a1a1a;
+    border-top: 1px solid #333;
+    padding: 6px 12px;
+    font-size: 11px;
+    color: #aaa;
+    gap: 10px;
+  }
+  #status-msg { color: #00ff00; }
+  #bounds-readout { color: #80cbc4; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="title-block">
+    <h2>UNIVERSAL TRANSLATION MATRIX</h2>
+    <p>TUPLES ⇄ SDJ ⇄ JSON ⇄ .WALLY ⇄ DXF / CLI + 2D PREVIEW</p>
+  </div>
+
+  <div class="toolbar">
+    <input type="file" id="file-loader" accept=".wally,.json,.dxf,.txt,.sdj" style="display:none" onchange="handleFileUpload(event)">
+    <button class="btn btn-secondary" onclick="document.getElementById('file-loader').click()">Import File</button>
+    <button class="btn btn-secondary" onclick="exportFile('wally')">Save .WALLY</button>
+    <button class="btn btn-secondary" onclick="exportFile('dxf')">Export .DXF</button>
+    <button class="btn btn-secondary" onclick="copyCLI(this)">Copy CLI Script</button>
+    <button class="btn btn-danger" onclick="clearAll()">Clear</button>
+  </div>
+</div>
+
+<!-- 2D Pivot Transform & JSON Pair Mode Bar -->
+<div class="transform-bar">
+  <div class="transform-group">
+    <label for="pair-mode">2-Pt JSON:</label>
+    <select id="pair-mode" onchange="reparseActive()">
+      <option value="segments" selected>Pair Segments</option>
+      <option value="polyline">Continuous Line</option>
+    </select>
+  </div>
+  <div class="transform-group">
+    <label class="pivot-label">Pivot X:</label><input type="number" id="piv-x" class="pivot-input" value="0" step="any" oninput="drawPreview()">
+    <label class="pivot-label">Y:</label><input type="number" id="piv-y" class="pivot-input" value="0" step="any" oninput="drawPreview()">
+    <button class="btn btn-secondary" onclick="setCenterPivot()">Center</button>
+  </div>
+  <div class="transform-group">
+    <label>ΔX:</label><input type="number" id="tr-dx" value="0" step="any">
+    <label>ΔY:</label><input type="number" id="tr-dy" value="0" step="any">
+  </div>
+  <div class="transform-group">
+    <label>Rot°:</label><input type="number" id="tr-rot" value="0" step="any">
+    <label>Scale:</label><input type="number" id="tr-scale" value="1" step="any">
+  </div>
+  <div class="transform-group">
+    <button class="btn" onclick="applyTransform()">Apply Transform</button>
+    <button class="btn btn-secondary" onclick="mirrorAST('x')">Mirror X</button>
+    <button class="btn btn-secondary" onclick="mirrorAST('y')">Mirror Y</button>
+  </div>
+</div>
+
+<div class="workspace">
+  <div class="matrix-grid">
+    <!-- NODE 1: TUPLES -->
+    <div class="matrix-node" id="node-tuples">
+      <div class="node-header">
+        <span>RAW TUPLES (X Y)</span>
+        <div class="node-actions">
+          <button class="btn" onclick="copyToClipboard('txt-tuples', this)">COPY</button>
+        </div>
+      </div>
+      <textarea id="txt-tuples" placeholder="0 0&#10;10 0&#10;10 10" oninput="translateFrom('tuples')"></textarea>
+    </div>
+
+    <!-- NODE 2: SDJ -->
+    <div class="matrix-node" id="node-sdj">
+      <div class="node-header">
+        <span>SDJ (QuickClick String)</span>
+        <div class="node-actions">
+          <button class="btn" onclick="copyToClipboard('txt-sdj', this)">COPY</button>
+        </div>
+      </div>
+      <textarea id="txt-sdj" placeholder="[LINE] 0 0 10 0 10 10" oninput="translateFrom('sdj')"></textarea>
+    </div>
+
+    <!-- NODE 3: JSON -->
+    <div class="matrix-node" id="node-json">
+      <div class="node-header">
+        <span>CANVAS JSON (Engine State)</span>
+        <div class="node-actions">
+          <button class="btn" onclick="copyToClipboard('txt-json', this)">COPY</button>
+        </div>
+      </div>
+      <textarea id="txt-json" placeholder='[{"type":"LINE","coords":[0,0,10,0,10,10]}]' oninput="translateFrom('json')"></textarea>
+    </div>
+
+    <!-- NODE 4: .WALLY -->
+    <div class="matrix-node" id="node-wally">
+      <div class="node-header">
+        <span>.WALLY (Root File Format)</span>
+        <div class="node-actions">
+          <button class="btn" onclick="copyToClipboard('txt-wally', this)">COPY</button>
+        </div>
+      </div>
+      <textarea id="txt-wally" placeholder="[LINE]&#10;0.0000 0.0000&#10;10.0000 0.0000&#10;10.0000 10.0000" oninput="translateFrom('wally')"></textarea>
+    </div>
+  </div>
+
+  <!-- NODE 5: LIVE 2D PREVIEW CANVAS -->
+  <div class="preview-node">
+    <div class="node-header">
+      <span>2D PREVIEW (CLICK = SET PIVOT)</span>
+      <div class="node-actions">
+        <button class="btn btn-secondary" id="btn-pts" onclick="toggleVertices()">PTS</button>
+        <button class="btn" onclick="fitPreview()">FIT</button>
+      </div>
+    </div>
+    <div class="canvas-wrap" id="canvas-wrap">
+      <canvas id="preview-canvas"></canvas>
+      <div class="canvas-hud">
+        <span id="hud-cursor">X: 0.0000  Y: 0.0000</span>
+        <span id="hud-zoom">100%</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="status-bar">
+  <span id="status-msg">READY — Paste into any node or import a file.</span>
+  <span id="bounds-readout">Entities: 0 | Segments: 0 | Bounds: —</span>
+</div>
+
+<script>
+// --- MASTER AST STATE ---
+let currentAST = [];
+let lastSource = 'json';
+let showVertices = false;
+
+// --- 2D PREVIEW CAMERA STATE ---
+const cam = {
+  cx: 0,      // World X at canvas center
+  cy: 0,      // World Y at canvas center
+  zoom: 4,    // Pixels per world unit
+  isPanning: false,
+  moved: false,
+  startX: 0,
+  startY: 0,
+  startCx: 0,
+  startCy: 0
+};
+
+function fmtNum(n) {
+  return Number.isFinite(n) ? parseFloat(n.toFixed(4)).toString() : "0";
+}
+
+function setStatus(msg, isErr = false) {
+  const el = document.getElementById('status-msg');
+  el.textContent = msg;
+  el.style.color = isErr ? '#f44336' : '#00ff00';
+}
+
+function translateFrom(source) {
+  lastSource = source;
+  const val = document.getElementById(`txt-${source}`).value.trim();
+  if (!val) {
+    clearAll();
+    return;
+  }
+
+  let ast = [];
+  let note = "";
+  try {
+    if (source === 'tuples') ast = parseTuples(val);
+    if (source === 'sdj') ast = parseSDJ(val);
+    if (source === 'json') {
+      const res = parseJSON(val);
+      ast = res.ast;
+      note = res.note;
+    }
+    if (source === 'wally') ast = parseSDJ(val);
+
+    document.querySelectorAll('.matrix-node').forEach(n => n.classList.remove('error-flash'));
+  } catch (e) {
+    document.getElementById(`node-${source}`).classList.add('error-flash');
+    setStatus(`Parse error in ${source.toUpperCase()}: ${e.message}`, true);
+    return;
+  }
+
+  currentAST = ast;
+  syncOtherNodes(source);
+  updateStats(ast);
+  fitPreview();
+  setStatus(note || `Synced ${ast.length} entit${ast.length === 1 ? 'y' : 'ies'} from ${source.toUpperCase()}.`);
+}
+
+function syncOtherNodes(skipSource = null) {
+  if (skipSource !== 'tuples') document.getElementById('txt-tuples').value = generateTuples(currentAST);
+  if (skipSource !== 'sdj') document.getElementById('txt-sdj').value = generateSDJ(currentAST);
+  if (skipSource !== 'json') document.getElementById('txt-json').value = generateJSON(currentAST);
+  if (skipSource !== 'wally') document.getElementById('txt-wally').value = generateWally(currentAST);
+}
+
+function reparseActive() {
+  if (document.getElementById(`txt-${lastSource}`).value.trim()) {
+    translateFrom(lastSource);
+  }
+}
+
+// --- INGESTION PARSERS ---
+
+function parseTuples(txt) {
+  const blocks = txt.trim().split(/\n\s*\n/);
+  const entities = [];
+
+  blocks.forEach(block => {
+    const cleaned = block.replace(/[()]/g, ' ');
+    const tokens = cleaned.trim().split(/[\s,]+/);
+    const coords = [];
+    tokens.forEach(t => {
+      const n = parseFloat(t);
+      if (!isNaN(n)) coords.push(n);
+    });
+    if (coords.length >= 2) {
+      entities.push({ type: "LINE", coords, thick: 0, text: "" });
+    }
+  });
+
+  if (entities.length === 0) throw new Error("No valid numeric coordinates found.");
+  return entities;
+}
+
+function parseSDJ(txt) {
+  const tokenRegex = /"([^"]+)"|(\S+)/g;
+  let match;
+  const tokens = [];
+  while ((match = tokenRegex.exec(txt)) !== null) {
+    tokens.push(match[1] || match[2]);
+  }
+
+  const entities = [];
+  let currentEntity = null;
+
+  for (let i = 0; i < tokens.length; i++) {
+    const token = tokens[i];
+    if (token.startsWith('[') && token.endsWith(']')) {
+      if (currentEntity && currentEntity.coords.length > 0) entities.push(currentEntity);
+      const cleanType = token.slice(1, -1).trim().toUpperCase() || "LINE";
+      currentEntity = { type: cleanType, coords: [], thick: 0, text: "" };
+    } else if (token.startsWith('T:')) {
+      if (currentEntity) currentEntity.thick = parseFloat(token.substring(2)) || 0;
+    } else if (currentEntity && currentEntity.type === 'TEXT' && isNaN(parseFloat(token))) {
+      currentEntity.text = token;
+    } else if (currentEntity) {
+      const parsedNum = parseFloat(token);
+      if (!isNaN(parsedNum)) currentEntity.coords.push(parsedNum);
+    } else {
+      const parsedNum = parseFloat(token);
+      if (!isNaN(parsedNum)) {
+        currentEntity = { type: "LINE", coords: [parsedNum], thick: 0, text: "" };
+      }
+    }
+  }
+  if (currentEntity && currentEntity.coords.length > 0) entities.push(currentEntity);
+  if (entities.length === 0) throw new Error("No valid entities parsed.");
+  return entities;
+}
+
+function parseJSON(txt) {
+  let raw = JSON.parse(txt);
+  if (raw && !Array.isArray(raw) && Array.isArray(raw.entities)) {
+    raw = raw.entities;
+  }
+  if (!Array.isArray(raw)) throw new Error("Expected a JSON array of entities.");
+
+  let skippedHeaders = 0;
+  const validItems = [];
+
+  raw.forEach(item => {
+    if (!item || !Array.isArray(item.coords)) return;
+    const hasInvalid = item.coords.some(v => v === null || typeof v !== 'number' || Number.isNaN(v));
+    if (hasInvalid || item.coords.length === 0) {
+      skippedHeaders++;
+      return;
+    }
+    const type = (item.type && item.type.trim()) ? item.type.trim().toUpperCase() : "LINE";
+    validItems.push({
+      type,
+      coords: item.coords.slice(),
+      thick: Number(item.thick) || 0,
+      text: item.text || ""
+    });
+  });
+
+  const allTwoCoordLines = validItems.length >= 2 &&
+    validItems.every(it => it.type === "LINE" && it.coords.length === 2);
+
+  let ast = [];
+  let pairedNote = "";
+
+  if (allTwoCoordLines) {
+    const pairMode = document.getElementById('pair-mode').value;
+    if (pairMode === 'segments') {
+      for (let i = 0; i < validItems.length; i += 2) {
+        if (validItems[i + 1]) {
+          ast.push({
+            type: "LINE",
+            coords: [...validItems[i].coords, ...validItems[i + 1].coords],
+            thick: validItems[i].thick,
+            text: validItems[i].text
+          });
+        }
+      }
+      pairedNote = `Paired ${validItems.length} vertices into ${ast.length} segments`;
+    } else {
+      const merged = [];
+      validItems.forEach(it => merged.push(...it.coords));
+      ast.push({ type: "LINE", coords: merged, thick: validItems[0].thick, text: "" });
+      pairedNote = `Merged ${validItems.length} vertices into 1 polyline`;
+    }
+  } else {
+    ast = validItems;
+  }
+
+  const notes = [];
+  if (skippedHeaders > 0) notes.push(`stripped ${skippedHeaders} header row(s)`);
+  if (pairedNote) notes.push(pairedNote);
+
+  return {
+    ast,
+    note: notes.length ? `JSON Auto-Cleaned: ${notes.join("; ")}.` : ""
+  };
+}
+
+// --- OUTBOUND GENERATORS ---
+
+function generateTuples(ast) {
+  return ast.map(ent => {
+    if (ent.type === "CIRCLE" && ent.coords.length >= 3) {
+      return `${ent.coords[0].toFixed(4)} ${ent.coords[1].toFixed(4)} ${ent.coords[2].toFixed(4)}`;
+    }
+    const lines = [];
+    for (let i = 0; i < ent.coords.length; i += 2) {
+      if (ent.coords[i] !== undefined && ent.coords[i + 1] !== undefined) {
+        lines.push(`${ent.coords[i].toFixed(4)} ${ent.coords[i + 1].toFixed(4)}`);
+      }
+    }
+    return lines.join("\n");
+  }).join("\n\n").trim();
+}
+
+function generateSDJ(ast) {
+  return ast.map(ent => {
+    let part = `[${ent.type || "LINE"}] `;
+    if (ent.thick) part += `T:${ent.thick} `;
+    if (ent.text) part += `"${ent.text}" `;
+    part += ent.coords.map(fmtNum).join(" ");
+    return part;
+  }).join(" ").trim();
+}
+
+function generateJSON(ast) {
+  return JSON.stringify(ast, null, 2);
+}
+
+function generateWally(ast) {
+  return ast.map(ent => {
+    let block = `[${ent.type || "LINE"}]\n`;
+    if (ent.thick) block += `T:${ent.thick}\n`;
+    if (ent.text) block += `"${ent.text}"\n`;
+    if (ent.type === "CIRCLE" && ent.coords.length >= 3) {
+      block += `${ent.coords[0].toFixed(4)} ${ent.coords[1].toFixed(4)} ${ent.coords[2].toFixed(4)}`;
+      return block;
+    }
+    const lines = [];
+    for (let i = 0; i < ent.coords.length; i += 2) {
+      if (ent.coords[i] !== undefined && ent.coords[i + 1] !== undefined) {
+        lines.push(`${ent.coords[i].toFixed(4)} ${ent.coords[i + 1].toFixed(4)}`);
+      }
+    }
+    return block + lines.join("\n");
+  }).join("\n\n").trim();
+}
+
+function generateCLI(ast) {
+  const cmds = [];
+  ast.forEach(ent => {
+    const c = ent.coords;
+    if (ent.type === "CIRCLE" && c.length >= 3) {
+      cmds.push(`CIRCLE ${fmtNum(c[0])},${fmtNum(c[1])} ${fmtNum(c[2])}`);
+    } else if (ent.type === "ARC" && c.length >= 5) {
+      cmds.push(`ARC ${fmtNum(c[0])},${fmtNum(c[1])} ${fmtNum(c[2])} ${fmtNum(c[3])} ${fmtNum(c[4])}`);
+    } else if (ent.type === "TEXT" && c.length >= 2) {
+      cmds.push(`TEXT ${fmtNum(c[0])},${fmtNum(c[1])} "${ent.text || ""}"`);
+    } else {
+      for (let i = 0; i < c.length - 2; i += 2) {
+        cmds.push(`LINE ${fmtNum(c[i])},${fmtNum(c[i + 1])} ${fmtNum(c[i + 2])},${fmtNum(c[i + 3])}`);
+      }
+    }
+  });
+  return cmds.join("\n");
+}
+
+function generateDXF(ast) {
+  const out = [
+    "0", "SECTION",
+    "2", "HEADER",
+    "9", "$ACADVER", "1", "AC1009",
+    "0", "ENDSEC",
+    "0", "SECTION",
+    "2", "ENTITIES"
+  ];
+
+  ast.forEach(ent => {
+    const c = ent.coords;
+    if (ent.type === "CIRCLE" && c.length >= 3) {
+      out.push("0", "CIRCLE", "8", "0", "10", fmtNum(c[0]), "20", fmtNum(c[1]), "30", "0", "40", fmtNum(c[2]));
+    } else if (ent.type === "ARC" && c.length >= 5) {
+      out.push("0", "ARC", "8", "0", "10", fmtNum(c[0]), "20", fmtNum(c[1]), "30", "0", "40", fmtNum(c[2]), "50", fmtNum(c[3]), "51", fmtNum(c[4]));
+    } else if (ent.type === "TEXT" && c.length >= 2) {
+      out.push("0", "TEXT", "8", "0", "10", fmtNum(c[0]), "20", fmtNum(c[1]), "30", "0", "40", "0.25", "1", ent.text || "");
+    } else {
+      for (let i = 0; i < c.length - 2; i += 2) {
+        out.push(
+          "0", "LINE", "8", "0",
+          "10", fmtNum(c[i]), "20", fmtNum(c[i + 1]), "30", "0",
+          "11", fmtNum(c[i + 2]), "21", fmtNum(c[i + 3]), "31", "0"
+        );
+      }
+    }
+  });
+
+  out.push("0", "ENDSEC", "0", "EOF");
+  return out.join("\n");
+}
+
+function parseDXF(txt) {
+  const lines = txt.split(/\r?\n/).map(l => l.trim());
+  const entities = [];
+  let inEntities = false;
+  let cur = null;
+
+  for (let i = 0; i < lines.length - 1; i += 2) {
+    const code = parseInt(lines[i], 10);
+    const val = lines[i + 1];
+    if (code === 2 && val === "ENTITIES") { inEntities = true; continue; }
+    if (code === 0 && val === "ENDSEC" && inEntities) break;
+    if (!inEntities) continue;
+
+    if (code === 0) {
+      if (cur) entities.push(cur);
+      cur = { rawType: val, data: {}, polyPts: [] };
+    } else if (cur) {
+      if (cur.rawType === "LWPOLYLINE" && code === 10) {
+        cur.polyPts.push([parseFloat(val), 0]);
+      } else if (cur.rawType === "LWPOLYLINE" && code === 20 && cur.polyPts.length) {
+        cur.polyPts[cur.polyPts.length - 1][1] = parseFloat(val);
+      } else {
+        cur.data[code] = val;
+      }
+    }
+  }
+  if (cur) entities.push(cur);
+
+  const ast = [];
+  entities.forEach(e => {
+    const d = e.data;
+    if (e.rawType === "LINE") {
+      ast.push({ type: "LINE", coords: [parseFloat(d[10])||0, parseFloat(d[20])||0, parseFloat(d[11])||0, parseFloat(d[21])||0], thick: 0, text: "" });
+    } else if (e.rawType === "CIRCLE") {
+      ast.push({ type: "CIRCLE", coords: [parseFloat(d[10])||0, parseFloat(d[20])||0, parseFloat(d[40])||0], thick: 0, text: "" });
+    } else if (e.rawType === "ARC") {
+      ast.push({ type: "ARC", coords: [parseFloat(d[10])||0, parseFloat(d[20])||0, parseFloat(d[40])||0, parseFloat(d[50])||0, parseFloat(d[51])||0], thick: 0, text: "" });
+    } else if (e.rawType === "LWPOLYLINE" && e.polyPts.length >= 2) {
+      const flat = [];
+      e.polyPts.forEach(p => flat.push(p[0], p[1]));
+      ast.push({ type: "LINE", coords: flat, thick: 0, text: "" });
+    } else if (e.rawType === "TEXT") {
+      ast.push({ type: "TEXT", coords: [parseFloat(d[10])||0, parseFloat(d[20])||0], thick: 0, text: d[1] || "" });
+    }
+  });
+  return ast;
+}
+
+// --- 2D PIVOT TRANSFORMATIONS ---
+
+function getBounds(ast) {
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  let segCount = 0;
+
+  ast.forEach(ent => {
+    const c = ent.coords;
+    if (ent.type === "CIRCLE" || ent.type === "ARC") {
+      const cx = c[0] || 0, cy = c[1] || 0, r = Math.abs(c[2] || 0);
+      minX = Math.min(minX, cx - r); maxX = Math.max(maxX, cx + r);
+      minY = Math.min(minY, cy - r); maxY = Math.max(maxY, cy + r);
+    } else {
+      for (let i = 0; i < c.length; i += 2) {
+        if (c[i] !== undefined && c[i + 1] !== undefined) {
+          minX = Math.min(minX, c[i]); maxX = Math.max(maxX, c[i]);
+          minY = Math.min(minY, c[i + 1]); maxY = Math.max(maxY, c[i + 1]);
+        }
+      }
+      if (c.length >= 4) segCount += Math.floor((c.length - 2) / 2);
+    }
+  });
+
+  return { minX, minY, maxX, maxY, segCount };
+}
+
+function updateStats(ast) {
+  const readout = document.getElementById('bounds-readout');
+  if (!ast.length) {
+    readout.textContent = "Entities: 0 | Segments: 0 | Bounds: —";
+    return;
+  }
+  const b = getBounds(ast);
+  const w = fmtNum(b.maxX - b.minX);
+  const h = fmtNum(b.maxY - b.minY);
+  readout.textContent = `Entities: ${ast.length} | Segments: ${b.segCount} | Bounds: (${fmtNum(b.minX)}, ${fmtNum(b.minY)}) → (${fmtNum(b.maxX)}, ${fmtNum(b.maxY)}) [${w} × ${h}]`;
+}
+
+function setCenterPivot() {
+  if (!currentAST.length) return;
+  const b = getBounds(currentAST);
+  document.getElementById('piv-x').value = fmtNum((b.minX + b.maxX) / 2);
+  document.getElementById('piv-y').value = fmtNum((b.minY + b.maxY) / 2);
+  drawPreview();
+  setStatus("Pivot set to geometry bounding-box center.");
+}
+
+function transformPt(x, y, px, py, scale, cosA, sinA, dx, dy) {
+  const vx = (x - px) * scale;
+  const vy = (y - py) * scale;
+  const rx = vx * cosA - vy * sinA;
+  const ry = vx * sinA + vy * cosA;
+  return [rx + px + dx, ry + py + dy];
+}
+
+function applyTransform() {
+  if (!currentAST.length) return;
+  const px = parseFloat(document.getElementById('piv-x').value) || 0;
+  const py = parseFloat(document.getElementById('piv-y').value) || 0;
+  const dx = parseFloat(document.getElementById('tr-dx').value) || 0;
+  const dy = parseFloat(document.getElementById('tr-dy').value) || 0;
+  const rot = parseFloat(document.getElementById('tr-rot').value) || 0;
+  const scale = parseFloat(document.getElementById('tr-scale').value) || 1;
+
+  const rad = rot * Math.PI / 180;
+  const cosA = Math.cos(rad);
+  const sinA = Math.sin(rad);
+
+  currentAST = currentAST.map(ent => {
+    const c = ent.coords.slice();
+    if ((ent.type === "CIRCLE" || ent.type === "ARC") && c.length >= 3) {
+      const [nx, ny] = transformPt(c[0], c[1], px, py, scale, cosA, sinA, dx, dy);
+      c[0] = nx; c[1] = ny; c[2] = c[2] * scale;
+      if (ent.type === "ARC" && c.length >= 5) {
+        c[3] = (c[3] + rot) % 360;
+        c[4] = (c[4] + rot) % 360;
+      }
+    } else {
+      for (let i = 0; i < c.length; i += 2) {
+        if (c[i] !== undefined && c[i + 1] !== undefined) {
+          const [nx, ny] = transformPt(c[i], c[i + 1], px, py, scale, cosA, sinA, dx, dy);
+          c[i] = nx; c[i + 1] = ny;
+        }
+      }
+    }
+    return { ...ent, coords: c };
+  });
+
+  syncOtherNodes(null);
+  updateStats(currentAST);
+  drawPreview();
+  setStatus(`Applied transform (ΔX:${dx}, ΔY:${dy}, Rot:${rot}°, Scale:${scale}) around (${px}, ${py}).`);
+}
+
+function mirrorAST(axis) {
+  if (!currentAST.length) return;
+  const px = parseFloat(document.getElementById('piv-x').value) || 0;
+  const py = parseFloat(document.getElementById('piv-y').value) || 0;
+
+  currentAST = currentAST.map(ent => {
+    const c = ent.coords.slice();
+    const limit = (ent.type === "CIRCLE" || ent.type === "ARC") ? 2 : c.length;
+    for (let i = 0; i < limit; i += 2) {
+      if (axis === 'x') c[i] = 2 * px - c[i];
+      if (axis === 'y') c[i + 1] = 2 * py - c[i + 1];
+    }
+    return { ...ent, coords: c };
+  });
+
+  syncOtherNodes(null);
+  updateStats(currentAST);
+  drawPreview();
+  setStatus(`Mirrored across ${axis.toUpperCase()} = ${axis === 'x' ? px : py}.`);
+}
+
+// --- LIVE 2D PREVIEW RENDERER & INTERACTION ---
+
+function worldToScreen(wx, wy, w, h) {
+  return [
+    w / 2 + (wx - cam.cx) * cam.zoom,
+    h / 2 - (wy - cam.cy) * cam.zoom
+  ];
+}
+
+function screenToWorld(sx, sy, w, h) {
+  return [
+    cam.cx + (sx - w / 2) / cam.zoom,
+    cam.cy - (sy - h / 2) / cam.zoom
+  ];
+}
+
+function fitPreview() {
+  const wrap = document.getElementById('canvas-wrap');
+  const w = wrap.clientWidth || 320;
+  const h = wrap.clientHeight || 260;
+
+  if (!currentAST.length) {
+    cam.cx = 0;
+    cam.cy = 0;
+    cam.zoom = 10;
+    drawPreview();
+    return;
+  }
+
+  const b = getBounds(currentAST);
+  if (!Number.isFinite(b.minX)) {
+    drawPreview();
+    return;
+  }
+
+  const spanX = Math.max(b.maxX - b.minX, 1e-4);
+  const spanY = Math.max(b.maxY - b.minY, 1e-4);
+  cam.cx = (b.minX + b.maxX) / 2;
+  cam.cy = (b.minY + b.maxY) / 2;
+  cam.zoom = Math.min((w * 0.84) / spanX, (h * 0.84) / spanY);
+  drawPreview();
+}
+
+function toggleVertices() {
+  showVertices = !showVertices;
+  const btn = document.getElementById('btn-pts');
+  btn.classList.toggle('btn-active', showVertices);
+  btn.classList.toggle('btn-secondary', !showVertices);
+  drawPreview();
+}
+
+function drawPreview() {
+  const wrap = document.getElementById('canvas-wrap');
+  const canvas = document.getElementById('preview-canvas');
+  const w = wrap.clientWidth;
+  const h = wrap.clientHeight;
+  if (!w || !h) return;
+
+  const dpr = window.devicePixelRatio || 1;
+  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+  }
+
+  const ctx = canvas.getContext('2d');
+  ctx.save();
+  ctx.scale(dpr, dpr);
+
+  // Background
+  ctx.fillStyle = '#070907';
+  ctx.fillRect(0, 0, w, h);
+
+  // Adaptive CAD Grid
+  const rawStep = 48 / cam.zoom;
+  const mag = Math.pow(10, Math.floor(Math.log10(rawStep)));
+  const norm = rawStep / mag;
+  const gridStep = (norm < 2 ? 1 : norm < 5 ? 2 : 5) * mag;
+
+  const [wLeft, wTop] = screenToWorld(0, 0, w, h);
+  const [wRight, wBottom] = screenToWorld(w, h, w, h);
+
+  ctx.strokeStyle = '#141d14';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  const startGX = Math.floor(wLeft / gridStep) * gridStep;
+  for (let gx = startGX; gx <= wRight; gx += gridStep) {
+    const [sx] = worldToScreen(gx, 0, w, h);
+    ctx.moveTo(sx, 0);
+    ctx.lineTo(sx, h);
+  }
+  const startGY = Math.floor(wBottom / gridStep) * gridStep;
+  for (let gy = startGY; gy <= wTop; gy += gridStep) {
+    const [, sy] = worldToScreen(0, gy, w, h);
+    ctx.moveTo(0, sy);
+    ctx.lineTo(w, sy);
+  }
+  ctx.stroke();
+
+  // World Origin Axes (X=0, Y=0)
+  const [ox, oy] = worldToScreen(0, 0, w, h);
+  ctx.lineWidth = 1;
+  if (oy >= 0 && oy <= h) {
+    ctx.strokeStyle = 'rgba(244, 67, 54, 0.45)';
+    ctx.beginPath();
+    ctx.moveTo(0, oy);
+    ctx.lineTo(w, oy);
+    ctx.stroke();
+  }
+  if (ox >= 0 && ox <= w) {
+    ctx.strokeStyle = 'rgba(76, 175, 80, 0.45)';
+    ctx.beginPath();
+    ctx.moveTo(ox, 0);
+    ctx.lineTo(ox, h);
+    ctx.stroke();
+  }
+
+  // Draw AST Geometry
+  currentAST.forEach(ent => {
+    const c = ent.coords;
+    ctx.strokeStyle = '#00ff00';
+    ctx.fillStyle = '#00ff00';
+    ctx.lineWidth = ent.thick > 0 ? Math.max(1.2, ent.thick * cam.zoom) : 1.35;
+
+    if (ent.type === 'CIRCLE' && c.length >= 3) {
+      const [sx, sy] = worldToScreen(c[0], c[1], w, h);
+      ctx.beginPath();
+      ctx.arc(sx, sy, Math.abs(c[2]) * cam.zoom, 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (ent.type === 'ARC' && c.length >= 5) {
+      const [sx, sy] = worldToScreen(c[0], c[1], w, h);
+      ctx.beginPath();
+      ctx.arc(sx, sy, Math.abs(c[2]) * cam.zoom, -c[3] * Math.PI / 180, -c[4] * Math.PI / 180, true);
+      ctx.stroke();
+    } else if (ent.type === 'TEXT' && c.length >= 2) {
+      const [sx, sy] = worldToScreen(c[0], c[1], w, h);
+      ctx.font = '11px "Courier New", monospace';
+      ctx.fillText(ent.text || '', sx, sy);
+    } else if (c.length >= 4) {
+      ctx.beginPath();
+      const [sx0, sy0] = worldToScreen(c[0], c[1], w, h);
+      ctx.moveTo(sx0, sy0);
+      for (let i = 2; i < c.length; i += 2) {
+        if (c[i] !== undefined && c[i + 1] !== undefined) {
+          const [sx, sy] = worldToScreen(c[i], c[i + 1], w, h);
+          ctx.lineTo(sx, sy);
+        }
+      }
+      ctx.stroke();
+
+      if (showVertices) {
+        ctx.fillStyle = '#80cbc4';
+        for (let i = 0; i < c.length; i += 2) {
+          const [vx, vy] = worldToScreen(c[i], c[i + 1], w, h);
+          ctx.fillRect(vx - 2, vy - 2, 4, 4);
+        }
+      }
+    } else if (c.length === 2) {
+      const [sx, sy] = worldToScreen(c[0], c[1], w, h);
+      ctx.fillRect(sx - 2.5, sy - 2.5, 5, 5);
+    }
+  });
+
+  // Draw Pivot Crosshair
+  const px = parseFloat(document.getElementById('piv-x').value) || 0;
+  const py = parseFloat(document.getElementById('piv-y').value) || 0;
+  const [spx, spy] = worldToScreen(px, py, w, h);
+
+  // Full-pane dashed alignment lines through pivot
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255, 152, 0, 0.35)';
+  ctx.lineWidth = 1;
+  ctx.setLineDash([4, 4]);
+  ctx.beginPath();
+  ctx.moveTo(0, spy);
+  ctx.lineTo(w, spy);
+  ctx.moveTo(spx, 0);
+  ctx.lineTo(spx, h);
+  ctx.stroke();
+  ctx.restore();
+
+  // Solid amber target reticle at pivot point
+  ctx.strokeStyle = '#ff9800';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.arc(spx, spy, 7, 0, Math.PI * 2);
+  ctx.moveTo(spx - 13, spy);
+  ctx.lineTo(spx + 13, spy);
+  ctx.moveTo(spx, spy - 13);
+  ctx.lineTo(spx, spy + 13);
+  ctx.stroke();
+
+  ctx.fillStyle = '#ffab40';
+  ctx.font = 'bold 10px "Courier New", monospace';
+  ctx.fillText(`PIV(${fmtNum(px)}, ${fmtNum(py)})`, spx + 10, spy - 8);
+
+  document.getElementById('hud-zoom').textContent = `${Math.round(cam.zoom * 10)}%`;
+  ctx.restore();
+}
+
+// Mouse Wheel Zoom, Drag Pan, and Click-to-Set-Pivot
+(function initCanvasEvents() {
+  const wrap = document.getElementById('canvas-wrap');
+
+  wrap.addEventListener('wheel', e => {
+    e.preventDefault();
+    const rect = wrap.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const my = e.clientY - rect.top;
+    const [wxBefore, wyBefore] = screenToWorld(mx, my, wrap.clientWidth, wrap.clientHeight);
+
+    const factor = e.deltaY < 0 ? 1.18 : 1 / 1.18;
+    cam.zoom = Math.max(0.005, Math.min(5000, cam.zoom * factor));
+
+    const [wxAfter, wyAfter] = screenToWorld(mx, my, wrap.clientWidth, wrap.clientHeight);
+    cam.cx += (wxBefore - wxAfter);
+    cam.cy += (wyBefore - wyAfter);
+    drawPreview();
+  }, { passive: false });
+
+  wrap.addEventListener('mousedown', e => {
+    if (e.button !== 0) return;
+    cam.isPanning = true;
+    cam.moved = false;
+    cam.startX = e.clientX;
+    cam.startY = e.clientY;
+    cam.startCx = cam.cx;
+    cam.startCy = cam.cy;
+  });
+
+  window.addEventListener('mousemove', e => {
+    const rect = wrap.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const my = e.clientY - rect.top;
+
+    if (mx >= 0 && mx <= wrap.clientWidth && my >= 0 && my <= wrap.clientHeight) {
+      const [wx, wy] = screenToWorld(mx, my, wrap.clientWidth, wrap.clientHeight);
+      document.getElementById('hud-cursor').textContent = `X: ${wx.toFixed(4)}  Y: ${wy.toFixed(4)}`;
+    }
+
+    if (!cam.isPanning) return;
+    const dxPx = e.clientX - cam.startX;
+    const dyPx = e.clientY - cam.startY;
+    if (Math.hypot(dxPx, dyPx) > 4) cam.moved = true;
+    if (cam.moved) {
+      cam.cx = cam.startCx - dxPx / cam.zoom;
+      cam.cy = cam.startCy + dyPx / cam.zoom;
+      drawPreview();
+    }
+  });
+
+  window.addEventListener('mouseup', e => {
+    if (!cam.isPanning) return;
+    cam.isPanning = false;
+    if (!cam.moved) {
+      const rect = wrap.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      if (mx >= 0 && mx <= wrap.clientWidth && my >= 0 && my <= wrap.clientHeight) {
+        const [wx, wy] = screenToWorld(mx, my, wrap.clientWidth, wrap.clientHeight);
+        document.getElementById('piv-x').value = fmtNum(wx);
+        document.getElementById('piv-y').value = fmtNum(wy);
+        drawPreview();
+        setStatus(`Pivot placed at (${fmtNum(wx)}, ${fmtNum(wy)}).`);
+      }
+    }
+  });
+
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(() => drawPreview()).observe(wrap);
+  }
+  window.addEventListener('load', fitPreview);
+})();
+
+// --- FILE I/O & CLIPBOARD ---
+
+function handleFileUpload(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const content = e.target.result;
+    const name = file.name.toLowerCase();
+    if (name.endsWith('.dxf')) {
+      currentAST = parseDXF(content);
+      syncOtherNodes(null);
+      updateStats(currentAST);
+      fitPreview();
+      setStatus(`Imported ${currentAST.length} entities from ${file.name}.`);
+    } else if (name.endsWith('.json')) {
+      document.getElementById('txt-json').value = content;
+      translateFrom('json');
+    } else if (name.endsWith('.wally')) {
+      document.getElementById('txt-wally').value = content;
+      translateFrom('wally');
+    } else {
+      document.getElementById('txt-tuples').value = content;
+      translateFrom('tuples');
+    }
+  };
+  reader.readAsText(file);
+  ev.target.value = "";
+}
+
+function exportFile(ext) {
+  if (!currentAST.length) {
+    setStatus("Nothing to export.", true);
+    return;
+  }
+  const content = ext === 'dxf' ? generateDXF(currentAST) : generateWally(currentAST);
+  const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `wallycad-utm.${ext}`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  setStatus(`Downloaded wallycad-utm.${ext}.`);
+}
+
+function copyCLI(btn) {
+  if (!currentAST.length) return;
+  navigator.clipboard.writeText(generateCLI(currentAST)).then(() => {
+    const orig = btn.innerText;
+    btn.innerText = "COPIED CLI!";
+    setTimeout(() => btn.innerText = orig, 1500);
+  });
+}
+
+function copyToClipboard(id, btn) {
+  const txt = document.getElementById(id).value;
+  navigator.clipboard.writeText(txt).then(() => {
+    const orig = btn.innerText;
+    btn.innerText = "COPIED!";
+    setTimeout(() => btn.innerText = orig, 1500);
+  });
+}
+
+function clearAll() {
+  currentAST = [];
+  ['txt-tuples', 'txt-sdj', 'txt-json', 'txt-wally'].forEach(id => {
+    document.getElementById(id).value = "";
+  });
+  document.querySelectorAll('.matrix-node').forEach(n => n.classList.remove('error-flash'));
+  updateStats([]);
+  fitPreview();
+  setStatus("Cleared.");
+}
+</script>
+</body>
+</html>
+ Translation Matrix (/utm)</title>
   <style>
     :root {
       --bg: #111315;
