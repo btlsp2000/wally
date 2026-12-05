@@ -1,211 +1,251 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>S2 | Master Viewport</title>
-    <style>
-        /* =========================================
-           S2 MASTER VIEWPORT | IPAD OPTIMIZED
-           ========================================= */
-        body {
-            background-color: #121212;
-            color: #00ff00;
-            margin: 0;
-            padding: 0;
-            height: 100vh;
-            width: 100vw;
-            display: flex;
-            flex-direction: column;
-            font-family: 'Courier New', Courier, monospace;
-            overflow: hidden;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>WallyCAD | S2 Master Viewport (/router + /v17)</title>
+<style>
+  :root {
+    --bg: #121212;
+    --bar: #1e1e1e;
+    --panel: #181818;
+    --border: #333;
+    --accent: #61afef;
+    --ok: #10b981;
+    --text: #eee;
+    --muted: #888;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Consolas', 'Courier New', monospace;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
 
-        /* --- THE DASHBOARD (Control Deck) --- */
-        #control-deck {
-            height: 55px;
-            background-color: #1a1a1a;
-            border-bottom: 2px solid #4CAF50;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0 15px;
-            box-sizing: border-box;
-        }
+  /* Top Master Bar */
+  header {
+    height: 38px;
+    background: var(--bar);
+    border-bottom: 1px solid var(--border);
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .brand {
+    font-weight: bold;
+    font-size: 13px;
+    color: var(--accent);
+    letter-spacing: 1px;
+    white-space: nowrap;
+  }
+  .bar-controls {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
 
-        .controls {
-            display: flex;
-            gap: 8px;
-            align-items: center;
-        }
+  button {
+    background: #2c2c2c;
+    color: var(--text);
+    border: 1px solid #444;
+    padding: 4px 8px;
+    font-family: inherit;
+    font-size: 11px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  button:hover { border-color: var(--accent); background: #383838; }
+  button.btn-ok { background: var(--ok); color: #000; font-weight: bold; border-color: var(--ok); }
 
-        .controls label {
-            font-weight: bold;
-            color: #4CAF50;
-            font-size: 14px;
-        }
+  /* Dual-Pane Split Workspace */
+  .workspace {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+    width: 100%;
+    overflow: hidden;
+  }
+  .pane {
+    display: flex;
+    flex-direction: column;
+    min-width: 180px;
+    min-height: 0;
+    background: var(--panel);
+  }
+  #left-pane { flex: 0 0 42%; }
+  #right-pane { flex: 1; }
 
-        /* iPad Touch Optimization (16px minimum to stop auto-zoom) */
-        button, select, input {
-            font-size: 16px; 
-            padding: 6px 10px;
-            background-color: #2d2d2d;
-            color: #e0e0e0;
-            border: 1px solid #4CAF50;
-            border-radius: 4px;
-            font-family: inherit;
-        }
+  .pane-bar {
+    background: #252526;
+    border-bottom: 1px solid var(--border);
+    padding: 5px 8px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+  }
+  .pane-tag {
+    font-size: 11px;
+    font-weight: bold;
+    color: var(--ok);
+    margin-right: 4px;
+  }
+  .pane-bar input {
+    flex: 1;
+    min-width: 90px;
+    background: #111;
+    border: 1px solid #444;
+    color: var(--accent);
+    padding: 3px 6px;
+    font-family: inherit;
+    font-size: 11px;
+    outline: none;
+  }
+  .pane-bar a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 12px;
+    padding: 2px 5px;
+    border: 1px solid #333;
+  }
+  .pane-bar a:hover { color: var(--accent); border-color: var(--accent); }
 
-        input[type="text"] {
-            width: 140px;
-        }
+  iframe {
+    flex: 1;
+    width: 100%;
+    height: 100%;
+    border: none;
+    background: #121212;
+  }
 
-        button {
-            font-weight: bold;
-            cursor: pointer;
-            background-color: #4CAF50;
-            color: #000;
-        }
+  /* Draggable Splitter */
+  .resizer {
+    width: 6px;
+    background: #2a2a2a;
+    border-left: 1px solid #3a3a3a;
+    border-right: 1px solid #3a3a3a;
+    cursor: col-resize;
+    flex-shrink: 0;
+  }
+  .resizer:hover, .resizer.dragging { background: var(--accent); }
 
-        button:active {
-            background-color: #388E3C;
-        }
-
-        /* --- THE DUAL VIEWPORT --- */
-        #viewport {
-            display: flex;
-            flex-direction: row;
-            flex: 1;
-            width: 100%;
-        }
-
-        .pane {
-            flex: 1; /* 50/50 split by default */
-            height: 100%;
-            border: none;
-            background-color: #ffffff; /* Default white canvas for Wally */
-        }
-
-        /* --- THE SLIDER (Resizer) --- */
-        #resizer {
-            width: 20px; /* Wide touch target for iPad */
-            background-color: #1a1a1a;
-            cursor: col-resize;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-left: 1px solid #333;
-            border-right: 1px solid #333;
-            z-index: 10;
-            user-select: none; /* Prevents text highlighting while dragging */
-        }
-
-        #resizer::after {
-            content: "||";
-            color: #4CAF50;
-            font-size: 12px;
-            letter-spacing: -1px;
-        }
-
-        #resizer:active {
-            background-color: #4CAF50;
-        }
-    </style>
+  @media (max-width: 768px) {
+    .workspace { flex-direction: column; }
+    #left-pane { flex: 0 0 45%; min-width: 0; }
+    #right-pane { flex: 1; min-width: 0; }
+    .resizer { width: 100%; height: 6px; cursor: row-resize; }
+  }
+</style>
 </head>
 <body>
 
-    <div id="control-deck">
-        <div class="controls" id="left-controls">
-            <label>L:</label>
-            <select id="select-left">
-                <option value="/qc">QC (QuickClick)</option>
-                <option value="/">WAL (Engine)</option>
-                <option value="/wib">WIB (Archive)</option>
-                <option value="/router" selected>LNK (Router)</option>
-            </select>
-            <input type="text" id="custom-left" placeholder="Custom URL...">
-            <button onclick="executeVector('left')">GO</button>
-        </div>
+<header>
+  <span class="brand">S2 // MASTER VIEWPORT</span>
+  <div class="bar-controls">
+    <button onclick="setRatio(35)">35:65</button>
+    <button onclick="setRatio(50)">1:1</button>
+    <button onclick="setRatio(60)">3:2</button>
+    <button class="btn-ok" onclick="loadPane('left', '/router')">RESET /ROUTER</button>
+  </div>
+</header>
 
-        <div class="controls" id="right-controls">
-            <label>R:</label>
-            <select id="select-right">
-                <option value="/">WAL (Engine)</option>
-                <option value="/qc">QC (QuickClick)</option>
-                <option value="/wib">WIB (Archive)</option>
-                <option value="/router">LNK (Router)</option>
-            </select>
-            <input type="text" id="custom-right" placeholder="Custom URL...">
-            <button onclick="executeVector('right')">GO</button>
-        </div>
+<div class="workspace" id="workspace">
+  <!-- DEFAULT LEFT PANE: /router -->
+  <section class="pane" id="left-pane">
+    <div class="pane-bar">
+      <span class="pane-tag">L:</span>
+      <button onclick="loadPane('left', '/router')">/router</button>
+      <button onclick="loadPane('left', '/utm')">/utm</button>
+      <button onclick="loadPane('left', '/box')">/box</button>
+      <button onclick="loadPane('left', '/trans-rot')">/trans-rot</button>
+      <input type="text" id="left-url" value="/router" onkeydown="if(event.key==='Enter') loadPane('left', this.value)">
+      <button onclick="loadPane('left', document.getElementById('left-url').value)">GO</button>
+      <a id="left-ext" href="https://wallycad.com/router" target="_blank" title="Open in new tab">↗</a>
     </div>
+    <iframe id="left-frame" src="https://wallycad.com/router"></iframe>
+  </section>
 
-<div id="viewport">
-    <iframe id="pane-left" class="pane" src="/qc" allow="clipboard-read; clipboard-write; downloads"></iframe>
-    <div id="resizer"></div>
-    <iframe id="pane-right" class="pane" src="/" allow="clipboard-read; clipboard-write; downloads"></iframe>
+  <div class="resizer" id="resizer"></div>
+
+  <!-- DEFAULT RIGHT PANE: /v17 -->
+  <section class="pane" id="right-pane">
+    <div class="pane-bar">
+      <span class="pane-tag" style="color:var(--accent);">R:</span>
+      <button onclick="loadPane('right', '/v17')">/v17</button>
+      <button onclick="loadPane('right', '/utm')">/utm</button>
+      <button onclick="loadPane('right', '/new')">/new</button>
+      <input type="text" id="right-url" value="/v17" onkeydown="if(event.key==='Enter') loadPane('right', this.value)">
+      <button onclick="loadPane('right', document.getElementById('right-url').value)">GO</button>
+      <a id="right-ext" href="https://wallycad.com/v17" target="_blank" title="Open in new tab">↗</a>
+    </div>
+    <iframe id="right-frame" src="https://wallycad.com/v17"></iframe>
+  </section>
 </div>
 
-    <script>
-        // --- 1. URL ROUTING LOGIC ---
-        function executeVector(side) {
-            const iframe = document.getElementById(`pane-${side}`);
-            const presetUrl = document.getElementById(`select-${side}`).value;
-            const customUrl = document.getElementById(`custom-${side}`).value;
-            
-            // Execute custom URL if entered, otherwise use dropdown
-            let finalUrl = customUrl ? customUrl : presetUrl;
-            
-            // Enforce https:// for external domains to prevent iframe routing errors
-            if (customUrl && !customUrl.startsWith('http') && !customUrl.startsWith('/')) {
-                finalUrl = 'https://' + customUrl;
-            }
-            
-            iframe.src = finalUrl;
-            document.getElementById(`custom-${side}`).value = ""; // Clear input
-        }
+<script>
+const ORIGIN = 'https://wallycad.com';
 
-        // --- 2. SLIDER LOGIC ---
-        const resizer = document.getElementById('resizer');
-        const leftPane = document.getElementById('pane-left');
-        const rightPane = document.getElementById('pane-right');
-        const viewport = document.getElementById('viewport');
+function resolveRoute(raw) {
+  const val = String(raw || '').trim() || '/router';
+  if (val.startsWith('http://') || val.startsWith('https://')) return val;
+  return ORIGIN + (val.startsWith('/') ? val : '/' + val);
+}
 
-        let isResizing = false;
+function loadPane(side, route) {
+  const fullUrl = resolveRoute(route);
+  document.getElementById(`${side}-url`).value = route;
+  document.getElementById(`${side}-frame`).src = fullUrl;
+  document.getElementById(`${side}-ext`).href = fullUrl;
+}
 
-        function startResize(e) {
-            isResizing = true;
-            leftPane.style.pointerEvents = 'none';
-            rightPane.style.pointerEvents = 'none';
-        }
+function setRatio(pct) {
+  document.getElementById('left-pane').style.flexBasis = `${pct}%`;
+}
 
-        function resize(e) {
-            if (!isResizing) return;
-            let clientX = e.type.includes('mouse') ? e.clientX : e.touches[0].clientX;
-            let newLeftWidth = (clientX / viewport.getBoundingClientRect().width) * 100;
-            
-            if (newLeftWidth > 10 && newLeftWidth < 90) {
-                leftPane.style.width = `${newLeftWidth}%`;
-                leftPane.style.flex = 'none';
-                rightPane.style.flex = '1';
-            }
-        }
+// Drag resizer with iframe pointer-events guard
+(function initResizer() {
+  const resizer = document.getElementById('resizer');
+  const workspace = document.getElementById('workspace');
+  const leftPane = document.getElementById('left-pane');
+  const frames = document.querySelectorAll('iframe');
 
-        function stopResize() {
-            if (isResizing) {
-                isResizing = false;
-                leftPane.style.pointerEvents = 'auto';
-                rightPane.style.pointerEvents = 'auto';
-            }
-        }
+  resizer.addEventListener('mousedown', e => {
+    e.preventDefault();
+    resizer.classList.add('dragging');
+    frames.forEach(f => f.style.pointerEvents = 'none');
 
-        // Attach listeners
-        resizer.addEventListener('mousedown', startResize);
-        resizer.addEventListener('touchstart', startResize, { passive: true });
-        window.addEventListener('mousemove', resize);
-        window.addEventListener('touchmove', resize, { passive: true });
-        window.addEventListener('mouseup', stopResize);
-        window.addEventListener('touchend', stopResize);
-    </script>
+    const isVertical = window.innerWidth <= 768;
+    const startPos = isVertical ? e.clientY : e.clientX;
+    const rect = leftPane.getBoundingClientRect();
+    const startSize = isVertical ? rect.height : rect.width;
+    const totalSize = isVertical ? workspace.offsetHeight : workspace.offsetWidth;
+
+    const onMove = ev => {
+      const curPos = isVertical ? ev.clientY : ev.clientX;
+      const pct = ((startSize + (curPos - startPos)) / totalSize) * 100;
+      leftPane.style.flexBasis = `${Math.max(15, Math.min(85, pct))}%`;
+    };
+
+    const onUp = () => {
+      resizer.classList.remove('dragging');
+      frames.forEach(f => f.style.pointerEvents = 'auto');
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', onUp);
+    };
+
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+  });
+})();
+</script>
 </body>
 </html>
