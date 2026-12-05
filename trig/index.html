@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>/trig — Interactive Quadrant &amp; Right Triangle Visualizer</title>
+  <style>
+    /* ==========================================================================
+       CAD / Technical Drafting Design Tokens & Reset
+       Zero external dependencies, responsive layout, clean contrast
+       ========================================================================== */
+    :root {
+      --bg-paper: #f6f4ee;
+      --bg-card: #fffdf9;
+      --bg-subtle: #edeae1;
+      --ink-primary: #182026;
+      --ink-secondary: #4a5761;
+      --ink-muted: #76848f;
+      --grid-minor: rgba(24, 32, 38, 0.055);
+      --grid-major: rgba(24, 32, 38, 0.13);
+      --axis-ink: #1e2932;
+
+      /* Technical drafting accent palette */
+      --accent-r: #b8332a;      /* Hypotenuse / Radius (crimson ink) */
+      --accent-x: #1d5d8c;      /* Horizontal leg x (blueprint blue) */
+      --accent-y: #1e7856;      /* Vertical leg y (drafting emerald) */
+      --accent-t: #b5651d;      /* Angle arc t (amber / ochre) */
+      --border-hairline: #d4cfc3;
+      --border-strong: #9ca5ad;
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --shadow-card: 0 2px 10px rgba(24, 32, 38, 0.06);
+      --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100vh;
+      background-color: var(--bg-paper);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Subtle drafting paper dot/line texture */
+    body {
+      background-image:
+        radial-gradient(circle at 1px 1px, rgba(24, 32, 38, 0.045) 1px, transparent 0);
+      background-size: 20px 20px;
+    }
+
+    .app-shell {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    @media (min-width: 640px) {
+      .app-shell {
+        padding: 24px;
+        gap: 20px;
+      }
+    }
+
+    /* Header bar */
+    .draft-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1.5px solid var(--border-strong);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    .brand-cmd {
+      font-family: var(--font-mono);
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 2px 9px;
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .draft-meta {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    /* Main responsive split grid */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (min-width: 960px) {
+      .workspace-grid {
+        grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.9fr);
+        gap: 20px;
+      }
+    }
+
+    /* Drafting card container */
+    .draft-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    .card-top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-hairline);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--ink-secondary);
+    }
+
+    .legend-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 600;
+    }
+
+    .swatch {
+      width: 11px;
+      height: 3px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    /* Canvas wrapper */
+    .canvas-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      min-height: 300px;
+      max-height: 620px;
+      background: var(--bg-paper);
+      touch-action: none; /* Prevent browser pan/scroll while dragging point */
+    }
+
+    canvas#trigCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+
+    canvas#trigCanvas.dragging {
+      cursor: grabbing;
+    }
+
+    .canvas-footer-hint {
+      padding: 8px 14px;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      border-top: 1px solid var(--border-hairline);
+      background: var(--bg-card);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    /* Right inspector column */
+    .inspector-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .section-label {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+    }
+
+    /* Mode toggle & presets */
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+    }
+
+    .seg-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: calc(var(--radius-sm) - 2px);
+      cursor: pointer;
+      transition: background-color 0.14s ease, color 0.14s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--ink-primary);
+      color: #fffdf9;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .preset-btn {
+      appearance: none;
+      background: var(--bg-paper);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      color: var(--ink-primary);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      padding: 6px 9px;
+      cursor: pointer;
+      transition: background-color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .preset-btn:hover {
+      background: var(--bg-subtle);
+      border-color: var(--ink-primary);
+    }
+
+    /* Input rows */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .param-box {
+      background: var(--bg-paper);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+
+    .param-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .param-name {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .param-num-wrap {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    input[type="number"] {
+      width: 84px;
+      padding: 5px 7px;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      color: var(--ink-primary);
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      text-align: right;
+    }
+
+    input[type="number"]:focus {
+      outline: 2px solid var(--accent-x);
+      outline-offset: 1px;
+    }
+
+    .unit-tag {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+      min-width: 24px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      margin: 2px 0 0;
+      accent-color: var(--ink-primary);
+      cursor: pointer;
+      height: 22px; /* Generous touch target */
+    }
+
+    /* Readout tables */
+    .readout-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (min-width: 480px) {
+      .readout-grid.three-col {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .metric-cell {
+      background: var(--bg-paper);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .metric-key {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--ink-secondary);
+    }
+
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+      word-break: break-word;
+    }
+
+    .metric-sub {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+    }
+
+    .status-note {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--accent-r);
+      min-height: 1.1em;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top CAD Header -->
+    <header class="draft-header">
+      <div class="brand-group">
+        <span class="brand-cmd">/trig</span>
+        <span class="brand-title">Quadrant &amp; Right Triangle Drafting Sheet</span>
+      </div>
+      <div class="draft-meta">FIG. 1 — (0,0) ORIGIN · CCW ANGLE t · (x, y) &amp; (r, t)</div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="workspace-grid">
+      <!-- Left: Interactive Drafting Canvas -->
+      <section class="draft-card" aria-label="Interactive trigonometry canvas">
+        <div class="card-top-bar">
+          <div class="legend-strip">
+            <span class="legend-item">
+              <span class="swatch" style="background: var(--accent-r);"></span>
+              r (hypotenuse)
+            </span>
+            <span class="legend-item">
+              <span class="swatch" style="background: var(--accent-x);"></span>
+              x (base)
+            </span>
+            <span class="legend-item">
+              <span class="swatch" style="background: var(--accent-y);"></span>
+              y (drop)
+            </span>
+            <span class="legend-item">
+              <span class="swatch" style="background: var(--accent-t);"></span>
+              t (angle)
+            </span>
+          </div>
+          <span id="quadrantBadge">Q-I (x &gt; 0, y &gt; 0)</span>
+        </div>
+
+        <div class="canvas-frame" id="canvasFrame">
+          <canvas id="trigCanvas"></canvas>
+        </div>
+
+        <div class="canvas-footer-hint">
+          <span>Drag the <strong>(x, y)</strong> handle directly on the canvas to adjust r and t.</span>
+          <span id="scaleReadout">Scale: 48 px / unit</span>
+        </div>
+      </section>
+
+      <!-- Right: Inputs & Live Readouts -->
+      <aside class="inspector-stack" aria-label="Parameters and trigonometric readouts">
+        <!-- Input Controls Card -->
+        <section class="draft-card">
+          <div class="card-top-bar">
+            <span>COORDINATE INPUT</span>
+            <span id="coordSummary">(3.00, 4.00)</span>
+          </div>
+          <div class="card-body">
+            <div class="toolbar-row">
+              <div class="segmented" role="group" aria-label="Coordinate input mode">
+                <button type="button" class="seg-btn active" id="modeCartesianBtn">Cartesian (x, y)</button>
+                <button type="button" class="seg-btn" id="modePolarBtn">Polar (r, t)</button>
+              </div>
+            </div>
+
+            <div>
+              <div class="section-label">Classic Triangles</div>
+              <div class="preset-row">
+                <button type="button" class="preset-btn" data-preset="3-4-5">3-4-5 (3, 4)</button>
+                <button type="button" class="preset-btn" data-preset="30-60-90">30° / π/6</button>
+                <button type="button" class="preset-btn" data-preset="45-45-90">45° / π/4</button>
+                <button type="button" class="preset-btn" data-preset="60-30-90">60° / π/3</button>
+              </div>
+            </div>
+
+            <!-- Cartesian Controls -->
+            <div id="cartesianControls" class="controls-grid">
+              <div class="param-box">
+                <div class="param-header">
+                  <label class="param-name" for="xNum" style="color: var(--accent-x);">x (horizontal leg)</label>
+                  <div class="param-num-wrap">
+                    <input type="number" id="xNum" step="0.1" min="-12" max="12" value="3" />
+                    <span class="unit-tag">u</span>
+                  </div>
+                </div>
+                <input type="range" id="xRange" step="0.05" min="-10" max="10" value="3" aria-label="x slider" />
+              </div>
+
+              <div class="param-box">
+                <div class="param-header">
+                  <label class="param-name" for="yNum" style="color: var(--accent-y);">y (vertical drop)</label>
+                  <div class="param-num-wrap">
+                    <input type="number" id="yNum" step="0.1" min="-12" max="12" value="4" />
+                    <span class="unit-tag">u</span>
+                  </div>
+                </div>
+                <input type="range" id="yRange" step="0.05" min="-10" max="10" value="4" aria-label="y slider" />
+              </div>
+            </div>
+
+            <!-- Polar Controls -->
+            <div id="polarControls" class="controls-grid" style="display: none;">
+              <div class="param-box">
+                <div class="param-header">
+                  <label class="param-name" for="rNum" style="color: var(--accent-r);">r (radius / hyp.)</label>
+                  <div class="param-num-wrap">
+                    <input type="number" id="rNum" step="0.1" min="0" max="14" value="5" />
+                    <span class="unit-tag">u</span>
+                  </div>
+                </div>
+                <input type="range" id="rRange" step="0.05" min="0" max="12" value="5" aria-label="r slider" />
+              </div>
+
+              <div class="param-box">
+                <div class="param-header">
+                  <label class="param-name" for="tDegNum" style="color: var(--accent-t);">t (angle CCW)</label>
+                  <div class="param-num-wrap">
+                    <input type="number" id="tDegNum" step="1" min="-360" max="360" value="53.13" />
+                    <span class="unit-tag">deg</span>
+                  </div>
+                </div>
+                <input type="range" id="tDegRange" step="0.5" min="-180" max="180" value="53.13" aria-label="Angle t in degrees slider" />
+              </div>
+            </div>
+
+            <div class="status-note" id="validationMsg" role="status" aria-live="polite"></div>
+          </div>
+        </section>
+
+        <!-- Angle & Coordinates Readout Card -->
+        <section class="draft-card">
+          <div class="card-top-bar">
+            <span>ANGLE &amp; TRIANGLE LEGS</span>
+            <span>RIGHT △ AT (x, 0)</span>
+          </div>
+          <div class="card-body">
+            <div class="readout-grid">
+              <div class="metric-cell">
+                <span class="metric-key" style="color: var(--accent-t);">t (degrees)</span>
+                <span class="metric-val" id="outTDeg">53.13°</span>
+                <span class="metric-sub" id="outTRad">0.9273 rad</span>
+              </div>
+              <div class="metric-cell">
+                <span class="metric-key" style="color: var(--accent-r);">r (hypotenuse)</span>
+                <span class="metric-val" id="outR">5.0000</span>
+                <span class="metric-sub">√(x² + y²)</span>
+              </div>
+              <div class="metric-cell">
+                <span class="metric-key" style="color: var(--accent-x);">x (base leg)</span>
+                <span class="metric-val" id="outX">3.0000</span>
+                <span class="metric-sub" id="outAbsX">|x| = 3.0000</span>
+              </div>
+              <div class="metric-cell">
+                <span class="metric-key" style="color: var(--accent-y);">y (drop leg)</span>
+                <span class="metric-val" id="outY">4.0000</span>
+                <span class="metric-sub" id="outAbsY">|y| = 4.0000</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Trig Ratios Readout Card -->
+        <section class="draft-card">
+          <div class="card-top-bar">
+            <span>TRIGONOMETRIC RATIOS</span>
+            <span>SOH · CAH · TOA</span>
+          </div>
+          <div class="card-body">
+            <div class="readout-grid three-col">
+              <div class="metric-cell">
+                <span class="metric-key">sin(t)</span>
+                <span class="metric-val" id="outSin">0.8000</span>
+                <span class="metric-sub">y / r</span>
+              </div>
+              <div class="metric-cell">
+                <span class="metric-key">cos(t)</span>
+                <span class="metric-val" id="outCos">0.6000</span>
+                <span class="metric-sub">x / r</span>
+              </div>
+              <div class="metric-cell">
+                <span class="metric-key">tan(t)</span>
+                <span class="metric-val" id="outTan">1.3333</span>
+                <span class="metric-sub">y / x</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ========================================================================
+         1. Application State
+         Matches the sketch: (0,0) origin near bottom-left, radius r to (x,y),
+         CCW arc t from positive x-axis to radius, vertical drop to (x,0).
+         ======================================================================== */
+      const state = {
+        x: 3.0,
+        y: 4.0,
+        mode: 'cartesian', // 'cartesian' | 'polar'
+        dragging: false
+      };
+
+      // Viewport / drafting transform state (updated on resize)
+      const view = {
+        width: 600,
+        height: 450,
+        dpr: 1,
+        scale: 48, // pixels per coordinate unit
+        originX: 90,
+        originY: 360
+      };
+
+      /* ========================================================================
+         2. DOM References
+         ======================================================================== */
+      const canvas = document.getElementById('trigCanvas');
+      const ctx = canvas.getContext('2d');
+      const canvasFrame = document.getElementById('canvasFrame');
+
+      const modeCartesianBtn = document.getElementById('modeCartesianBtn');
+      const modePolarBtn = document.getElementById('modePolarBtn');
+      const cartesianControls = document.getElementById('cartesianControls');
+      const polarControls = document.getElementById('polarControls');
+
+      const xNum = document.getElementById('xNum');
+      const xRange = document.getElementById('xRange');
+      const yNum = document.getElementById('yNum');
+      const yRange = document.getElementById('yRange');
+
+      const rNum = document.getElementById('rNum');
+      const rRange = document.getElementById('rRange');
+      const tDegNum = document.getElementById('tDegNum');
+      const tDegRange = document.getElementById('tDegRange');
+
+      const validationMsg = document.getElementById('validationMsg');
+      const coordSummary = document.getElementById('coordSummary');
+      const quadrantBadge = document.getElementById('quadrantBadge');
+      const scaleReadout = document.getElementById('scaleReadout');
+
+      const outTDeg = document.getElementById('outTDeg');
+      const outTRad = document.getElementById('outTRad');
+      const outR = document.getElementById('outR');
+      const outX = document.getElementById('outX');
+      const outY = document.getElementById('outY');
+      const outAbsX = document.getElementById('outAbsX');
+      const outAbsY = document.getElementById('outAbsY');
+      const outSin = document.getElementById('outSin');
+      const outCos = document.getElementById('outCos');
+      const outTan = document.getElementById('outTan');
+
+      /* ========================================================================
+         3. Math & Coordinate Conversion Helpers
+         ======================================================================== */
+      function clamp(val, min, max) {
+        return Math.min(max, Math.max(min, val));
+      }
+
+      function fmt(num, digits = 4) {
+        if (!Number.isFinite(num)) return 'undefined';
+        const clean = Math.abs(num) < 1e-12 ? 0 : num;
+        return clean.toFixed(digits);
+      }
+
+      function radToDeg(rad) {
+        return (rad * 180) / Math.PI;
+      }
+
+      function degToRad(deg) {
+        return (deg * Math.PI) / 180;
+      }
+
+      /**
+       * Computes polar & trigonometric quantities from current (x, y).
+       * Angle t is measured counter-clockwise from +x axis in [-180°, 180°]
+       * (also provides normalized [0°, 360°) helper if needed).
+       */
+      function computeMetrics(x, y) {
+        const r = Math.hypot(x, y);
+        const tRad = r > 1e-9 ? Math.atan2(y, x) : 0;
+        const tDeg = radToDeg(tRad);
+
+        let sinVal = 0;
+        let cosVal = 0;
+        let tanVal = null;
+
+        if (r > 1e-9) {
+          sinVal = y / r;
+          cosVal = x / r;
+        }
+
+        // tan(t) = y / x; undefined when |x| is effectively 0
+        if (Math.abs(x) > 1e-7) {
+          tanVal = y / x;
+        }
+
+        return { r, tRad, tDeg, sinVal, cosVal, tanVal };
+      }
+
+      function describeQuadrant(x, y) {
+        const eps = 1e-6;
+        const nearX0 = Math.abs(x) < eps;
+        const nearY0 = Math.abs(y) < eps;
+
+        if (nearX0 && nearY0) return 'Origin (0, 0)';
+        if (nearY0 && x > 0) return '+x Axis (t = 0°)';
+        if (nearY0 && x < 0) return '−x Axis (t = 180°)';
+        if (nearX0 && y > 0) return '+y Axis (t = 90°)';
+        if (nearX0 && y < 0) return '−y Axis (t = −90°)';
+        if (x > 0 && y > 0) return 'Q-I (x > 0, y > 0)';
+        if (x < 0 && y > 0) return 'Q-II (x < 0, y > 0)';
+        if (x < 0 && y < 0) return 'Q-III (x < 0, y < 0)';
+        return 'Q-IV (x > 0, y < 0)';
+      }
+
+      // World (math) -> Canvas (pixel)
+      function toCanvasX(wx) {
+        return view.originX + wx * view.scale;
+      }
+
+      // Canvas y goes downward, so math +y goes upward
+      function toCanvasY(wy) {
+        return view.originY - wy * view.scale;
+      }
+
+      // Canvas (pixel) -> World (math)
+      function toWorldX(cx) {
+        return (cx - view.originX) / view.scale;
+      }
+
+      function toWorldY(cy) {
+        return (view.originY - cy) / view.scale;
+      }
+
+      /* ========================================================================
+         4. State Synchronization & UI Updates
+         ======================================================================== */
+      function setValidation(msg = '') {
+        validationMsg.textContent = msg;
+      }
+
+      function setPoint(nx, ny, source = 'code') {
+        if (!Number.isFinite(nx) || !Number.isFinite(ny)) {
+          setValidation('Please enter valid finite numbers.');
+          return;
+        }
+
+        const clampedX = clamp(nx, -12, 12);
+        const clampedY = clamp(ny, -12, 12);
+
+        if (clampedX !== nx || clampedY !== ny) {
+          setValidation('Values clamped to drafting bounds [-12, 12].');
+        } else {
+          setValidation('');
+        }
+
+        state.x = clampedX;
+        state.y = clampedY;
+
+        syncInputs(source);
+        updateReadouts();
+        draw();
+      }
+
+      function syncInputs(source) {
+        const { r, tDeg } = computeMetrics(state.x, state.y);
+
+        if (source !== 'xNum') xNum.value = Number(state.x.toFixed(3));
+        if (source !== 'xRange') xRange.value = clamp(state.x, -10, 10);
+
+        if (source !== 'yNum') yNum.value = Number(state.y.toFixed(3));
+        if (source !== 'yRange') yRange.value = clamp(state.y, -10, 10);
+
+        if (source !== 'rNum') rNum.value = Number(r.toFixed(3));
+        if (source !== 'rRange') rRange.value = clamp(r, 0, 12);
+
+        if (source !== 'tDegNum') tDegNum.value = Number(tDeg.toFixed(2));
+        if (source !== 'tDegRange') tDegRange.value = clamp(tDeg, -180, 180);
+      }
+
+      function updateReadouts() {
+        const { r, tRad, tDeg, sinVal, cosVal, tanVal } = computeMetrics(state.x, state.y);
+
+        coordSummary.textContent = `(${fmt(state.x, 2)}, ${fmt(state.y, 2)})`;
+        quadrantBadge.textContent = describeQuadrant(state.x, state.y);
+
+        outTDeg.textContent = `${fmt(tDeg, 2)}°`;
+        outTRad.textContent = `${fmt(tRad, 4)} rad`;
+
+        outR.textContent = fmt(r, 4);
+        outX.textContent = fmt(state.x, 4);
+        outY.textContent = fmt(state.y, 4);
+        outAbsX.textContent = `|x| = ${fmt(Math.abs(state.x), 4)}`;
+        outAbsY.textContent = `|y| = ${fmt(Math.abs(state.y), 4)}`;
+
+        outSin.textContent = fmt(sinVal, 4);
+        outCos.textContent = fmt(cosVal, 4);
+        outTan.textContent = tanVal === null ? 'undef (x=0)' : fmt(tanVal, 4);
+      }
+
+      function setMode(newMode) {
+        state.mode = newMode;
+        const isCart = newMode === 'cartesian';
+        modeCartesianBtn.classList.toggle('active', isCart);
+        modePolarBtn.classList.toggle('active', !isCart);
+        cartesianControls.style.display = isCart ? 'grid' : 'none';
+        polarControls.style.display = isCart ? 'none' : 'grid';
+        syncInputs('mode');
+      }
+
+      /* ========================================================================
+         5. Responsive Canvas Sizing & Drafting Geometry
+         ======================================================================== */
+      function resizeCanvas() {
+        try {
+          const rect = canvasFrame.getBoundingClientRect();
+          const w = Math.max(280, Math.floor(rect.width));
+          const h = Math.max(240, Math.floor(rect.height));
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+          view.width = w;
+          view.height = h;
+          view.dpr = dpr;
+
+          canvas.width = Math.floor(w * dpr);
+          canvas.height = Math.floor(h * dpr);
+
+          // Choose a clean drafting scale that fits ~7.5 units vertically & ~10 units horizontally
+          const scaleByH = (h * 0.72) / 6.5;
+          const scaleByW = (w * 0.78) / 8.5;
+          view.scale = clamp(Math.round(Math.min(scaleByH, scaleByW)), 28, 72);
+
+          // Place origin (0, 0) near bottom-left matching the handwritten sketch,
+          // while still leaving room for negative x/y if dragged into other quadrants.
+          view.originX = Math.round(clamp(w * 0.22, 68, w * 0.45));
+          view.originY = Math.round(clamp(h * 0.78, h * 0.55, h - 54));
+
+          scaleReadout.textContent = `Scale: ${view.scale} px / unit`;
+          draw();
+        } catch (err) {
+          setValidation('Canvas resize error: ' + err.message);
+        }
+      }
+
+      /* ========================================================================
+         6. Canvas Drawing Routines (CAD / Technical Drafting Style)
+         ======================================================================== */
+      function drawArrowhead(fromX, fromY, toX, toY, size = 8, color = '#1e2932') {
+        const angle = Math.atan2(toY - fromY, toX - fromX);
+        ctx.save();
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(toX, toY);
+        ctx.lineTo(
+          toX - size * Math.cos(angle - Math.PI / 7),
+          toY - size * Math.sin(angle - Math.PI / 7)
+        );
+        ctx.lineTo(
+          toX - size * Math.cos(angle + Math.PI / 7),
+          toY - size * Math.sin(angle + Math.PI / 7)
+        );
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawGrid() {
+        const { width, height, scale, originX, originY } = view;
+
+        // Visible world bounds
+        const minWx = Math.floor(-originX / scale) - 1;
+        const maxWx = Math.ceil((width - originX) / scale) + 1;
+        const minWy = Math.floor(-(height - originY) / scale) - 1;
+        const maxWy = Math.ceil(originY / scale) + 1;
+
+        ctx.save();
+        ctx.lineWidth = 1;
+
+        // Minor grid lines (every 1 unit)
+        ctx.strokeStyle = 'rgba(24, 32, 38, 0.055)';
+        ctx.beginPath();
+        for (let gx = minWx; gx <= maxWx; gx++) {
+          const px = Math.round(toCanvasX(gx)) + 0.5;
+          ctx.moveTo(px, 0);
+          ctx.lineTo(px, height);
+        }
+        for (let gy = minWy; gy <= maxWy; gy++) {
+          const py = Math.round(toCanvasY(gy)) + 0.5;
+          ctx.moveTo(0, py);
+          ctx.lineTo(width, py);
+        }
+        ctx.stroke();
+
+        // Major grid lines (every 5 units) + subtle tick labels
+        ctx.strokeStyle = 'rgba(24, 32, 38, 0.13)';
+        ctx.fillStyle = 'rgba(74, 87, 97, 0.65)';
+        ctx.font = '600 10px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+
+        ctx.beginPath();
+        for (let gx = minWx; gx <= maxWx; gx++) {
+          if (gx !== 0 && gx % 5 === 0) {
+            const px = Math.round(toCanvasX(gx)) + 0.5;
+            ctx.moveTo(px, 0);
+            ctx.lineTo(px, height);
+            const axisY = clamp(originY, 12, height - 22);
+            ctx.fillText(String(gx), px, axisY + 5);
+          }
+        }
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        for (let gy = minWy; gy <= maxWy; gy++) {
+          if (gy !== 0 && gy % 5 === 0) {
+            const py = Math.round(toCanvasY(gy)) + 0.5;
+            ctx.moveTo(0, py);
+            ctx.lineTo(width, py);
+            const axisX = clamp(originX, 28, width - 10);
+            ctx.fillText(String(gy), axisX - 6, py);
+          }
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawAxesAndOrigin() {
+        const { width, height, originX, originY } = view;
+        const axisColor = '#1e2932';
+
+        ctx.save();
+        ctx.strokeStyle = axisColor;
+        ctx.fillStyle = axisColor;
+        ctx.lineWidth = 1.6;
+
+        // Horizontal x-axis
+        ctx.beginPath();
+        ctx.moveTo(12, originY);
+        ctx.lineTo(width - 14, originY);
+        ctx.stroke();
+        drawArrowhead(width - 24, originY, width - 12, originY, 8.5, axisColor);
+
+        // Vertical y-axis
+        ctx.beginPath();
+        ctx.moveTo(originX, height - 12);
+        ctx.lineTo(originX, 14);
+        ctx.stroke();
+        drawArrowhead(originX, 24, originX, 12, 8.5, axisColor);
+
+        // Axis labels "x" and "y"
+        ctx.font = 'italic 700 15px ui-serif, Georgia, Cambria, serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText('x', width - 18, originY + 8);
+
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('y', originX + 10, 16);
+
+        // Origin (0, 0) dot & label at bottom-left of quadrant (matching sketch)
+        ctx.beginPath();
+        ctx.arc(originX, originY, 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.font = '600 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'top';
+        ctx.fillText('(0, 0)', originX - 7, originY + 6);
+
+        ctx.restore();
+      }
+
+      function drawTriangleAndAngle() {
+        const { x, y } = state;
+        const { r, tRad } = computeMetrics(x, y);
+
+        const ox = toCanvasX(0);
+        const oy = toCanvasY(0);
+        const px = toCanvasX(x);
+        const py = toCanvasY(y);
+        const footX = px;
+        const footY = oy;
+
+        const colorR = '#b8332a';
+        const colorX = '#1d5d8c';
+        const colorY = '#1e7856';
+        const colorT = '#b5651d';
+
+        ctx.save();
+
+        // 1. Subtle shaded right triangle interior
+        if (Math.abs(x) > 1e-4 && Math.abs(y) > 1e-4) {
+          ctx.fillStyle = 'rgba(181, 101, 29, 0.06)';
+          ctx.beginPath();
+          ctx.moveTo(ox, oy);
+          ctx.lineTo(footX, footY);
+          ctx.lineTo(px, py);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // 2. Right-angle square marker at (x, 0) when triangle is non-degenerate
+        if (Math.abs(x) > 0.25 && Math.abs(y) > 0.25) {
+          const sq = 10;
+          const dirX = x >= 0 ? -1 : 1;
+          const dirY = y >= 0 ? -1 : 1;
+          ctx.strokeStyle = 'rgba(30, 41, 50, 0.55)';
+          ctx.lineWidth = 1.15;
+          ctx.beginPath();
+          ctx.moveTo(footX + dirX * sq, footY);
+          ctx.lineTo(footX + dirX * sq, footY + dirY * sq);
+          ctx.lineTo(footX, footY + dirY * sq);
+          ctx.stroke();
+        }
+
+        // 3. Horizontal base leg from (0, 0) to (x, 0) — labeled x
+        if (Math.abs(x) > 1e-5) {
+          ctx.strokeStyle = colorX;
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.moveTo(ox, oy);
+          ctx.lineTo(footX, footY);
+          ctx.stroke();
+
+          // Foot tick mark on x-axis
+          ctx.beginPath();
+          ctx.moveTo(footX, footY - 4);
+          ctx.lineTo(footX, footY + 4);
+          ctx.stroke();
+
+          ctx.fillStyle = colorX;
+          ctx.font = 'italic 700 14px ui-serif, Georgia, serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = y >= 0 ? 'top' : 'bottom';
+          const baseLabelY = y >= 0 ? footY + 7 : footY - 7;
+          ctx.fillText('x', (ox + footX) / 2, baseLabelY);
+        }
+
+        // 4. Vertical drop leg from (x, 0) to (x, y) — labeled y
+        if (Math.abs(y) > 1e-5) {
+          ctx.strokeStyle = colorY;
+          ctx.lineWidth = 2.6;
+          ctx.setLineDash([5, 4]);
+          ctx.beginPath();
+          ctx.moveTo(footX, footY);
+          ctx.lineTo(px, py);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.fillStyle = colorY;
+          ctx.font = 'italic 700 14px ui-serif, Georgia, serif';
+          ctx.textAlign = x >= 0 ? 'left' : 'right';
+          ctx.textBaseline = 'middle';
+          const dropLabelX = x >= 0 ? footX + 7 : footX - 7;
+          ctx.fillText('y', dropLabelX, (footY + py) / 2);
+        }
+
+        // 5. Angle arc t sweeping CCW from +x axis to radius r
+        // Note: In canvas coordinates, y is inverted, so CCW from +x in math
+        // corresponds to going from 0 to -tRad in canvas arc angles with anticlockwise = true.
+        if (r > 0.15 && Math.abs(tRad) > 0.02) {
+          const arcRadius = Math.min(view.scale * 1.15, Math.max(24, r * view.scale * 0.42));
+          const anticlockwise = tRad > 0;
+
+          ctx.strokeStyle = colorT;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(ox, oy, arcRadius, 0, -tRad, anticlockwise);
+          ctx.stroke();
+
+          // Arrowhead at the end of arc t
+          const endCanvasAngle = -tRad;
+          const tipX = ox + arcRadius * Math.cos(endCanvasAngle);
+          const tipY = oy + arcRadius * Math.sin(endCanvasAngle);
+          // Tangent direction along sweep
+          const tangentAngle = anticlockwise
+            ? endCanvasAngle - Math.PI / 2
+            : endCanvasAngle + Math.PI / 2;
+          const arrowBackX = tipX - 7 * Math.cos(tangentAngle);
+          const arrowBackY = tipY - 7 * Math.sin(tangentAngle);
+          drawArrowhead(arrowBackX, arrowBackY, tipX, tipY, 7, colorT);
+
+          // Label "t" near midpoint of arc
+          const midCanvasAngle = -tRad / 2;
+          const labelR = arcRadius + 14;
+          const lx = ox + labelR * Math.cos(midCanvasAngle);
+          const ly = oy + labelR * Math.sin(midCanvasAngle);
+
+          ctx.fillStyle = colorT;
+          ctx.font = 'italic 700 14px ui-serif, Georgia, serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('t', lx, ly);
+        }
+
+        // 6. Radius / hypotenuse line from (0, 0) to (x, y) — labeled r
+        ctx.strokeStyle = colorR;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(ox, oy);
+        ctx.lineTo(px, py);
+        ctx.stroke();
+
+        if (r > 0.2) {
+          // Position label "r" slightly offset perpendicular to radius line
+          const midX = (ox + px) / 2;
+          const midY = (oy + py) / 2;
+          const dx = px - ox;
+          const dy = py - oy;
+          const len = Math.hypot(dx, dy) || 1;
+          const nx = -dy / len;
+          const ny = dx / len;
+
+          ctx.fillStyle = colorR;
+          ctx.font = 'italic 700 14px ui-serif, Georgia, serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('r', midX + nx * 13, midY + ny * 13);
+        }
+
+        // 7. Draggable handle at (x, y) + coordinate label "(x, y)"
+        ctx.fillStyle = state.dragging ? '#8f221b' : colorR;
+        ctx.beginPath();
+        ctx.arc(px, py, state.dragging ? 7.5 : 6, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#fffdf9';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Point coordinate callout
+        ctx.fillStyle = '#182026';
+        ctx.font = '700 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+        const onRight = x >= 0;
+        const onTop = y >= 0;
+        ctx.textAlign = onRight ? 'left' : 'right';
+        ctx.textBaseline = onTop ? 'bottom' : 'top';
+        const ptLabelX = onRight ? px + 10 : px - 10;
+        const ptLabelY = onTop ? py - 8 : py + 10;
+        ctx.fillText(`(${fmt(x, 2)}, ${fmt(y, 2)})`, ptLabelX, ptLabelY);
+
+        ctx.restore();
+      }
+
+      function draw() {
+        try {
+          ctx.save();
+          ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
+          ctx.clearRect(0, 0, view.width, view.height);
+
+          drawGrid();
+          drawAxesAndOrigin();
+          drawTriangleAndAngle();
+
+          ctx.restore();
+        } catch (err) {
+          setValidation('Render error: ' + err.message);
+        }
+      }
+
+      /* ========================================================================
+         7. Pointer & Keyboard Dragging on Canvas
+         ======================================================================== */
+      function getCanvasPointerPos(evt) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          cx: evt.clientX - rect.left,
+          cy: evt.clientY - rect.top
+        };
+      }
+
+      function handlePointerDown(evt) {
+        evt.preventDefault();
+        const { cx, cy } = getCanvasPointerPos(evt);
+        const px = toCanvasX(state.x);
+        const py = toCanvasY(state.y);
+        const distToHandle = Math.hypot(cx - px, cy - py);
+
+        // Start dragging immediately (snap if near handle, or drag directly to new point)
+        state.dragging = true;
+        canvas.classList.add('dragging');
+        if (typeof canvas.setPointerCapture === 'function') {
+          try {
+            canvas.setPointerCapture(evt.pointerId);
+          } catch (_) {
+            // Ignore capture errors on synthetic events
+          }
+        }
+
+        if (distToHandle > 26) {
+          const wx = Math.round(toWorldX(cx) * 20) / 20;
+          const wy = Math.round(toWorldY(cy) * 20) / 20;
+          setPoint(wx, wy, 'drag');
+        }
+      }
+
+      function handlePointerMove(evt) {
+        if (!state.dragging) return;
+        const { cx, cy } = getCanvasPointerPos(evt);
+        // Snap smoothly to 0.05 increments for crisp drafting coordinates
+        const wx = Math.round(toWorldX(cx) * 20) / 20;
+        const wy = Math.round(toWorldY(cy) * 20) / 20;
+        setPoint(wx, wy, 'drag');
+      }
+
+      function handlePointerUp(evt) {
+        if (!state.dragging) return;
+        state.dragging = false;
+        canvas.classList.remove('dragging');
+        if (typeof canvas.releasePointerCapture === 'function') {
+          try {
+            canvas.releasePointerCapture(evt.pointerId);
+          } catch (_) {
+            // Ignore release errors
+          }
+        }
+        draw();
+      }
+
+      /* ========================================================================
+         8. Control Event Listeners & Presets
+         ======================================================================== */
+      function bindEvents() {
+        window.addEventListener('resize', resizeCanvas);
+
+        canvas.addEventListener('pointerdown', handlePointerDown);
+        canvas.addEventListener('pointermove', handlePointerMove);
+        canvas.addEventListener('pointerup', handlePointerUp);
+        canvas.addEventListener('pointercancel', handlePointerUp);
+
+        modeCartesianBtn.addEventListener('click', () => setMode('cartesian'));
+        modePolarBtn.addEventListener('click', () => setMode('polar'));
+
+        // Cartesian X
+        xRange.addEventListener('input', () => {
+          setPoint(parseFloat(xRange.value), state.y, 'xRange');
+        });
+        xNum.addEventListener('input', () => {
+          const val = parseFloat(xNum.value);
+          if (!Number.isNaN(val)) setPoint(val, state.y, 'xNum');
+        });
+
+        // Cartesian Y
+        yRange.addEventListener('input', () => {
+          setPoint(state.x, parseFloat(yRange.value), 'yRange');
+        });
+        yNum.addEventListener('input', () => {
+          const val = parseFloat(yNum.value);
+          if (!Number.isNaN(val)) setPoint(state.x, val, 'yNum');
+        });
+
+        // Polar R
+        rRange.addEventListener('input', () => {
+          const rVal = Math.max(0, parseFloat(rRange.value));
+          const { tRad } = computeMetrics(state.x, state.y);
+          setPoint(rVal * Math.cos(tRad), rVal * Math.sin(tRad), 'rRange');
+        });
+        rNum.addEventListener('input', () => {
+          const rVal = parseFloat(rNum.value);
+          if (!Number.isNaN(rVal)) {
+            const safeR = Math.max(0, rVal);
+            const { tRad } = computeMetrics(state.x, state.y);
+            setPoint(safeR * Math.cos(tRad), safeR * Math.sin(tRad), 'rNum');
+          }
+        });
+
+        // Polar T (degrees)
+        tDegRange.addEventListener('input', () => {
+          const degVal = parseFloat(tDegRange.value);
+          const { r } = computeMetrics(state.x, state.y);
+          const radVal = degToRad(degVal);
+          setPoint(r * Math.cos(radVal), r * Math.sin(radVal), 'tDegRange');
+        });
+        tDegNum.addEventListener('input', () => {
+          const degVal = parseFloat(tDegNum.value);
+          if (!Number.isNaN(degVal)) {
+            const { r } = computeMetrics(state.x, state.y);
+            const radVal = degToRad(degVal);
+            setPoint(r * Math.cos(radVal), r * Math.sin(radVal), 'tDegNum');
+          }
+        });
+
+        // Classic triangle presets
+        document.querySelectorAll('.preset-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const preset = btn.getAttribute('data-preset');
+            if (preset === '3-4-5') {
+              setPoint(3, 4, 'preset');
+            } else if (preset === '30-60-90') {
+              const r = 5;
+              const rad = degToRad(30);
+              setPoint(r * Math.cos(rad), r * Math.sin(rad), 'preset');
+            } else if (preset === '45-45-90') {
+              const r = 5;
+              const rad = degToRad(45);
+              setPoint(r * Math.cos(rad), r * Math.sin(rad), 'preset');
+            } else if (preset === '60-30-90') {
+              const r = 5;
+              const rad = degToRad(60);
+              setPoint(r * Math.cos(rad), r * Math.sin(rad), 'preset');
+            }
+          });
+        });
+      }
+
+      /* ========================================================================
+         9. Initialization
+         ======================================================================== */
+      bindEvents();
+      syncInputs('init');
+      updateReadouts();
+      resizeCanvas();
+    })();
+  </script>
+</body>
+</html>
