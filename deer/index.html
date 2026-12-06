@@ -35,10 +35,12 @@
             justify-content: center;
             gap: 6px;
         }
-        .custom-text-row {
+        .custom-text-row,
+        .action-row {
             display: flex;
+            flex-wrap: wrap;
             justify-content: center;
-            gap: 6px;
+            gap: 8px;
             width: 100%;
         }
         #customTextInput {
@@ -72,6 +74,34 @@
             background-color: #000;
             color: #fff;
         }
+        .print-btn {
+            background-color: #000;
+            color: #fff;
+        }
+        .print-btn:hover {
+            background-color: #333;
+        }
+
+        @media print {
+            body {
+                background-color: #fff;
+                padding: 0;
+                min-height: auto;
+            }
+            .controls {
+                display: none !important;
+            }
+            .canvas-container {
+                box-shadow: none;
+                margin: 0;
+                border: 1px solid #000;
+            }
+            #cardCanvas {
+                width: 3.5in;
+                height: 2.0in;
+                display: block;
+            }
+        }
     </style>
 </head>
 <body>
@@ -94,7 +124,10 @@
             <button type="button" class="opt-btn" id="applyCustomBtn">USE TEXT</button>
         </div>
 
-        <button type="button" onclick="renderCardNodes('cardCanvas')">GENERATE 12 VARIATIONS (3X SCALE)</button>
+        <div class="action-row">
+            <button type="button" onclick="renderCardNodes('cardCanvas')">GENERATE 12 VARIATIONS (3X SCALE)</button>
+            <button type="button" class="print-btn" onclick="window.print()">PRINT CARD</button>
+        </div>
     </div>
 
     <script>
