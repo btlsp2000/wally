@@ -1,0 +1,1779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WHERE IS BILL // WIB-2027 — WallyCAD Interactive Transit Board</title>
+  <style>
+    /* ==========================================================================
+       WALLYCAD / WIB-2027 ARCHITECTURAL DRAFTING TOKENS
+       Supports Dark Blueprint Mode (default) and Light Drafting Paper Mode
+       ========================================================================== */
+    :root {
+      --bg-viewport: #09131d;
+      --bg-sheet: #0d1b2a;
+      --bg-panel: #112236;
+      --bg-panel-alt: #162b44;
+      --ink-primary: #e8f1f8;
+      --ink-secondary: #9bb4cc;
+      --ink-muted: #64829e;
+      --rule-strong: #4ea8de;
+      --rule-grid: rgba(78, 168, 222, 0.14);
+      --rule-subgrid: rgba(78, 168, 222, 0.06);
+      --accent-cyan: #00e5ff;
+      --accent-amber: #ffb703;
+      --accent-green: #2ec4b6;
+      --accent-coral: #ff6b6b;
+      --rail-color: #38bdf8;
+      --bus-color: #fbbf24;
+      --air-color: #f472b6;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body.light-sheet {
+      --bg-viewport: #e5e3dc;
+      --bg-sheet: #f9f8f4;
+      --bg-panel: #ffffff;
+      --bg-panel-alt: #f1efe9;
+      --ink-primary: #141413;
+      --ink-secondary: #4a4945;
+      --ink-muted: #78756e;
+      --rule-strong: #1e4d7b;
+      --rule-grid: rgba(30, 77, 123, 0.14);
+      --rule-subgrid: rgba(30, 77, 123, 0.06);
+      --accent-cyan: #1e4d7b;
+      --accent-amber: #b4690e;
+      --accent-green: #1b6b50;
+      --accent-coral: #c93b2b;
+      --rail-color: #1e4d7b;
+      --bus-color: #b4690e;
+      --air-color: #9d174d;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-viewport);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* ==========================================================================
+       TOP ARCHITECTURAL COMMAND HEADER
+       ========================================================================== */
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.65rem 1.25rem;
+      background-color: var(--bg-panel);
+      border-bottom: 2px solid var(--rule-strong);
+      font-family: var(--font-mono);
+    }
+
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .dwg-badge {
+      background-color: var(--rule-strong);
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.22rem 0.55rem;
+      border-radius: 3px;
+      letter-spacing: 0.08em;
+    }
+
+    body.light-sheet .dwg-badge {
+      background-color: #1e4d7b;
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--ink-primary);
+    }
+
+    .brand-sub {
+      font-size: 0.74rem;
+      color: var(--ink-secondary);
+    }
+
+    .toolbar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.45rem 0.75rem;
+      border-radius: 4px;
+      border: 1px solid var(--rule-strong);
+      background-color: var(--bg-panel-alt);
+      color: var(--ink-primary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .btn:hover {
+      background-color: var(--rule-strong);
+      color: #ffffff;
+    }
+
+    .btn-accent {
+      background-color: var(--accent-amber);
+      border-color: var(--accent-amber);
+      color: #111827;
+      font-weight: 700;
+    }
+
+    .btn-accent:hover {
+      filter: brightness(1.08);
+      color: #000000;
+    }
+
+    .btn-cyan {
+      background-color: rgba(0, 229, 255, 0.14);
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+
+    body.light-sheet .btn-cyan {
+      background-color: #ebf1f6;
+      color: #1e4d7b;
+    }
+
+    .btn-cyan:hover {
+      background-color: var(--accent-cyan);
+      color: #09131d;
+    }
+
+    body.light-sheet .btn-cyan:hover {
+      background-color: #1e4d7b;
+      color: #ffffff;
+    }
+
+    /* ==========================================================================
+       MAIN WORKSPACE GRID (CANVAS BOARD + CAD INSPECTOR SIDEBAR)
+       ========================================================================== */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 1rem;
+    }
+
+    @media (min-width: 1024px) {
+      .workspace {
+        grid-template-columns: minmax(0, 1.45fr) minmax(360px, 1fr);
+        align-items: start;
+      }
+    }
+
+    /* Canvas Drafting Frame */
+    .board-frame {
+      background-color: var(--bg-sheet);
+      border: 2px solid var(--rule-strong);
+      border-radius: 4px;
+      padding: 0.75rem;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+      position: relative;
+    }
+
+    .canvas-container {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 23;
+      max-height: 82vh;
+      margin: 0 auto;
+      border: 1px solid var(--rule-strong);
+      background-color: var(--bg-sheet);
+      overflow: hidden;
+      border-radius: 2px;
+    }
+
+    canvas#wib-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      touch-action: manipulation;
+    }
+
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.65rem;
+      margin-top: 0.65rem;
+      padding-top: 0.55rem;
+      border-top: 1px solid var(--rule-grid);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--ink-secondary);
+    }
+
+    .legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      align-items: center;
+    }
+
+    .legend-swatch {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .swatch-line {
+      width: 18px;
+      height: 3px;
+      display: inline-block;
+    }
+
+    /* ==========================================================================
+       RIGHT SIDEBAR: TELEMETRY, SPINNER, DISPATCH CARDS & SDJ INSPECTOR
+       ========================================================================== */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .panel {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--rule-strong);
+      border-radius: 4px;
+      padding: 0.95rem 1rem;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 0.45rem;
+      margin-bottom: 0.7rem;
+      border-bottom: 1px solid var(--rule-grid);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent-cyan);
+    }
+
+    /* Mode Selector Tabs */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.4rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .mode-tab {
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      font-weight: 700;
+      padding: 0.5rem 0.5rem;
+      border: 1px solid var(--rule-grid);
+      background-color: var(--bg-panel-alt);
+      color: var(--ink-secondary);
+      border-radius: 4px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .mode-tab.active {
+      border-color: var(--accent-cyan);
+      background-color: rgba(0, 229, 255, 0.12);
+      color: var(--ink-primary);
+    }
+
+    body.light-sheet .mode-tab.active {
+      background-color: #ebf1f6;
+      border-color: #1e4d7b;
+      color: #1e4d7b;
+    }
+
+    /* Telemetry Grid */
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.55rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .stat-box {
+      background-color: var(--bg-panel-alt);
+      border: 1px solid var(--rule-grid);
+      border-radius: 3px;
+      padding: 0.5rem 0.65rem;
+    }
+
+    .stat-label {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      letter-spacing: 0.05em;
+    }
+
+    .stat-val {
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+      margin-top: 0.1rem;
+    }
+
+    .mission-banner {
+      background-color: var(--bg-panel-alt);
+      border-left: 3px solid var(--accent-amber);
+      padding: 0.6rem 0.75rem;
+      font-size: 0.84rem;
+      color: var(--ink-primary);
+      border-radius: 0 3px 3px 0;
+    }
+
+    .mission-banner strong {
+      font-family: var(--font-mono);
+      color: var(--accent-amber);
+    }
+
+    /* Bearing Spinner + Dispatch Deck Row */
+    .spinner-row {
+      display: grid;
+      grid-template-columns: 112px 1fr;
+      gap: 0.85rem;
+      align-items: center;
+    }
+
+    canvas#spinner-canvas {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      border: 1px solid var(--rule-strong);
+      background-color: var(--bg-sheet);
+      cursor: pointer;
+      display: block;
+    }
+
+    .spinner-readout {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    /* Available Routes List */
+    .routes-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      max-height: 210px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .route-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.55rem 0.7rem;
+      background-color: var(--bg-panel-alt);
+      border: 1px solid var(--rule-grid);
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .route-item:hover {
+      border-color: var(--accent-cyan);
+      transform: translateX(2px);
+    }
+
+    .route-item.disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    .route-dest {
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: var(--ink-primary);
+    }
+
+    .route-meta {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--ink-secondary);
+    }
+
+    .route-cost-pill {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.22rem 0.5rem;
+      border-radius: 3px;
+      background-color: var(--bg-sheet);
+      border: 1px solid var(--rule-strong);
+      white-space: nowrap;
+    }
+
+    /* Dispatch Card Display */
+    .dispatch-card-box {
+      background-color: var(--bg-panel-alt);
+      border: 1px dashed var(--accent-amber);
+      border-radius: 4px;
+      padding: 0.7rem 0.8rem;
+      margin-top: 0.6rem;
+    }
+
+    .dispatch-title {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent-amber);
+      margin-bottom: 0.25rem;
+    }
+
+    .dispatch-body {
+      font-size: 0.82rem;
+      color: var(--ink-secondary);
+      line-height: 1.45;
+    }
+
+    /* SDJ Tuple & Log Box */
+    .sdj-box {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      background-color: var(--bg-sheet);
+      border: 1px solid var(--rule-grid);
+      border-radius: 3px;
+      padding: 0.55rem 0.65rem;
+      color: var(--accent-green);
+      word-break: break-all;
+      margin-bottom: 0.55rem;
+    }
+
+    .travel-log {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--ink-secondary);
+      max-height: 120px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.28rem;
+      padding-top: 0.35rem;
+      border-top: 1px solid var(--rule-grid);
+    }
+
+    /* Modal / Message Overlay (Never uses alert()) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 10, 18, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background-color: var(--bg-panel);
+      border: 2px solid var(--rule-strong);
+      border-radius: 6px;
+      max-width: 540px;
+      width: 100%;
+      padding: 1.4rem;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    .modal-title {
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      margin-bottom: 0.65rem;
+      padding-bottom: 0.45rem;
+      border-bottom: 1px solid var(--rule-grid);
+    }
+
+    .modal-text {
+      font-size: 0.9rem;
+      color: var(--ink-primary);
+      margin-bottom: 1rem;
+      line-height: 1.55;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 1rem;
+      right: 1rem;
+      background-color: var(--rule-strong);
+      color: #ffffff;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.65rem 1rem;
+      border-radius: 4px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 1200;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP ARCHITECTURAL HEADER -->
+  <header class="top-bar">
+    <div class="brand-block">
+      <span class="dwg-badge">WIB-2027</span>
+      <div>
+        <div class="brand-title">WHERE IS BILL // WEST COAST TRANSIT BOARD</div>
+        <div class="brand-sub">WallyCAD 16&times;32 Coordinate Matrix &bull; Author: Barstow Bill (BTLSP Productions)</div>
+      </div>
+    </div>
+
+    <div class="toolbar-controls">
+      <button type="button" class="btn" id="btn-theme" title="Toggle Dark Blueprint / Light Drafting Paper">
+        &#9681; Sheet Theme
+      </button>
+      <button type="button" class="btn" id="btn-rules">
+        &#9432; Rules &amp; Legend
+      </button>
+      <button type="button" class="btn btn-accent" id="btn-new-game">
+        &#8635; New Run / Reset
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="workspace">
+
+    <!-- LEFT: 16x32 ARCHITECTURAL CANVAS BOARD -->
+    <section class="board-frame" aria-label="Where is Bill Interactive Map Canvas">
+      <div class="canvas-container" id="canvas-wrap">
+        <canvas id="wib-canvas"></canvas>
+      </div>
+
+      <div class="legend-bar">
+        <div class="legend-items">
+          <span class="legend-swatch">
+            <span class="swatch-line" style="background: var(--rail-color);"></span>
+            Amtrak Rail
+          </span>
+          <span class="legend-swatch">
+            <span class="swatch-line" style="border-top: 3px dashed var(--bus-color); height: 0;"></span>
+            Thruway / FlixBus / ESTA 395
+          </span>
+          <span class="legend-swatch">
+            <span class="swatch-line" style="border-top: 2px dotted var(--air-color); height: 0;"></span>
+            Regional Air (Allegiant/Spirit)
+          </span>
+          <span class="legend-swatch">
+            <span style="color: var(--accent-green); font-weight: 700;">&#9670;</span>
+            Bonus Landmark
+          </span>
+        </div>
+        <div>CLICK ANY CONNECTED NODE ON BOARD OR SIDEBAR TO TRAVEL</div>
+      </div>
+    </section>
+
+    <!-- RIGHT: TELEMETRY, SPINNER, DISPATCH CARDS & SDJ INSPECTOR -->
+    <aside class="sidebar">
+
+      <!-- 1. GAME MODE & TELEMETRY -->
+      <section class="panel">
+        <div class="panel-header">
+          <span>01 // Operation Mode &amp; Telemetry</span>
+          <span id="turn-badge">TURN 1</span>
+        </div>
+
+        <div class="mode-tabs" role="tablist">
+          <button type="button" class="mode-tab active" data-mode="solitaire" role="tab" aria-selected="true">
+            Solitaire Transit Run
+          </button>
+          <button type="button" class="mode-tab" data-mode="deduction" role="tab" aria-selected="false">
+            Seeker vs. Barstow Bill
+          </button>
+        </div>
+
+        <div class="telemetry-grid">
+          <div class="stat-box">
+            <div class="stat-label" id="lbl-loc">Current Station</div>
+            <div class="stat-val" id="val-loc">LV (Las Vegas)</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label" id="lbl-target">Target Destination</div>
+            <div class="stat-val" id="val-target" style="color: var(--accent-amber);">PDX (Portland)</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Move Units (MU)</div>
+            <div class="stat-val" id="val-mu" style="color: var(--accent-cyan);">6 MU</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Transit Budget</div>
+            <div class="stat-val" id="val-budget" style="color: var(--accent-green);">$240</div>
+          </div>
+        </div>
+
+        <div class="mission-banner" id="mission-status">
+          <strong>OBJECTIVE:</strong> Navigate from <strong>Las Vegas (LV)</strong> to <strong>Portland (PDX)</strong> before your budget or 8 turns run out. Spin the Bearing Compass or select a connected route below!
+        </div>
+      </section>
+
+      <!-- 2. BEARING SPINNER & ROUTE 2 DISPATCH DECK -->
+      <section class="panel">
+        <div class="panel-header">
+          <span>02 // Bearing Spinner &amp; Dispatch Deck</span>
+          <span id="azimuth-readout">AZ: 000&deg; N</span>
+        </div>
+
+        <div class="spinner-row">
+          <canvas id="spinner-canvas" width="224" height="224" title="Click to spin Bearing Vector"></canvas>
+          <div class="spinner-readout">
+            <div><strong>VECTOR:</strong> <span id="spin-dir">NORTH (000&deg;)</span></div>
+            <div><strong>BONUS ALLOWANCE:</strong> <span id="spin-bonus" style="color: var(--accent-cyan);">+2 MU</span></div>
+            <div style="display: flex; gap: 0.4rem; flex-wrap: wrap; margin-top: 0.25rem;">
+              <button type="button" class="btn btn-cyan" id="btn-spin">
+                &#9737; Spin Vector
+              </button>
+              <button type="button" class="btn" id="btn-draw-card">
+                &#9993; Draw Dispatch
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="dispatch-card-box" id="dispatch-box">
+          <div class="dispatch-title" id="dispatch-title">ROUTE 2 DISPATCH // READY</div>
+          <div class="dispatch-body" id="dispatch-body">
+            Draw a Route 2 Dispatch card during your turn for timetable windfalls, library desk syncs, or High Desert layover bonuses.
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. ACTIVE CORRIDOR CONNECTIONS -->
+      <section class="panel">
+        <div class="panel-header">
+          <span>03 // Outbound Transit Connections</span>
+          <span id="conn-count">0 ROUTES</span>
+        </div>
+
+        <div class="routes-list" id="routes-list">
+          <!-- Populated dynamically -->
+        </div>
+      </section>
+
+      <!-- 4. WALLYCAD SDJ / TUPLE INSPECTOR & LOG -->
+      <section class="panel">
+        <div class="panel-header">
+          <span>04 // WallyCAD SDJ &amp; Tuple Log</span>
+          <button type="button" class="btn" id="btn-copy-sdj" style="padding: 0.2rem 0.55rem; min-height: 26px; font-size: 0.68rem;">
+            Copy SDJ
+          </button>
+        </div>
+
+        <div class="sdj-box" id="sdj-output">
+          NODE: ["LV", 36.17, -115.14, 12.14, 21.84]
+        </div>
+
+        <div class="travel-log" id="travel-log">
+          <div>[INIT] Charted 16x32 West Coast datum grid.</div>
+        </div>
+      </section>
+
+    </aside>
+  </main>
+
+  <!-- RULES & ARCHITECTURE MODAL -->
+  <div class="modal-backdrop" id="rules-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-title" id="modal-title">WHERE IS BILL (WIB-2027) // FIELD MANUAL</div>
+      <div class="modal-text">
+        <p style="margin-bottom: 0.65rem;">
+          <strong>1. Geographic Projection (16&times;32 Matrix):</strong> Every node on the board is projected from real West Coast latitude/longitude coordinates onto a 16-wide by 32-tall architectural coordinate grid (bounded by 46.5&deg;N to 32.0&deg;N and 125.0&deg;W to 113.5&deg;W), complete with the 42&deg;N OR/CA border and multi-step 120&deg;W + oblique CA/NV state line.
+        </p>
+        <p style="margin-bottom: 0.65rem;">
+          <strong>2. Solitaire Transit Run:</strong> Travel from your origin station to the target city within <strong>8 Turns</strong> without exhausting your fare budget. Spin the <strong>Bearing Vector</strong> once per turn to gain extra Movement Units (MU), and match your travel azimuth to the spinner's quadrant for a <strong>-1 MU tailwind discount</strong>.
+        </p>
+        <p style="margin-bottom: 0.65rem;">
+          <strong>3. Seeker vs. Barstow Bill (Deduction Mode):</strong> Barstow Bill moves secretly along valid West Coast transit edges while leaving behind occasional <em>Route 2</em> dispatches (library check-ins, coffee stops, or corridor hints). Move the Seeker onto Bill's current station—or click <strong>"Pinpoint Bill"</strong> when adjacent—to close the traverse!
+        </p>
+        <p>
+          <strong>4. Bonus Landmarks:</strong> Passing through <strong>Hower Manor (HM)</strong> or <strong>Hamilton West (HW)</strong> awards +$35 travel stipend and +2 MU.
+        </p>
+      </div>
+      <div style="display: flex; justify-content: flex-end;">
+        <button type="button" class="btn btn-cyan" id="btn-close-modal">Close Manual</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ========================================================================
+         1. GEOGRAPHIC PROJECTION & NODE TUPLES (WallyCAD 16x32 Datum)
+         ======================================================================== */
+      const GRID_COLS = 16;
+      const GRID_ROWS = 32;
+
+      // Bounding box covering Washington/Oregon border down to San Diego & Las Vegas
+      const BOUNDS = {
+        latMax: 46.5,
+        latMin: 32.0,
+        lonMin: -125.0,
+        lonMax: -113.5
+      };
+
+      /**
+       * Converts real-world [lat, lon] into 16x32 grid coordinates and pixel coordinates.
+       */
+      function geoProfileToCanvas(lat, lon, plotRect) {
+        const u = (lon - BOUNDS.lonMin) / (BOUNDS.lonMax - BOUNDS.lonMin);
+        const v = (BOUNDS.latMax - lat) / (BOUNDS.latMax - BOUNDS.latMin);
+        const gx = u * GRID_COLS;
+        const gy = v * GRID_ROWS;
+        const px = plotRect.x + u * plotRect.w;
+        const py = plotRect.y + v * plotRect.h;
+        return { gx, gy, px, py };
+      }
+
+      // Master West Coast Transit Nodes (`geoNodeString` tuples)
+      // Format: [CODE, NAME, LAT, LON, TYPE, REGION_NOTE]
+      const RAW_NODES = [
+        ['PDX', 'Portland', 45.52, -122.68, 'hub', 'Union Station / TriMet MAX Hub'],
+        ['HRW', 'Hood River', 45.71, -121.52, 'stop', 'Columbia Gorge / CAT Transit'],
+        ['EUG', 'Eugene', 44.05, -123.09, 'hub', 'Willamette St Amtrak & LTD EmX'],
+        ['SFA', 'Springfield', 44.05, -123.02, 'stop', 'I-5 / EmX Corridor Basecamp'],
+        ['FLO', 'Florence', 43.98, -124.10, 'stop', 'US-101 Siuslaw Coast Link'],
+        ['HM',  'Hower Manor', 43.18, -124.19, 'landmark', 'Coquille / South Coast Waypoint (+Bonus)'],
+        ['MD',  'Medford', 42.33, -122.87, 'hub', 'Rogue Valley / MFR Air & Bus'],
+        ['KF',  'Klamath Falls', 42.22, -121.78, 'hub', 'Coast Starlight & Basin Transit'],
+        ['SAC', 'Sacramento', 38.58, -121.49, 'hub', 'Sacramento Valley Rail Junction'],
+        ['RNO', 'Reno', 39.53, -119.81, 'hub', 'Truckee Meadows / I-80 & US-395'],
+        ['CC',  'Carson City', 39.16, -119.77, 'stop', 'Nevada State Capital / JAC'],
+        ['FLN', 'Fallon', 39.47, -118.78, 'stop', 'Lahontan Valley / US-50'],
+        ['MM',  'Mammoth Lakes', 37.65, -118.97, 'stop', 'Eastern Sierra / ESTA 395'],
+        ['HW',  'Hamilton West', 34.11, -117.65, 'landmark', 'Upland / Foothill Gold Line (+Bonus)'],
+        ['SLO', 'San Luis Obispo', 35.28, -120.66, 'stop', 'Central Coast Starlight Stop'],
+        ['BRW', 'Barstow', 34.90, -117.02, 'hub', 'Harvey House / Mojave Rail-Bus Hub'],
+        ['WW',  'Wrightwood', 34.36, -117.63, 'stop', 'San Gabriel Mtns / Hwy 2'],
+        ['LV',  'Las Vegas', 36.17, -115.14, 'hub', 'Downtown / RTC & FlixBus Terminal'],
+        ['SM',  'Santa Monica', 34.02, -118.49, 'stop', 'Metro E Line Terminus / Coast'],
+        ['OSI', 'Oceanside', 33.20, -117.38, 'stop', 'Pacific Surfliner / Coaster'],
+        ['SD',  'San Diego', 32.72, -117.16, 'hub', 'Santa Fe Depot Terminus']
+      ];
+
+      const NODES = {};
+      RAW_NODES.forEach(([code, name, lat, lon, type, note]) => {
+        const u = (lon - BOUNDS.lonMin) / (BOUNDS.lonMax - BOUNDS.lonMin);
+        const v = (BOUNDS.latMax - lat) / (BOUNDS.latMax - BOUNDS.latMin);
+        NODES[code] = {
+          code,
+          name,
+          lat,
+          lon,
+          type,
+          note,
+          gx: +(u * GRID_COLS).toFixed(2),
+          gy: +(v * GRID_ROWS).toFixed(2)
+        };
+      });
+
+      // Transit Edges: [FROM, TO, MODE ('rail'|'bus'|'air'), OPERATOR, FARE_USD]
+      const EDGES = [
+        ['PDX', 'HRW', 'bus',  'Columbia Gorge Express', 15],
+        ['PDX', 'EUG', 'rail', 'Amtrak Cascades / Starlight', 28],
+        ['EUG', 'SFA', 'bus',  'LTD EmX Rapid', 4],
+        ['EUG', 'FLO', 'bus',  'Link Lane / Rhody Express', 12],
+        ['FLO', 'HM',  'bus',  'Coastal Connector', 14],
+        ['HM',  'MD',  'bus',  'Rogue-Coquille Shuttle', 18],
+        ['EUG', 'KF',  'rail', 'Amtrak Coast Starlight', 42],
+        ['SFA', 'MD',  'bus',  'FlixBus I-5 Corridor', 32],
+        ['MD',  'KF',  'bus',  'Rogue-Klamath Thruway', 20],
+        ['MD',  'SAC', 'bus',  'FlixBus / Greyhound I-5', 45],
+        ['KF',  'SAC', 'rail', 'Amtrak Coast Starlight', 54],
+        ['MD',  'LV',  'air',  'Allegiant Nonstop (MFR-LAS)', 79],
+        ['SAC', 'RNO', 'rail', 'Amtrak California Zephyr', 38],
+        ['RNO', 'CC',  'bus',  'RTC Intercity / JAC', 8],
+        ['RNO', 'FLN', 'bus',  'Churchill Area Transit', 12],
+        ['CC',  'MM',  'bus',  'ESTA US-395 Express', 28],
+        ['MM',  'BRW', 'bus',  'ESTA / Kern High Desert', 34],
+        ['SAC', 'SLO', 'rail', 'Amtrak Coast Starlight', 48],
+        ['SLO', 'SM',  'bus',  'Amtrak Thruway / Metro', 32],
+        ['SAC', 'BRW', 'bus',  'Amtrak Thruway San Joaquin', 44],
+        ['BRW', 'LV',  'bus',  'FlixBus / Amtrak Thruway I-15', 29],
+        ['BRW', 'WW',  'bus',  'Victor Valley / Hwy 2 Link', 14],
+        ['WW',  'HW',  'bus',  'Angeles Crest / Foothill Link', 10],
+        ['BRW', 'HW',  'bus',  'Metrolink / Victor Valley', 18],
+        ['HW',  'SM',  'bus',  'Metro A/E Rail Transfer', 6],
+        ['HW',  'OSI', 'rail', 'Metrolink IEOC Line', 16],
+        ['SM',  'OSI', 'rail', 'Amtrak Pacific Surfliner', 24],
+        ['OSI', 'SD',  'rail', 'NCTD Coaster / Surfliner', 12],
+        ['LV',  'SD',  'air',  'Southwest / Spirit Nonstop', 69],
+        ['RNO', 'LV',  'air',  'Southwest Nonstop (RNO-LAS)', 65]
+      ];
+
+      /**
+       * Computes Movement Unit (MU) cost from 16x32 grid distance & transit mode.
+       */
+      function calculateMovementCost(nodeA, nodeB, mode) {
+        const dx = nodeB.gx - nodeA.gx;
+        const dy = nodeB.gy - nodeA.gy;
+        const gridDist = Math.hypot(dx, dy);
+        if (mode === 'air') return 2; // Fast air hop
+        if (mode === 'rail') return Math.max(1, Math.min(4, Math.round(gridDist * 0.42)));
+        return Math.max(1, Math.min(4, Math.round(gridDist * 0.48)));
+      }
+
+      /**
+       * Computes compass bearing (0-360 deg, 0 = North) from nodeA to nodeB.
+       */
+      function computeAzimuth(nodeA, nodeB) {
+        const dx = nodeB.gx - nodeA.gx;
+        const dy = nodeB.gy - nodeA.gy; // +dy is South on canvas
+        let deg = Math.atan2(dx, -dy) * (180 / Math.PI);
+        if (deg < 0) deg += 360;
+        return Math.round(deg);
+      }
+
+      function azimuthToCompass(deg) {
+        const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+        const idx = Math.round(deg / 45) % 8;
+        return dirs[idx];
+      }
+
+      /* ========================================================================
+         2. ROUTE 2 DISPATCH CARDS DECK
+         ======================================================================== */
+      const DISPATCH_CARDS = [
+        {
+          title: 'HARVEY HOUSE BARSTOW LAYOVER',
+          body: 'Clean bench and shaded depot platform at 685 N 1st Ave. Recover +2 MU and save $10 on your next Mojave bus leg.',
+          muDelta: 2,
+          cashDelta: 10
+        },
+        {
+          title: '2014 PORTLAND COMPASS RESET',
+          body: 'True bearing locked in! Gain +3 MU immediately and clear any azimuth penalty for this turn.',
+          muDelta: 3,
+          cashDelta: 0
+        },
+        {
+          title: 'EUGENE DOWNTOWN LIBRARY SYNC',
+          body: 'Two quiet hours at 100 W 10th Ave pushing WallyCAD updates. Gain +2 MU and +$15 freelance stipend.',
+          muDelta: 2,
+          cashDelta: 15
+        },
+        {
+          title: 'COAST STARLIGHT PARLOR CAR VIEW',
+          body: 'Scenic climb over Cascade Summit. Next Amtrak rail segment costs 1 fewer MU.',
+          muDelta: 1,
+          cashDelta: 5
+        },
+        {
+          title: 'FREMONT STREET NFR CROWD',
+          body: 'Rodeo week traffic jams Downtown Las Vegas transit stops. Spend 1 MU navigating crowds, but find a $20 voucher.',
+          muDelta: -1,
+          cashDelta: 20
+        },
+        {
+          title: 'ESTA US-395 HIGH DESERT TAILWIND',
+          body: 'Clear skies along the Eastern Sierra crest from Reno to Barstow. Gain +2 MU.',
+          muDelta: 2,
+          cashDelta: 0
+        },
+        {
+          title: 'WRIGHTWOOD PINE RIDGE DETOUR',
+          body: 'Crisp mountain air up Highway 2. Gain +1 MU and +$15.',
+          muDelta: 1,
+          cashDelta: 15
+        }
+      ];
+
+      /* ========================================================================
+         3. GAME STATE
+         ======================================================================== */
+      const state = {
+        mode: 'solitaire', // 'solitaire' | 'deduction'
+        turn: 1,
+        maxTurns: 9,
+        playerNode: 'LV',
+        targetNode: 'PDX',
+        billNode: 'EUG', // Used in deduction mode
+        billTrail: ['EUG'],
+        mu: 6,
+        budget: 240,
+        spinnerDeg: 0,
+        spunThisTurn: false,
+        cardDrawnThisTurn: false,
+        visitedLandmarks: new Set(),
+        selectedNode: 'LV',
+        gameOver: false,
+        travelHistory: ['LV']
+      };
+
+      /* ========================================================================
+         4. DOM REFERENCES & TOAST HELPER
+         ======================================================================== */
+      const canvas = document.getElementById('wib-canvas');
+      const ctx = canvas.getContext('2d');
+      const spinnerCanvas = document.getElementById('spinner-canvas');
+      const sCtx = spinnerCanvas.getContext('2d');
+
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2800);
+      }
+
+      function addLog(entry) {
+        const logEl = document.getElementById('travel-log');
+        const div = document.createElement('div');
+        div.textContent = entry;
+        logEl.prepend(div);
+      }
+
+      /* ========================================================================
+         5. GRAPH HELPERS
+         ======================================================================== */
+      function getNeighbors(code) {
+        const list = [];
+        EDGES.forEach(([a, b, mode, operator, fare]) => {
+          if (a === code || b === code) {
+            const destCode = a === code ? b : a;
+            const destNode = NODES[destCode];
+            const srcNode = NODES[code];
+            const baseMu = calculateMovementCost(srcNode, destNode, mode);
+            const azimuth = computeAzimuth(srcNode, destNode);
+            // Check spinner tailwind alignment (within 45 deg of spinnerDeg)
+            const diff = Math.abs(((azimuth - state.spinnerDeg + 540) % 360) - 180);
+            const tailwind = state.spunThisTurn && diff <= 45 && baseMu > 1;
+            const finalMu = tailwind ? baseMu - 1 : baseMu;
+            list.push({
+              destCode,
+              destNode,
+              mode,
+              operator,
+              fare,
+              baseMu,
+              finalMu,
+              tailwind,
+              azimuth
+            });
+          }
+        });
+        return list;
+      }
+
+      /* ========================================================================
+         6. GAMEPLAY ACTIONS
+         ======================================================================== */
+      function initGame(mode = state.mode) {
+        state.mode = mode;
+        state.turn = 1;
+        state.gameOver = false;
+        state.spunThisTurn = false;
+        state.cardDrawnThisTurn = false;
+        state.visitedLandmarks = new Set();
+
+        if (mode === 'solitaire') {
+          // Alternate interesting long-haul West Coast runs
+          const presets = [
+            { start: 'LV', target: 'PDX', budget: 240 },
+            { start: 'SD', target: 'KF',  budget: 230 },
+            { start: 'PDX', target: 'BRW', budget: 220 },
+            { start: 'RNO', target: 'SD',  budget: 210 }
+          ];
+          const pick = presets[Math.floor(Math.random() * presets.length)];
+          state.playerNode = pick.start;
+          state.targetNode = pick.target;
+          state.selectedNode = pick.start;
+          state.budget = pick.budget;
+          state.mu = 5;
+          state.travelHistory = [pick.start];
+        } else {
+          // Deduction Mode: Seeker starts in Barstow (BRW), Bill starts up in Oregon
+          const billStarts = ['PDX', 'EUG', 'KF', 'RNO'];
+          const bStart = billStarts[Math.floor(Math.random() * billStarts.length)];
+          state.playerNode = 'BRW';
+          state.selectedNode = 'BRW';
+          state.billNode = bStart;
+          state.billTrail = [bStart];
+          state.targetNode = '???';
+          state.budget = 320;
+          state.mu = 6;
+          state.travelHistory = ['BRW'];
+        }
+
+        document.getElementById('travel-log').innerHTML = '';
+        addLog(`[START] Mode: ${mode.toUpperCase()} | Origin: ${state.playerNode}`);
+        if (mode === 'deduction') {
+          emitBillClue(true);
+        } else {
+          document.getElementById('dispatch-title').textContent = 'ROUTE 2 DISPATCH // READY';
+          document.getElementById('dispatch-body').textContent =
+            'Spin the Bearing Vector or select a connected transit corridor to begin your run.';
+        }
+
+        updateUI();
+        drawBoard();
+        drawSpinner();
+      }
+
+      function spinBearingVector() {
+        if (state.gameOver) {
+          showToast('Run complete! Click "New Run / Reset" to play again.');
+          return;
+        }
+        if (state.spunThisTurn) {
+          showToast('Bearing Vector already spun this turn.');
+          return;
+        }
+
+        // Animate spinner rotation
+        const targetAngle = Math.floor(Math.random() * 360);
+        const startAngle = state.spinnerDeg;
+        const totalSpin = 720 + ((targetAngle - startAngle + 360) % 360);
+        const duration = 520;
+        const t0 = performance.now();
+
+        function step(now) {
+          const p = Math.min(1, (now - t0) / duration);
+          const ease = 1 - Math.pow(1 - p, 3);
+          state.spinnerDeg = Math.round((startAngle + totalSpin * ease) % 360);
+          drawSpinner();
+          if (p < 1) {
+            requestAnimationFrame(step);
+          } else {
+            state.spunThisTurn = true;
+            const bonusMu = (state.spinnerDeg % 3) + 1; // +1 to +3 MU
+            state.mu += bonusMu;
+            const dir = azimuthToCompass(state.spinnerDeg);
+            document.getElementById('azimuth-readout').textContent = `AZ: ${String(state.spinnerDeg).padStart(3, '0')}° ${dir}`;
+            document.getElementById('spin-dir').textContent = `${dir} (${String(state.spinnerDeg).padStart(3, '0')}°)`;
+            document.getElementById('spin-bonus').textContent = `+${bonusMu} MU (Tailwind: ${dir})`;
+            addLog(`[SPIN] Azimuth ${state.spinnerDeg}° (${dir}) -> +${bonusMu} MU`);
+            showToast(`Vector ${state.spinnerDeg}° (${dir}): +${bonusMu} MU & ${dir} tailwind!`);
+            updateUI();
+            drawBoard();
+          }
+        }
+        requestAnimationFrame(step);
+      }
+
+      function drawDispatchCard() {
+        if (state.gameOver) return;
+        if (state.cardDrawnThisTurn) {
+          showToast('Already drew a Route 2 Dispatch this turn.');
+          return;
+        }
+        state.cardDrawnThisTurn = true;
+        const card = DISPATCH_CARDS[Math.floor(Math.random() * DISPATCH_CARDS.length)];
+        state.mu = Math.max(0, state.mu + card.muDelta);
+        state.budget = Math.max(0, state.budget + card.cashDelta);
+
+        document.getElementById('dispatch-title').textContent = `DISPATCH // ${card.title}`;
+        document.getElementById('dispatch-body').textContent = card.body;
+        addLog(`[CARD] ${card.title} (${card.muDelta >= 0 ? '+' : ''}${card.muDelta} MU, ${card.cashDelta >= 0 ? '+' : ''}$${card.cashDelta})`);
+        showToast(`Dispatch: ${card.title}`);
+        updateUI();
+      }
+
+      function emitBillClue(initial = false) {
+        const bNode = NODES[state.billNode];
+        const neighbors = getNeighbors(state.billNode);
+        const sampleNeighbor = neighbors[Math.floor(Math.random() * neighbors.length)];
+        const clueTemplates = [
+          `Intercepted a Route 2 postmark near ${bNode.lat.toFixed(1)}° N latitude (${bNode.note}).`,
+          `Witness spotted Barstow Bill boarding a ${sampleNeighbor.operator} corridor (${sampleNeighbor.mode.toUpperCase()}).`,
+          `WallyCAD telemetry ping places Bill within 1 hop of ${sampleNeighbor.destNode.name} (${sampleNeighbor.destCode}).`,
+          `Local coffee receipt logged along longitude ${Math.abs(bNode.lon).toFixed(1)}° W.`
+        ];
+        const clue = initial
+          ? `Barstow Bill departed an undisclosed West Coast station near ${bNode.lat.toFixed(1)}° N. Track his transit trail!`
+          : clueTemplates[Math.floor(Math.random() * clueTemplates.length)];
+
+        document.getElementById('dispatch-title').textContent = `BILL SIGNAL INTERCEPT // TURN ${state.turn}`;
+        document.getElementById('dispatch-body').textContent = clue;
+        addLog(`[CLUE] ${clue}`);
+      }
+
+      function advanceTurnAndMoveBill() {
+        state.turn += 1;
+        state.spunThisTurn = false;
+        state.cardDrawnThisTurn = false;
+        state.mu += 3; // Base turn movement replenishment
+
+        if (state.mode === 'deduction') {
+          // Move Barstow Bill 1 hop along a valid transit edge (avoiding immediate backtrack if possible)
+          const options = getNeighbors(state.billNode);
+          const filtered = options.filter((o) => !state.billTrail.slice(-2).includes(o.destCode));
+          const pool = filtered.length > 0 ? filtered : options;
+          const next = pool[Math.floor(Math.random() * pool.length)];
+          state.billNode = next.destCode;
+          state.billTrail.push(next.destCode);
+
+          if (state.billNode === state.playerNode) {
+            state.gameOver = true;
+            showToast(`INTERCEPTED! Barstow Bill stepped off the train right in front of you at ${NODES[state.playerNode].name}!`);
+            updateUI();
+            drawBoard();
+            return;
+          }
+          emitBillClue(false);
+        }
+
+        if (state.turn > state.maxTurns && !state.gameOver) {
+          state.gameOver = true;
+          showToast('Turn limit reached! Review your survey log or start a New Run.');
+        }
+
+        updateUI();
+        drawBoard();
+      }
+
+      function travelTo(edgeObj) {
+        if (state.gameOver) {
+          showToast('Run is finished. Click "New Run / Reset" to start fresh.');
+          return;
+        }
+        if (state.mu < edgeObj.finalMu) {
+          showToast(`Need ${edgeObj.finalMu} MU (you have ${state.mu} MU). Spin Vector or End Turn!`);
+          return;
+        }
+        if (state.budget < edgeObj.fare) {
+          showToast(`Insufficient fare ($${edgeObj.fare} needed, $${state.budget} left).`);
+          return;
+        }
+
+        state.mu -= edgeObj.finalMu;
+        state.budget -= edgeObj.fare;
+        state.playerNode = edgeObj.destCode;
+        state.selectedNode = edgeObj.destCode;
+        state.travelHistory.push(edgeObj.destCode);
+
+        const dest = edgeObj.destNode;
+        addLog(`[MOVE] -> ${dest.name} (${dest.code}) via ${edgeObj.operator} (-${edgeObj.finalMu} MU, -$${edgeObj.fare})`);
+
+        // Check landmark bonus
+        if (dest.type === 'landmark' && !state.visitedLandmarks.has(dest.code)) {
+          state.visitedLandmarks.add(dest.code);
+          state.budget += 35;
+          state.mu += 2;
+          addLog(`[BONUS] ${dest.name} Landmark! +$35 stipend & +2 MU`);
+          showToast(`Landmark Bonus at ${dest.name}: +$35 & +2 MU!`);
+        }
+
+        // Check win conditions
+        if (state.mode === 'solitaire' && state.playerNode === state.targetNode) {
+          state.gameOver = true;
+          showToast(`ARRIVED AT ${dest.name.toUpperCase()}! Traverse completed in ${state.turn} turns with $${state.budget} left!`);
+        } else if (state.mode === 'deduction' && state.playerNode === state.billNode) {
+          state.gameOver = true;
+          showToast(`FOUND BARSTOW BILL AT ${dest.name.toUpperCase()}! Deduction complete in ${state.turn} turns!`);
+        }
+
+        updateUI();
+        drawBoard();
+      }
+
+      /* ========================================================================
+         7. UI SYNCHRONIZATION
+         ======================================================================== */
+      function updateUI() {
+        const pNode = NODES[state.playerNode];
+        const selNode = NODES[state.selectedNode] || pNode;
+
+        document.getElementById('turn-badge').textContent = `TURN ${state.turn} / ${state.maxTurns}`;
+        document.getElementById('val-loc').textContent = `${pNode.code} (${pNode.name})`;
+        document.getElementById('val-mu').textContent = `${state.mu} MU`;
+        document.getElementById('val-budget').textContent = `$${state.budget}`;
+
+        if (state.mode === 'solitaire') {
+          const tNode = NODES[state.targetNode];
+          document.getElementById('lbl-target').textContent = 'Target Destination';
+          document.getElementById('val-target').textContent = `${tNode.code} (${tNode.name})`;
+          if (state.gameOver && state.playerNode === state.targetNode) {
+            document.getElementById('mission-status').innerHTML =
+              `<strong>TRAVERSE COMPLETE:</strong> Reached <strong>${tNode.name} (${tNode.code})</strong> in ${state.turn} turns with <strong>$${state.budget}</strong> remaining!`;
+          } else if (state.gameOver) {
+            document.getElementById('mission-status').innerHTML =
+              `<strong>RUN ENDED:</strong> Out of turns before reaching <strong>${tNode.name}</strong>. Click New Run to try another route.`;
+          } else {
+            document.getElementById('mission-status').innerHTML =
+              `<strong>OBJECTIVE:</strong> Travel from <strong>${pNode.name} (${pNode.code})</strong> to <strong>${tNode.name} (${tNode.code})</strong>. Spin vector or pick a route below.`;
+          }
+        } else {
+          document.getElementById('lbl-target').textContent = 'Barstow Bill Status';
+          document.getElementById('val-target').textContent = state.gameOver ? `${NODES[state.billNode].code} (FOUND!)` : 'IN TRANSIT (HIDDEN)';
+          if (state.gameOver && state.playerNode === state.billNode) {
+            document.getElementById('mission-status').innerHTML =
+              `<strong>TARGET LOCATED:</strong> Caught up with Barstow Bill at <strong>${NODES[state.billNode].name}</strong> on Turn ${state.turn}!`;
+          } else {
+            document.getElementById('mission-status').innerHTML =
+              `<strong>SEEKER PROTOCOL:</strong> Triangulate Bill's <em>Route 2</em> clues and move to his station. Need more MU? End turn to advance.`;
+          }
+        }
+
+        // Update SDJ / Tuple Box
+        document.getElementById('sdj-output').textContent =
+          `NODE: ["${selNode.code}", ${selNode.lat}, ${selNode.lon}, ${selNode.gx}, ${selNode.gy}] // ${selNode.note}`;
+
+        // Populate Outbound Transit Connections
+        const neighbors = getNeighbors(state.playerNode);
+        const listEl = document.getElementById('routes-list');
+        listEl.innerHTML = '';
+        document.getElementById('conn-count').textContent = `${neighbors.length} ROUTES`;
+
+        neighbors.forEach((edge) => {
+          const canAfford = !state.gameOver && state.mu >= edge.finalMu && state.budget >= edge.fare;
+          const item = document.createElement('div');
+          item.className = 'route-item' + (canAfford ? '' : ' disabled');
+
+          const modeBadgeColor =
+            edge.mode === 'rail' ? 'var(--rail-color)' :
+            edge.mode === 'bus' ? 'var(--bus-color)' : 'var(--air-color)';
+
+          item.innerHTML = `
+            <div>
+              <div class="route-dest">
+                <span style="color:${modeBadgeColor};">&#9632;</span>
+                ${edge.destNode.name} (${edge.destCode})
+                ${edge.tailwind ? '<span style="color:var(--accent-cyan); font-size:0.7rem;">[TAILWIND -1 MU]</span>' : ''}
+              </div>
+              <div class="route-meta">${edge.operator} &bull; AZ ${edge.azimuth}&deg; ${azimuthToCompass(edge.azimuth)}</div>
+            </div>
+            <div class="route-cost-pill">${edge.finalMu} MU &bull; $${edge.fare}</div>
+          `;
+
+          item.addEventListener('click', () => {
+            if (canAfford) {
+              travelTo(edge);
+            } else {
+              showToast(`Requires ${edge.finalMu} MU and $${edge.fare}. Spin Vector or advance turn!`);
+            }
+          });
+
+          listEl.appendChild(item);
+        });
+
+        // Add "End Turn / Replenish +3 MU" action button at bottom of routes list
+        if (!state.gameOver) {
+          const endTurnBtn = document.createElement('button');
+          endTurnBtn.type = 'button';
+          endTurnBtn.className = 'btn btn-cyan';
+          endTurnBtn.style.width = '100%';
+          endTurnBtn.style.justifyContent = 'center';
+          endTurnBtn.style.marginTop = '0.35rem';
+          endTurnBtn.textContent = state.mode === 'deduction'
+            ? 'End Turn (+3 MU & Advance Bill)'
+            : 'End Turn / Layover (+3 MU)';
+          endTurnBtn.addEventListener('click', advanceTurnAndMoveBill);
+          listEl.appendChild(endTurnBtn);
+        }
+      }
+
+      /* ========================================================================
+         8. CANVAS RENDERING: 16x32 ARCHITECTURAL GRID, STATE BORDERS & NODES
+         ======================================================================== */
+      let nodeHitTargets = [];
+
+      function resizeCanvas() {
+        const wrap = document.getElementById('canvas-wrap');
+        const rect = wrap.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        drawBoard();
+      }
+
+      function drawBoard() {
+        const w = canvas.clientWidth;
+        const h = canvas.clientHeight;
+        if (!w || !h) return;
+
+        const isLight = document.body.classList.contains('light-sheet');
+        const colors = {
+          bg: isLight ? '#f9f8f4' : '#0d1b2a',
+          border: isLight ? '#1e4d7b' : '#4ea8de',
+          grid: isLight ? 'rgba(30, 77, 123, 0.14)' : 'rgba(78, 168, 222, 0.15)',
+          text: isLight ? '#141413' : '#e8f1f8',
+          muted: isLight ? '#5a564c' : '#8aa6c1',
+          stateLine: isLight ? 'rgba(180, 105, 14, 0.55)' : 'rgba(255, 183, 3, 0.45)',
+          rail: isLight ? '#1e4d7b' : '#38bdf8',
+          bus: isLight ? '#b4690e' : '#fbbf24',
+          air: isLight ? '#9d174d' : '#f472b6',
+          cyan: isLight ? '#1e4d7b' : '#00e5ff',
+          green: isLight ? '#1b6b50' : '#2ec4b6'
+        };
+
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = colors.bg;
+        ctx.fillRect(0, 0, w, h);
+
+        // Outer architectural border & margins
+        const margin = Math.max(24, Math.min(w, h) * 0.045);
+        const plot = {
+          x: margin,
+          y: margin,
+          w: w - margin * 2,
+          h: h - margin * 2
+        };
+
+        ctx.strokeStyle = colors.border;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(plot.x, plot.y, plot.w, plot.h);
+
+        // 16-wide by 32-tall coordinate matrix grid
+        ctx.lineWidth = 1;
+        ctx.font = '10px ui-monospace, Menlo, monospace';
+        ctx.fillStyle = colors.muted;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        for (let c = 0; c <= GRID_COLS; c++) {
+          const x = plot.x + (c / GRID_COLS) * plot.w;
+          ctx.strokeStyle = colors.grid;
+          ctx.beginPath();
+          ctx.moveTo(x, plot.y);
+          ctx.lineTo(x, plot.y + plot.h);
+          ctx.stroke();
+
+          if (c < GRID_COLS && c % 2 === 0) {
+            ctx.fillText(String(c), x + plot.w / (GRID_COLS * 2), plot.y - 10);
+          }
+        }
+
+        for (let r = 0; r <= GRID_ROWS; r++) {
+          const y = plot.y + (r / GRID_ROWS) * plot.h;
+          ctx.strokeStyle = colors.grid;
+          ctx.beginPath();
+          ctx.moveTo(plot.x, y);
+          ctx.lineTo(plot.x + plot.w, y);
+          ctx.stroke();
+
+          if (r < GRID_ROWS && r % 4 === 0) {
+            ctx.fillText(String(r), plot.x - 12, y + plot.h / (GRID_ROWS * 2));
+          }
+        }
+
+        // Geographic State Borders:
+        // 1) Oregon / California Border along 42° N latitude
+        const orCaWest = geoProfileToCanvas(42.0, -124.21, plot);
+        const orCaEast = geoProfileToCanvas(42.0, -120.0, plot);
+        ctx.save();
+        ctx.strokeStyle = colors.stateLine;
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.moveTo(orCaWest.px, orCaWest.py);
+        ctx.lineTo(orCaEast.px, orCaEast.py);
+
+        // 2) California / Nevada Border: vertical drop along 120° W to Lake Tahoe (39.0° N),
+        // then 10 interpolated steps along oblique southeast divide to Colorado River (35.0° N, -114.63° W)
+        const tahoe = geoProfileToCanvas(39.0, -120.0, plot);
+        ctx.lineTo(tahoe.px, tahoe.py);
+
+        const steps = 10;
+        for (let i = 1; i <= steps; i++) {
+          const t = i / steps;
+          const lat = 39.0 + t * (35.0 - 39.0);
+          const lon = -120.0 + t * (-114.63 - -120.0);
+          const pt = geoProfileToCanvas(lat, lon, plot);
+          ctx.lineTo(pt.px, pt.py);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        // State Region Watermarks
+        ctx.save();
+        ctx.font = 'bold 13px ui-monospace, Menlo, monospace';
+        ctx.fillStyle = isLight ? 'rgba(30, 77, 123, 0.22)' : 'rgba(78, 168, 222, 0.22)';
+        const orLabel = geoProfileToCanvas(44.2, -120.5, plot);
+        const nvLabel = geoProfileToCanvas(39.8, -116.8, plot);
+        const caLabel = geoProfileToCanvas(36.8, -120.8, plot);
+        ctx.fillText('OREGON', orLabel.px, orLabel.py);
+        ctx.fillText('NEVADA', nvLabel.px, nvLabel.py);
+        ctx.fillText('CALIFORNIA', caLabel.px, caLabel.py);
+        ctx.restore();
+
+        // Active reachable neighbor set for highlighting
+        const activeNeighbors = new Map();
+        getNeighbors(state.playerNode).forEach((n) => activeNeighbors.set(n.destCode, n));
+
+        // Draw Transit Edges
+        EDGES.forEach(([aCode, bCode, mode]) => {
+          const a = geoProfileToCanvas(NODES[aCode].lat, NODES[aCode].lon, plot);
+          const b = geoProfileToCanvas(NODES[bCode].lat, NODES[bCode].lon, plot);
+          const isReachable =
+            (aCode === state.playerNode && activeNeighbors.has(bCode)) ||
+            (bCode === state.playerNode && activeNeighbors.has(aCode));
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(a.px, a.py);
+          ctx.lineTo(b.px, b.py);
+
+          if (mode === 'rail') {
+            ctx.strokeStyle = colors.rail;
+            ctx.lineWidth = isReachable ? 3 : 1.7;
+          } else if (mode === 'bus') {
+            ctx.strokeStyle = colors.bus;
+            ctx.lineWidth = isReachable ? 2.6 : 1.5;
+            ctx.setLineDash([5, 4]);
+          } else {
+            ctx.strokeStyle = colors.air;
+            ctx.lineWidth = isReachable ? 2.2 : 1.2;
+            ctx.setLineDash([2, 4]);
+          }
+
+          ctx.globalAlpha = isReachable ? 1.0 : 0.42;
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        // Draw Travel History Path
+        if (state.travelHistory.length > 1) {
+          ctx.save();
+          ctx.strokeStyle = colors.green;
+          ctx.lineWidth = 3.5;
+          ctx.globalAlpha = 0.75;
+          ctx.beginPath();
+          state.travelHistory.forEach((code, idx) => {
+            const pt = geoProfileToCanvas(NODES[code].lat, NODES[code].lon, plot);
+            if (idx === 0) ctx.moveTo(pt.px, pt.py);
+            else ctx.lineTo(pt.px, pt.py);
+          });
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Draw Nodes & Store Hit Targets
+        nodeHitTargets = [];
+        Object.values(NODES).forEach((node) => {
+          const pt = geoProfileToCanvas(node.lat, node.lon, plot);
+          const isPlayer = node.code === state.playerNode;
+          const isTarget = state.mode === 'solitaire' && node.code === state.targetNode;
+          const isReachable = activeNeighbors.has(node.code);
+          const isBillVisible = state.mode === 'deduction' && state.gameOver && node.code === state.billNode;
+
+          nodeHitTargets.push({ code: node.code, x: pt.px, y: pt.py, r: 16 });
+
+          // Pulse ring for player or target
+          if (isPlayer || isTarget || isReachable) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(pt.px, pt.py, isPlayer ? 12 : 9, 0, Math.PI * 2);
+            ctx.strokeStyle = isPlayer ? colors.cyan : isTarget ? '#ff6b6b' : colors.bus;
+            ctx.lineWidth = isPlayer ? 2.5 : 1.5;
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Node Marker Shape
+          ctx.save();
+          if (node.type === 'landmark') {
+            // Diamond marker for Hower Manor & Hamilton West
+            ctx.fillStyle = colors.green;
+            ctx.beginPath();
+            ctx.moveTo(pt.px, pt.py - 6);
+            ctx.lineTo(pt.px + 6, pt.py);
+            ctx.lineTo(pt.px, pt.py + 6);
+            ctx.lineTo(pt.px - 6, pt.py);
+            ctx.closePath();
+            ctx.fill();
+          } else {
+            ctx.fillStyle = isPlayer ? colors.cyan : isTarget ? '#ff6b6b' : colors.bg;
+            ctx.strokeStyle = isPlayer ? colors.cyan : isReachable ? colors.bus : colors.border;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(pt.px, pt.py, node.type === 'hub' ? 5.2 : 4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          // Node Code Label
+          ctx.save();
+          ctx.font = (isPlayer || isTarget || node.type === 'hub')
+            ? 'bold 11px ui-monospace, Menlo, monospace'
+            : '10px ui-monospace, Menlo, monospace';
+          ctx.fillStyle = isPlayer ? colors.cyan : isTarget ? '#ff6b6b' : colors.text;
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          const offsetX = node.code === 'FLO' || node.code === 'HM' || node.code === 'SM' ? -28 : 8;
+          const offsetY = node.code === 'SFA' ? 8 : node.code === 'WW' ? -7 : 0;
+          ctx.fillText(node.code, pt.px + offsetX, pt.py + offsetY);
+
+          if (isBillVisible) {
+            ctx.fillStyle = '#ff6b6b';
+            ctx.fillText('BILL!', pt.px + 8, pt.py - 11);
+          }
+          ctx.restore();
+        });
+
+        // North Arrow Vector (Upper Right inside plot)
+        const naX = plot.x + plot.w - 28;
+        const naY = plot.y + 34;
+        ctx.save();
+        ctx.strokeStyle = colors.border;
+        ctx.fillStyle = colors.border;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(naX, naY, 16, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(naX, naY - 13);
+        ctx.lineTo(naX - 5, naY + 6);
+        ctx.lineTo(naX, naY + 2);
+        ctx.lineTo(naX + 5, naY + 6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.font = 'bold 9px ui-monospace, Menlo, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('N', naX, naY - 21);
+        ctx.restore();
+
+        // WallyCAD Architectural Title Block (Lower Left inside plot)
+        const tbW = Math.min(225, plot.w * 0.56);
+        const tbH = 54;
+        const tbX = plot.x + 8;
+        const tbY = plot.y + plot.h - tbH - 8;
+        ctx.save();
+        ctx.fillStyle = isLight ? 'rgba(255,255,255,0.92)' : 'rgba(13, 27, 42, 0.9)';
+        ctx.strokeStyle = colors.border;
+        ctx.lineWidth = 1.5;
+        ctx.fillRect(tbX, tbY, tbW, tbH);
+        ctx.strokeRect(tbX, tbY, tbW, tbH);
+
+        ctx.fillStyle = colors.text;
+        ctx.font = 'bold 10px ui-monospace, Menlo, monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText('DWG: WHERE IS BILL (WIB-2027)', tbX + 8, tbY + 15);
+        ctx.fillStyle = colors.muted;
+        ctx.font = '9px ui-monospace, Menlo, monospace';
+        ctx.fillText('GRID: 16x32 WEST COAST DATUM', tbX + 8, tbY + 30);
+        ctx.fillText('BY: BARSTOW BILL // WALLYCAD.COM', tbX + 8, tbY + 44);
+        ctx.restore();
+      }
+
+      /* ========================================================================
+         9. BEARING SPINNER CANVAS
+         ======================================================================== */
+      function drawSpinner() {
+        const w = spinnerCanvas.width;
+        const h = spinnerCanvas.height;
+        const cx = w / 2;
+        const cy = h / 2;
+        const r = w * 0.42;
+
+        const isLight = document.body.classList.contains('light-sheet');
+        sCtx.clearRect(0, 0, w, h);
+
+        // Outer dial
+        sCtx.strokeStyle = isLight ? '#1e4d7b' : '#4ea8de';
+        sCtx.lineWidth = 3;
+        sCtx.beginPath();
+        sCtx.arc(cx, cy, r, 0, Math.PI * 2);
+        sCtx.stroke();
+
+        // Cardinal ticks
+        const labels = ['N', 'E', 'S', 'W'];
+        sCtx.font = 'bold 16px ui-monospace, Menlo, monospace';
+        sCtx.fillStyle = isLight ? '#141413' : '#e8f1f8';
+        sCtx.textAlign = 'center';
+        sCtx.textBaseline = 'middle';
+
+        for (let i = 0; i < 4; i++) {
+          const ang = (i * Math.PI) / 2 - Math.PI / 2;
+          const lx = cx + Math.cos(ang) * (r - 22);
+          const ly = cy + Math.sin(ang) * (r - 22);
+          sCtx.fillText(labels[i], lx, ly);
+        }
+
+        // Rotating Needle
+        const rad = ((state.spinnerDeg - 90) * Math.PI) / 180;
+        sCtx.save();
+        sCtx.translate(cx, cy);
+        sCtx.rotate(rad);
+
+        // Forward pointer
+        sCtx.fillStyle = isLight ? '#b4690e' : '#00e5ff';
+        sCtx.beginPath();
+        sCtx.moveTo(r - 12, 0);
+        sCtx.lineTo(-14, -10);
+        sCtx.lineTo(-8, 0);
+        sCtx.lineTo(-14, 10);
+        sCtx.closePath();
+        sCtx.fill();
+
+        // Center pivot
+        sCtx.fillStyle = isLight ? '#141413' : '#ffffff';
+        sCtx.beginPath();
+        sCtx.arc(0, 0, 6, 0, Math.PI * 2);
+        sCtx.fill();
+        sCtx.restore();
+      }
+
+      /* ========================================================================
+         10. CANVAS INTERACTION (CLICKING NODES DIRECTLY ON BOARD)
+         ======================================================================== */
+      canvas.addEventListener('click', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const clickX = e.clientX - rect.left;
+        const clickY = e.clientY - rect.top;
+
+        let clicked = null;
+        let minDist = Infinity;
+        nodeHitTargets.forEach((t) => {
+          const d = Math.hypot(clickX - t.x, clickY - t.y);
+          if (d <= t.r && d < minDist) {
+            minDist = d;
+            clicked = t.code;
+          }
+        });
+
+        if (!clicked) return;
+
+        state.selectedNode = clicked;
+        updateUI();
+        drawBoard();
+
+        if (clicked === state.playerNode) {
+          showToast(`Station ${NODES[clicked].name} (${clicked}): ${NODES[clicked].note}`);
+          return;
+        }
+
+        const neighbors = getNeighbors(state.playerNode);
+        const match = neighbors.find((n) => n.destCode === clicked);
+        if (match) {
+          travelTo(match);
+        } else {
+          showToast(`Inspected ${NODES[clicked].name} (${clicked}). Not directly connected to ${state.playerNode}.`);
+        }
+      });
+
+      /* ========================================================================
+         11. EVENT LISTENERS
+         ======================================================================== */
+      document.getElementById('btn-spin').addEventListener('click', spinBearingVector);
+      spinnerCanvas.addEventListener('click', spinBearingVector);
+      document.getElementById('btn-draw-card').addEventListener('click', drawDispatchCard);
+      document.getElementById('btn-new-game').addEventListener('click', () => initGame(state.mode));
+
+      document.getElementById('btn-theme').addEventListener('click', () => {
+        document.body.classList.toggle('light-sheet');
+        drawBoard();
+        drawSpinner();
+      });
+
+      // Mode Tabs
+      document.querySelectorAll('.mode-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.mode-tab').forEach((t) => {
+            t.classList.remove('active');
+            t.setAttribute('aria-selected', 'false');
+          });
+          tab.classList.add('active');
+          tab.setAttribute('aria-selected', 'true');
+          initGame(tab.getAttribute('data-mode'));
+        });
+      });
+
+      // Copy WallyCAD SDJ String (iFrame-safe)
+      document.getElementById('btn-copy-sdj').addEventListener('click', () => {
+        const sdjText = `WIB_ROUTE|MODE:${state.mode}|TURN:${state.turn}|PATH:${state.travelHistory.join('->')}|ACTIVE:${document.getElementById('sdj-output').textContent}`;
+        const temp = document.createElement('textarea');
+        temp.value = sdjText;
+        temp.style.position = 'fixed';
+        temp.style.opacity = '0';
+        document.body.appendChild(temp);
+        temp.select();
+        try {
+          document.execCommand('copy');
+          showToast('Copied WallyCAD SDJ route string to clipboard!');
+        } catch (err) {
+          showToast('SDJ: ' + sdjText);
+        }
+        document.body.removeChild(temp);
+      });
+
+      // Rules Modal
+      const rulesModal = document.getElementById('rules-modal');
+      document.getElementById('btn-rules').addEventListener('click', () => {
+        rulesModal.classList.add('open');
+      });
+      document.getElementById('btn-close-modal').addEventListener('click', () => {
+        rulesModal.classList.remove('open');
+      });
+      rulesModal.addEventListener('click', (e) => {
+        if (e.target === rulesModal) rulesModal.classList.remove('open');
+      });
+
+      window.addEventListener('resize', resizeCanvas);
+      window.onload = function () {
+        resizeCanvas();
+        initGame('solitaire');
+      };
+    })();
+  </script>
+</body>
+</html>
