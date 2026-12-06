@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MIKE — Adventure Road Trips (wallycad.com/ARMike)</title>
+  <style>
+    :root {
+      --bg-paper: #f3efe4;
+      --bg-card: #fcfaf4;
+      --ink-primary: #141312;
+      --ink-muted: #524f49;
+      --rule-line: #141312;
+      --rule-soft: rgba(20, 19, 18, 0.22);
+      --accent-brass: #8c6223;
+      --accent-signal: #b83b24;
+      --accent-wash: rgba(140, 98, 35, 0.08);
+      --font-serif: "Georgia", "Times New Roman", serif;
+      --font-mono: "Courier New", Courier, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg-paper: #161513;
+      --bg-card: #1e1d1a;
+      --ink-primary: #efeae0;
+      --ink-muted: #b3aba0;
+      --rule-line: #efeae0;
+      --rule-soft: rgba(239, 234, 224, 0.22);
+      --accent-brass: #d4a04a;
+      --accent-signal: #e0634b;
+      --accent-wash: rgba(212, 160, 74, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg-paper);
+      background-image:
+        linear-gradient(to right, var(--rule-soft) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--rule-soft) 1px, transparent 1px);
+      background-size: 24px 24px;
+      color: var(--ink-primary);
+      font-family: var(--font-mono);
+      line-height: 1.55;
+      padding: 24px 14px 56px;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .page-shell {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      background: var(--bg-card);
+      border: 2px solid var(--rule-line);
+      box-shadow: 8px 8px 0 var(--rule-line);
+      padding: 20px 22px 26px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 1.5px solid var(--rule-line);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .topbar-left { display: flex; align-items: center; gap: 8px; }
+
+    .datum-pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border: 1px solid var(--rule-line);
+      background: var(--accent-wash);
+      color: var(--accent-brass);
+      font-weight: bold;
+    }
+
+    .topbar-actions { display: flex; gap: 8px; }
+
+    .btn-action {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 5px 10px;
+      background: transparent;
+      color: var(--ink-primary);
+      border: 1.5px solid var(--rule-line);
+      cursor: pointer;
+    }
+
+    .btn-action:hover,
+    .btn-action.active {
+      background: var(--ink-primary);
+      color: var(--bg-card);
+    }
+
+    .mike-header {
+      position: relative;
+      border: 2px solid var(--rule-line);
+      margin-bottom: 18px;
+      background-color: var(--bg-paper);
+      background-image:
+        linear-gradient(to right, var(--rule-soft) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--rule-soft) 1px, transparent 1px);
+      background-size: 25% 25%;
+    }
+
+    .mike-sub-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 10px;
+      border-bottom: 1px solid var(--rule-line);
+      background: var(--bg-card);
+      font-size: 10.5px;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+    }
+
+    .mike-sub-strip .series-tag { color: var(--accent-signal); font-weight: bold; }
+    .mike-svg { display: block; width: 100%; height: auto; }
+
+    .mike-caption {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border-top: 1px solid var(--rule-line);
+      background: var(--bg-card);
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 13.5px;
+      color: var(--ink-muted);
+    }
+
+    .pic-section { margin-bottom: 18px; }
+
+    .section-kicker {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 11px;
+      font-weight: bold;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .section-kicker span.muted { color: var(--ink-muted); font-weight: normal; }
+
+    .pic-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border: 2px solid var(--rule-line);
+      background: var(--bg-paper);
+      overflow: hidden;
+    }
+
+    .pic-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .pic-crosshair-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+    .pic-overlay-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background: rgba(20, 19, 18, 0.86);
+      color: #f6f3ea;
+      font-size: 11px;
+    }
+
+    [data-theme="dark"] .pic-overlay-bar {
+      background: rgba(22, 21, 19, 0.9);
+      border-top: 1px solid var(--rule-soft);
+    }
+
+    .pic-caption-text { font-family: var(--font-serif); font-style: italic; font-size: 13px; }
+    .pic-btn-group { display: flex; gap: 6px; }
+
+    .btn-plate {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 4px 9px;
+      border: 1px solid #f6f3ea;
+      background: transparent;
+      color: #f6f3ea;
+      cursor: pointer;
+    }
+
+    .btn-plate:hover {
+      background: var(--accent-brass);
+      border-color: var(--accent-brass);
+      color: #141312;
+    }
+
+    .links-heading {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      font-weight: bold;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .links-heading .arrow { color: var(--accent-signal); font-size: 14px; }
+
+    .links-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border: 2px solid var(--rule-line);
+      margin-bottom: 20px;
+      background: var(--bg-paper);
+    }
+
+    .links-bar button {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: bold;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 12px 6px;
+      background: transparent;
+      color: var(--ink-primary);
+      border: none;
+      border-right: 1.5px solid var(--rule-line);
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .links-bar button:last-child { border-right: none; }
+    .links-bar button:hover { background: var(--accent-wash); }
+    .links-bar button.active { background: var(--ink-primary); color: var(--bg-card); }
+
+    .station-row {
+      display: grid;
+      grid-template-columns: 1fr 164px 1fr;
+      align-items: stretch;
+      gap: 14px;
+      padding: 14px;
+      border: 1.5px solid var(--rule-line);
+      background: var(--bg-paper);
+      margin-bottom: 18px;
+    }
+
+    .armike-col { display: flex; flex-direction: column; justify-content: space-between; }
+
+    .armike-badge {
+      display: inline-block;
+      font-size: 13px;
+      font-weight: bold;
+      letter-spacing: 0.04em;
+      padding: 3px 8px;
+      border: 1px solid var(--rule-line);
+      background: var(--bg-card);
+      color: var(--accent-brass);
+      width: fit-content;
+    }
+
+    .armike-meta { font-size: 11px; color: var(--ink-muted); margin-top: 6px; }
+
+    .dashed-guide {
+      flex: 1;
+      min-height: 54px;
+      margin: 8px 0 0 22px;
+      border-left: 1.5px dashed var(--rule-line);
+    }
+
+    .thumb-box {
+      position: relative;
+      width: 164px;
+      height: 164px;
+      margin: 0 auto;
+      border: 1.5px solid var(--rule-line);
+      background: var(--bg-card);
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .thumb-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .thumb-cross-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+    .thumb-tag {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 3px 6px;
+      background: var(--ink-primary);
+      color: var(--bg-card);
+      font-size: 9.5px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      text-align: center;
+    }
+
+    .track-callout { display: flex; align-items: center; gap: 10px; }
+    .track-arrow { font-size: 22px; font-weight: bold; color: var(--accent-signal); line-height: 1; }
+    .track-text-block { border-left: 2px solid var(--rule-line); padding-left: 10px; }
+
+    .track-title {
+      font-size: 13px;
+      font-weight: bold;
+      line-height: 1.3;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .track-sub {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      margin-top: 4px;
+    }
+
+    .archive-panel {
+      border: 1.5px solid var(--rule-line);
+      padding: 16px;
+      background: var(--bg-card);
+      margin-bottom: 18px;
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      border-bottom: 1px dashed var(--rule-line);
+    }
+
+    .panel-title { font-size: 13px; font-weight: bold; letter-spacing: 0.06em; text-transform: uppercase; }
+    .panel-code { font-size: 10.5px; color: var(--ink-muted); }
+    .entry-list { display: grid; gap: 10px; }
+
+    .entry-card {
+      padding: 10px 12px;
+      border: 1px solid var(--rule-soft);
+      background: var(--bg-paper);
+    }
+
+    .entry-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: bold;
+      margin-bottom: 4px;
+    }
+
+    .entry-date { color: var(--accent-brass); }
+    .entry-copy { font-family: var(--font-serif); font-size: 14px; line-height: 1.5; }
+
+    .colophon {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1.5px solid var(--rule-line);
+      font-size: 10.5px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    input[type="file"] { display: none; }
+
+    @media (max-width: 600px) {
+      .page-shell { padding: 14px; box-shadow: 4px 4px 0 var(--rule-line); }
+      .links-bar { grid-template-columns: repeat(2, 1fr); }
+      .links-bar button:nth-child(2) { border-right: none; }
+      .links-bar button:nth-child(1),
+      .links-bar button:nth-child(2) { border-bottom: 1.5px solid var(--rule-line); }
+      .station-row { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+      .armike-col { align-items: center; }
+      .dashed-guide { display: none; }
+      .track-callout { flex-direction: column; gap: 4px; }
+      .track-text-block { border-left: none; border-top: 2px solid var(--rule-line); padding-left: 0; padding-top: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell" id="pageShell">
+    <div class="topbar">
+      <div class="topbar-left">
+        <span class="datum-pill">wallycad.com/ARMike</span>
+        <span>ADVENTURE ROAD TRIPS</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn-action" id="themeToggle" type="button">DARK PLATE</button>
+        <button class="btn-action" type="button" onclick="window.print()">PRINT SHEET</button>
+      </div>
+    </div>
+
+    <header class="mike-header">
+      <div class="mike-sub-strip">
+        <span class="series-tag">HEADER GRID  //  4-ROW DATUM</span>
+        <span>FIELD TRIBUTE &amp; ROUTE LOG</span>
+      </div>
+      <svg class="mike-svg" viewBox="0 0 640 156" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="MIKE block lettering on drafting grid">
+        <g stroke="currentColor" stroke-opacity="0.28" stroke-width="0.75" fill="none">
+          <line x1="160" y1="0" x2="160" y2="156" />
+          <line x1="320" y1="0" x2="320" y2="156" />
+          <line x1="480" y1="0" x2="480" y2="156" />
+          <line x1="0" y1="39" x2="640" y2="39" />
+          <line x1="0" y1="78" x2="640" y2="78" />
+          <line x1="0" y1="117" x2="640" y2="117" />
+        </g>
+        <g stroke="currentColor" stroke-width="6.5" stroke-linecap="square" stroke-linejoin="miter" fill="none">
+          <polyline points="54,126 54,30 107,92 160,30 160,126" />
+          <line x1="234" y1="30" x2="294" y2="30" />
+          <line x1="264" y1="30" x2="264" y2="126" />
+          <line x1="234" y1="126" x2="294" y2="126" />
+          <line x1="364" y1="30" x2="364" y2="126" />
+          <line x1="442" y1="30" x2="364" y2="82" />
+          <line x1="378" y1="72" x2="446" y2="126" />
+          <polyline points="586,30 506,30 506,126 586,126" />
+          <line x1="506" y1="78" x2="568" y2="78" />
+        </g>
+      </svg>
+      <div class="mike-caption">
+        <span>Road trips, coast runs, and open-highway notes</span>
+        <span>@AdventureRoad-Trips</span>
+      </div>
+    </header>
+
+    <section class="pic-section" aria-label="Primary Photo Plate">
+      <div class="section-kicker">
+        <span>PIC  //  PRIMARY FRAME</span>
+        <span class="muted" id="picStatus">AWAITING LOCAL IMAGE OR PLATE</span>
+      </div>
+      <div class="pic-frame">
+        <svg class="pic-crosshair-svg" id="picCrossSvg" viewBox="0 0 640 400" preserveAspectRatio="none">
+          <line x1="0" y1="0" x2="640" y2="400" stroke="currentColor" stroke-width="1.25" />
+          <line x1="640" y1="0" x2="0" y2="400" stroke="currentColor" stroke-width="1.25" />
+          <circle cx="320" cy="200" r="56" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="5,4" />
+          <rect x="278" y="176" width="84" height="48" fill="var(--bg-card)" stroke="currentColor" stroke-width="1.5" />
+          <text x="320" y="207" font-family="Courier New, monospace" font-size="20" font-weight="bold" text-anchor="middle" fill="currentColor">PIC</text>
+        </svg>
+        <img id="picImg" alt="Primary Mike Road Trip Photograph" style="display:none;" />
+        <div class="pic-overlay-bar">
+          <span class="pic-caption-text" id="picCaption">Load a road trip photograph into the main plate frame.</span>
+          <div class="pic-btn-group">
+            <button class="btn-plate" type="button" onclick="document.getElementById('picInput').click()">LOAD PIC</button>
+            <button class="btn-plate" type="button" id="clearPicBtn" style="display:none;">RESET</button>
+          </div>
+        </div>
+        <input type="file" id="picInput" accept="image/*" />
+      </div>
+    </section>
+
+    <section aria-label="Links Bar">
+      <div class="links-heading">
+        <span>LINKS</span>
+        <span class="arrow">&rarr;</span>
+      </div>
+      <nav class="links-bar" id="linksNav">
+        <button type="button" class="active" data-section="route">ROUTE</button>
+        <button type="button" data-section="photos">PHOTOS</button>
+        <button type="button" data-section="audio">AUDIO</button>
+        <button type="button" data-section="log">LOG</button>
+      </nav>
+    </section>
+
+    <section class="station-row" aria-label="ARMike Springfield Station Track Feature">
+      <div class="armike-col">
+        <div>
+          <span class="armike-badge">/ARMike</span>
+          <div class="armike-meta">Route index &amp; field archive</div>
+        </div>
+        <div class="dashed-guide" aria-hidden="true"></div>
+      </div>
+
+      <div class="thumb-box" id="thumbBox" title="Click to load thumbnail photo" onclick="document.getElementById('thumbInput').click()">
+        <svg class="thumb-cross-svg" id="thumbCrossSvg" viewBox="0 0 164 164">
+          <line x1="0" y1="0" x2="164" y2="164" stroke="currentColor" stroke-width="1.2" />
+          <line x1="164" y1="0" x2="0" y2="164" stroke="currentColor" stroke-width="1.2" />
+          <rect x="62" y="68" width="40" height="26" fill="var(--bg-card)" stroke="currentColor" stroke-width="1" />
+          <text x="82" y="85" font-family="Courier New, monospace" font-size="10" font-weight="bold" text-anchor="middle" fill="currentColor">TRACK</text>
+        </svg>
+        <img id="thumbImg" alt="Springfield Station Track Thumbnail" style="display:none;" />
+        <div class="thumb-tag" id="thumbTag">CLICK TO LOAD THUMB</div>
+        <input type="file" id="thumbInput" accept="image/*" />
+      </div>
+
+      <div class="track-callout">
+        <span class="track-arrow">&larr;</span>
+        <div class="track-text-block">
+          <div class="track-title">SPRINGFIELD<br />STATION<br />TRACK</div>
+          <div class="track-sub">Rail &amp; road corridor marker</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="archive-panel" id="archivePanel" aria-live="polite"></section>
+
+    <footer class="colophon">
+      <span>WALLYCAD // LKA ARCHIVE</span>
+      <span>wallycad.com/ARMike</span>
+    </footer>
+  </div>
+
+  <script>
+    const SECTIONS = {
+      route: {
+        code: "SEC-01 // CORRIDOR BEARINGS",
+        title: "Route — Adventure Road Trips",
+        entries: [
+          {
+            label: "SPRINGFIELD STATION TRACK",
+            date: "WILLAMETTE CORRIDOR",
+            text: "Station track marker and rail-line reference point linking Springfield, Eugene, and upstream valley runs."
+          },
+          {
+            label: "OREGON COAST & COQUILLE",
+            date: "2020 – 2026",
+            text: "Coastal highways, river crossings, and shared road outings documented across western Oregon."
+          },
+          {
+            label: "NORTHERN PASSAGE",
+            date: "MAY – JUNE 2025",
+            text: "Glacier waters, lodge stops, and Gold Dredge No. 8 recorded along the northern trip."
+          }
+        ]
+      },
+      photos: {
+        code: "SEC-02 // PHOTO PLATES",
+        title: "Photos — Main PIC & Square Track Frame",
+        entries: [
+          {
+            label: "PRIMARY PIC PLATE",
+            date: "LOCAL PREVIEW",
+            text: "Use LOAD PIC on the main frame above to drop in a full-width road trip or station photograph."
+          },
+          {
+            label: "SPRINGFIELD STATION TRACK THUMBNAIL",
+            date: "1:1 SQUARE FRAME",
+            text: "Click the square frame beside /ARMike to load the track-side detail image."
+          }
+        ]
+      },
+      audio: {
+        code: "SEC-03 // FIELD RECORDINGS",
+        title: "Audio — Road & Station Notes",
+        entries: [
+          {
+            label: "ROAD & TRANSIT LOGS",
+            date: "FIELD NOTES",
+            text: "Spoken observations, trip snippets, and station audio notes paired with the /ARMike photo set."
+          }
+        ]
+      },
+      log: {
+        code: "SEC-04 // CHRONICLE LEDGER",
+        title: "Log — Archive Milestones",
+        entries: [
+          {
+            label: "ADVENTURE ROAD TRIPS COMPILATION",
+            date: "2020 – 2026",
+            text: "Ongoing tribute index preserving road trips, outings, and shared travels."
+          },
+          {
+            label: "ROUTE TWO CROSS-REFERENCE",
+            date: "JUNE 3, 2026",
+            text: "Paired with the Route Two memorial entry marking the close of the Oregon chapter."
+          }
+        ]
+      }
+    };
+
+    const panelEl = document.getElementById("archivePanel");
+    const buttons = document.querySelectorAll("#linksNav button");
+
+    function renderSection(key) {
+      const data = SECTIONS[key] || SECTIONS.route;
+      const cardsHtml = data.entries.map(item =>
+        '<article class="entry-card">' +
+          '<div class="entry-top">' +
+            '<span>' + item.label + '</span>' +
+            '<span class="entry-date">' + item.date + '</span>' +
+          '</div>' +
+          '<p class="entry-copy">' + item.text + '</p>' +
+        '</article>'
+      ).join("");
+
+      panelEl.innerHTML =
+        '<div class="panel-header">' +
+          '<h2 class="panel-title">' + data.title + '</h2>' +
+          '<span class="panel-code">' + data.code + '</span>' +
+        '</div>' +
+        '<div class="entry-list">' + cardsHtml + '</div>';
+
+      buttons.forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.section === key);
+      });
+    }
+
+    buttons.forEach(btn => {
+      btn.addEventListener("click", () => renderSection(btn.dataset.section));
+    });
+
+    const themeToggle = document.getElementById("themeToggle");
+    let darkMode = false;
+    themeToggle.addEventListener("click", () => {
+      darkMode = !darkMode;
+      if (darkMode) {
+        document.documentElement.setAttribute("data-theme", "dark");
+        themeToggle.textContent = "LIGHT PLATE";
+        themeToggle.classList.add("active");
+      } else {
+        document.documentElement.removeAttribute("data-theme");
+        themeToggle.textContent = "DARK PLATE";
+        themeToggle.classList.remove("active");
+      }
+    });
+
+    const picInput = document.getElementById("picInput");
+    const picImg = document.getElementById("picImg");
+    const picCrossSvg = document.getElementById("picCrossSvg");
+    const picCaption = document.getElementById("picCaption");
+    const picStatus = document.getElementById("picStatus");
+    const clearPicBtn = document.getElementById("clearPicBtn");
+
+    picInput.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        picImg.src = ev.target.result;
+        picImg.style.display = "block";
+        picCrossSvg.style.display = "none";
+        picCaption.textContent = file.name;
+        picStatus.textContent = "LOADED // " + file.name.toUpperCase();
+        clearPicBtn.style.display = "inline-block";
+      };
+      reader.readAsDataURL(file);
+    });
+
+    clearPicBtn.addEventListener("click", () => {
+      picInput.value = "";
+      picImg.src = "";
+      picImg.style.display = "none";
+      picCrossSvg.style.display = "block";
+      picCaption.textContent = "Load a road trip photograph into the main plate frame.";
+      picStatus.textContent = "AWAITING LOCAL IMAGE OR PLATE";
+      clearPicBtn.style.display = "none";
+    });
+
+    const thumbInput = document.getElementById("thumbInput");
+    const thumbImg = document.getElementById("thumbImg");
+    const thumbCrossSvg = document.getElementById("thumbCrossSvg");
+    const thumbTag = document.getElementById("thumbTag");
+
+    thumbInput.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        thumbImg.src = ev.target.result;
+        thumbImg.style.display = "block";
+        thumbCrossSvg.style.display = "none";
+        thumbTag.textContent = "SPRINGFIELD STATION TRACK";
+      };
+      reader.readAsDataURL(file);
+    });
+
+    renderSection("route");
+  </script>
+</body>
+</html>
