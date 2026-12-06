@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>WallyCAD UTM — 3-Mode Route & SDJ Test Tool</title>
+<style>
+  :root {
+    --bg: #0c0f12;
+    --panel: #14191f;
+    --border: #26303a;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent: #39d353;
+    --accent-dim: #1b4721;
+    --cyan: #58a6ff;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+  }
+  header h1 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    color: var(--accent);
+    font-family: var(--mono);
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+  }
+  label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--muted);
+  }
+  input[type="number"], select {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 4px 8px;
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+  input[type="number"] { width: 68px; }
+  button {
+    background: #1f2730;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-family: var(--mono);
+    cursor: pointer;
+  }
+  button:hover { border-color: var(--accent); color: var(--accent); }
+  button.primary {
+    background: var(--accent-dim);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  main {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding: 12px;
+    flex: 1;
+  }
+  @media (max-width: 900px) {
+    main { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    font-family: var(--mono);
+    color: var(--muted);
+  }
+  canvas {
+    width: 100%;
+    height: 360px;
+    background: #07090b;
+    display: block;
+  }
+  .io-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  textarea {
+    width: 100%;
+    min-height: 150px;
+    flex: 1;
+    background: #07090b;
+    color: var(--text);
+    border: none;
+    padding: 10px 12px;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.45;
+    resize: vertical;
+    outline: none;
+  }
+  .tabs {
+    display: flex;
+    gap: 4px;
+  }
+  .tab {
+    padding: 4px 8px;
+    font-size: 11px;
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--muted);
+  }
+  .tab.active {
+    background: var(--bg);
+    border-color: var(--border);
+    color: var(--accent);
+  }
+  .status {
+    padding: 6px 12px;
+    font-size: 11px;
+    font-family: var(--mono);
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>WALLYCAD // UTM 3-MODE ROUTE &amp; SDJ SANDBOX</h1>
+  <div class="controls">
+    <label>Points:
+      <input type="number" id="ptCount" value="100" min="2" max="500" />
+    </label>
+    <label>SDJ Dec:
+      <input type="number" id="sdjDec" value="2" min="0" max="6" />
+    </label>
+    <label>Tag:
+      <select id="entityTag">
+        <option value="LINE" selected>[LINE]</option>
+        <option value="WALL">[WALL]</option>
+      </select>
+    </label>
+    <label>T:
+      <input type="number" id="thickness" value="0" min="0" max="24" />
+    </label>
+    <label>
+      <input type="checkbox" id="showVertices" checked /> Vertices
+    </label>
+    <button class="primary" id="runBtn">RUN / PLOT</button>
+    <button id="resetBtn">RESET CANYON SPIRIT</button>
+  </div>
+</header>
+
+<main>
+  <!-- Left: Input SDJ / Tuples + Canvas Preview -->
+  <div class="io-stack">
+    <div class="card">
+      <div class="card-header">
+        <span>INPUT (SDJ LINES OR TUPLES — LINE 1 = ROUTE, LINES 2+ = ANCILLARY)</span>
+        <button id="swapAxesBtn" title="Swap (Lat, Lon) to (Lon, Lat)">SWAP X↔Y</button>
+      </div>
+      <textarea id="inputBox" spellcheck="false"></textarea>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span>PREVIEW CANVAS (0–100 UNIFORM ASPECT FRAME, +Y = NORTH)</span>
+        <span id="bboxLabel">Span: --</span>
+      </div>
+      <canvas id="cadCanvas" width="700" height="360"></canvas>
+      <div class="status">
+        <span id="ptSummary">Ready</span>
+        <span>Origin: Bottom-Left (0, 0)</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right: 3-Mode Output & File Exports -->
+  <div class="card">
+    <div class="card-header">
+      <div class="tabs">
+        <button class="tab active" data-mode="sdjNormalizedGrid">1. GRID 0–100 SDJ</button>
+        <button class="tab" data-mode="sdjRounded">2. ROUNDED SDJ</button>
+        <button class="tab" data-mode="tuples">3. TUPLES JSON</button>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <button class="primary" id="copyBtn">COPY</button>
+        <button id="dlWallyBtn">.WALLY</button>
+        <button id="dlDxfBtn">.DXF</button>
+      </div>
+    </div>
+    <textarea id="outputBox" readonly spellcheck="false"></textarea>
+    <div class="status">
+      <span id="copyStatus">Click COPY to send directly to wallycad.com/v17 CLI</span>
+      <span id="charCount">0 chars</span>
+    </div>
+  </div>
+</main>
+
+<script>
+const DEFAULT_INPUT = `[LINE] -105.0000 39.7527 -105.7647 39.9036 -107.3248 39.5505 -108.5506 39.0639 -109.1600 39.1150 -109.5498 38.5733 -111.0508 39.9144 -111.8910 40.7608 T:0
+[LINE] -105.2000 40.1000 -105.2000 40.7000 T:0
+[LINE] -105.3200 40.5000 -105.2000 40.7000 -105.0800 40.5000 T:0`;
+
+let currentMode = "sdjNormalizedGrid";
+let lastResult = null;
+
+// Parse SDJ lines or JSON tuple arrays into array of polylines [[ [x,y], ... ], ...]
+function parsePolylines(raw) {
+  const trimmed = raw.trim();
+  if (!trimmed) return [];
+
+  // Attempt JSON array parse first
+  if (trimmed.startsWith("[") && !/^\[(LINE|WALL|POLY)\]/i.test(trimmed)) {
+    try {
+      const parsed = JSON.parse(trimmed);
+      if (Array.isArray(parsed) && Array.isArray(parsed[0])) {
+        if (typeof parsed[0][0] === "number") return [parsed];
+        return parsed;
+      }
+    } catch (_) {}
+  }
+
+  // Otherwise parse line-by-line SDJ / delimiter-agnostic numeric streams
+  return trimmed
+    .split(/\r?\n/)
+    .map((line) => {
+      const nums = line
+        .replace(/\[[^\]]+\]/g, " ")
+        .replace(/\b[A-Za-z]+:[^\s]+\b/g, " ")
+        .trim()
+        .split(/[\s,]+/)
+        .map(Number)
+        .filter((n) => Number.isFinite(n));
+
+      const pairs = [];
+      for (let i = 0; i + 1 < nums.length; i += 2) {
+        pairs.push([nums[i], nums[i + 1]]);
+      }
+      return pairs;
+    })
+    .filter((poly) => poly.length >= 2);
+}
+
+// Arc-length end-to-end resampling
+function resamplePolyline(pairs, count) {
+  if (!Array.isArray(pairs) || pairs.length < 2 || count < 2) return pairs.slice();
+  const segLengths = [];
+  const cumLength = [0];
+  let total = 0;
+
+  for (let i = 0; i < pairs.length - 1; i++) {
+    const len = Math.hypot(pairs[i + 1][0] - pairs[i][0], pairs[i + 1][1] - pairs[i][1]);
+    segLengths.push(len);
+    total += len;
+    cumLength.push(total);
+  }
+
+  if (total === 0) return Array.from({ length: count }, () => [...pairs[0]]);
+
+  const out = [];
+  let segIdx = 0;
+  for (let k = 0; k < count; k++) {
+    const target = (k / (count - 1)) * total;
+    while (segIdx < segLengths.length - 1 && cumLength[segIdx + 1] < target) segIdx++;
+    const t = Math.min(1, Math.max(0, (target - cumLength[segIdx]) / (segLengths[segIdx] || 1)));
+    const [x1, y1] = pairs[segIdx];
+    const [x2, y2] = pairs[segIdx + 1];
+    out.push([x1 + (x2 - x1) * t, y1 + (y2 - y1) * t]);
+  }
+  return out;
+}
+
+function buildWallyRouteModes(routePairs, ancillaryPolylines = [], options = {}) {
+  const {
+    pointCount = 100,
+    sdjDecimals = 2,
+    tupleDecimals = 4,
+    gridSize = 100,
+    margin = 5,
+    tag = "LINE",
+    thickness = 0
+  } = options;
+
+  const formatSDJ = (pairs, dec) =>
+    `[${tag}] ` +
+    pairs.map(([x, y]) => `${x.toFixed(dec)} ${y.toFixed(dec)}`).join(" ") +
+    ` T:${thickness}`;
+
+  const roundPairs = (pairs, dec) =>
+    pairs.map(([x, y]) => [Number(x.toFixed(dec)), Number(y.toFixed(dec))]);
+
+  const resampledRoute = resamplePolyline(routePairs, pointCount);
+  const allPolylines = [resampledRoute, ...ancillaryPolylines];
+
+  const allPts = allPolylines.flat();
+  const minX = Math.min(...allPts.map((p) => p[0]));
+  const maxX = Math.max(...allPts.map((p) => p[0]));
+  const minY = Math.min(...allPts.map((p) => p[1]));
+  const maxY = Math.max(...allPts.map((p) => p[1]));
+
+  const span = Math.max(maxX - minX, maxY - minY) || 1;
+  const usable = gridSize - margin * 2;
+  const scale = usable / span;
+
+  const toGrid = (pairs) =>
+    pairs.map(([x, y]) => [
+      margin + (x - minX) * scale,
+      margin + (y - minY) * scale
+    ]);
+
+  const gridPolylines = allPolylines.map(toGrid);
+
+  return {
+    bounds: { minX, maxX, minY, maxY, span },
+    gridPolylines,
+    tuples: JSON.stringify(
+      {
+        route: roundPairs(resampledRoute, tupleDecimals),
+        ancillary: ancillaryPolylines.map((line) => roundPairs(line, tupleDecimals))
+      },
+      null,
+      2
+    ),
+    sdjRounded: allPolylines.map((line) => formatSDJ(line, sdjDecimals)).join("\n"),
+    sdjNormalizedGrid: gridPolylines.map((line) => formatSDJ(line, 2)).join("\n")
+  };
+}
+
+function drawPreview(gridPolylines, showVertices) {
+  const canvas = document.getElementById("cadCanvas");
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width;
+  const H = canvas.height;
+
+  ctx.clearRect(0, 0, W, H);
+
+  // Subtle CAD grid (every 10 units in 0-100 frame)
+  const pad = 24;
+  const plotSize = Math.min(W, H) - pad * 2;
+  const offsetX = (W - plotSize) / 2;
+  const offsetY = (H - plotSize) / 2;
+
+  const mapX = (x) => offsetX + (x / 100) * plotSize;
+  const mapY = (y) => H - offsetY - (y / 100) * plotSize;
+
+  ctx.strokeStyle = "#161d24";
+  ctx.lineWidth = 1;
+  for (let g = 0; g <= 100; g += 10) {
+    ctx.beginPath();
+    ctx.moveTo(mapX(g), mapY(0));
+    ctx.lineTo(mapX(g), mapY(100));
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(mapX(0), mapY(g));
+    ctx.lineTo(mapX(100), mapY(g));
+    ctx.stroke();
+  }
+
+  // Frame border
+  ctx.strokeStyle = "#2b3642";
+  ctx.strokeRect(offsetX, offsetY, plotSize, plotSize);
+
+  // Plot polylines (Index 0 = Route in green, 1+ = North arrow / ancillary in cyan)
+  gridPolylines.forEach((poly, idx) => {
+    if (!poly.length) return;
+    ctx.strokeStyle = idx === 0 ? "#39d353" : "#58a6ff";
+    ctx.lineWidth = idx === 0 ? 2 : 1.75;
+    ctx.beginPath();
+    poly.forEach(([x, y], i) => {
+      if (i === 0) ctx.moveTo(mapX(x), mapY(y));
+      else ctx.lineTo(mapX(x), mapY(y));
+    });
+    ctx.stroke();
+
+    if (showVertices) {
+      ctx.fillStyle = idx === 0 ? "#7ee787" : "#79c0ff";
+      poly.forEach(([x, y], i) => {
+        const r = idx === 0 && (i === 0 || i === poly.length - 1) ? 3.5 : 1.8;
+        ctx.beginPath();
+        ctx.arc(mapX(x), mapY(y), r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+  });
+
+  // Label 'N' above ancillary North arrow if present
+  if (gridPolylines.length > 1 && gridPolylines[1].length >= 2) {
+    const tip = gridPolylines[1][1];
+    ctx.fillStyle = "#58a6ff";
+    ctx.font = "bold 12px monospace";
+    ctx.fillText("N", mapX(tip[0]) - 4, mapY(tip[1]) - 6);
+  }
+}
+
+function buildMinimalDXF(polylines) {
+  const lines = ["0", "SECTION", "2", "ENTITIES"];
+  polylines.forEach((poly, idx) => {
+    const layer = idx === 0 ? "ROUTE" : "NORTH_ARROW";
+    lines.push("0", "LWPOLYLINE", "8", layer, "90", String(poly.length), "70", "0");
+    poly.forEach(([x, y]) => {
+      lines.push("10", x.toFixed(4), "20", y.toFixed(4));
+    });
+  });
+  lines.push("0", "ENDSEC", "0", "EOF");
+  return lines.join("\n");
+}
+
+function downloadText(filename, content) {
+  const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function refreshOutputView() {
+  if (!lastResult) return;
+  const text = lastResult[currentMode] || "";
+  document.getElementById("outputBox").value = text;
+  document.getElementById("charCount").textContent = `${text.length} chars`;
+}
+
+function runPipeline() {
+  const polylines = parsePolylines(document.getElementById("inputBox").value);
+  if (!polylines.length) {
+    document.getElementById("ptSummary").textContent = "No valid coordinate pairs found.";
+    return;
+  }
+
+  const pointCount = Math.max(2, Math.min(500, Number(document.getElementById("ptCount").value) || 100));
+  const sdjDecimals = Math.max(0, Math.min(6, Number(document.getElementById("sdjDec").value) || 2));
+  const tag = document.getElementById("entityTag").value;
+  const thickness = Number(document.getElementById("thickness").value) || 0;
+  const showVertices = document.getElementById("showVertices").checked;
+
+  lastResult = buildWallyRouteModes(polylines[0], polylines.slice(1), {
+    pointCount,
+    sdjDecimals,
+    tag,
+    thickness
+  });
+
+  const { minX, maxX, minY, maxY, span } = lastResult.bounds;
+  document.getElementById("bboxLabel").textContent =
+    `X:[${minX.toFixed(2)}, ${maxX.toFixed(2)}] Y:[${minY.toFixed(2)}, ${maxY.toFixed(2)}] Span:${span.toFixed(2)}`;
+  document.getElementById("ptSummary").textContent =
+    `Route: ${polylines[0].length} raw → ${pointCount} resampled pts | Ancillary: ${polylines.length - 1} lines`;
+
+  drawPreview(lastResult.gridPolylines, showVertices);
+  refreshOutputView();
+}
+
+// Event bindings
+document.getElementById("runBtn").addEventListener("click", runPipeline);
+document.getElementById("ptCount").addEventListener("change", runPipeline);
+document.getElementById("sdjDec").addEventListener("change", runPipeline);
+document.getElementById("entityTag").addEventListener("change", runPipeline);
+document.getElementById("thickness").addEventListener("change", runPipeline);
+document.getElementById("showVertices").addEventListener("change", runPipeline);
+
+document.getElementById("resetBtn").addEventListener("click", () => {
+  document.getElementById("inputBox").value = DEFAULT_INPUT;
+  runPipeline();
+});
+
+document.getElementById("swapAxesBtn").addEventListener("click", () => {
+  const polys = parsePolylines(document.getElementById("inputBox").value);
+  if (!polys.length) return;
+  const swapped = polys
+    .map((poly) => `[LINE] ` + poly.map(([x, y]) => `${y} ${x}`).join(" ") + ` T:0`)
+    .join("\n");
+  document.getElementById("inputBox").value = swapped;
+  runPipeline();
+});
+
+document.querySelectorAll(".tab").forEach((tab) => {
+  tab.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
+    tab.classList.add("active");
+    currentMode = tab.dataset.mode;
+    refreshOutputView();
+  });
+});
+
+document.getElementById("copyBtn").addEventListener("click", async () => {
+  const val = document.getElementById("outputBox").value;
+  await navigator.clipboard.writeText(val);
+  document.getElementById("copyStatus").textContent = "Copied to clipboard!";
+  setTimeout(() => {
+    document.getElementById("copyStatus").textContent = "Click COPY to send directly to wallycad.com/v17 CLI";
+  }, 1800);
+});
+
+document.getElementById("dlWallyBtn").addEventListener("click", () => {
+  if (!lastResult) return;
+  const payload = JSON.stringify({
+    generator: "WallyCAD-UTM-Test",
+    timestamp: new Date().toISOString(),
+    sdjNormalizedGrid: lastResult.sdjNormalizedGrid.split("\n"),
+    sdjRounded: lastResult.sdjRounded.split("\n"),
+    geometry: JSON.parse(lastResult.tuples)
+  }, null, 2);
+  downloadText("canyon-spirit-route.wally", payload);
+});
+
+document.getElementById("dlDxfBtn").addEventListener("click", () => {
+  if (!lastResult) return;
+  downloadText("canyon-spirit-route.dxf", buildMinimalDXF(lastResult.gridPolylines));
+});
+
+// Initialize
+document.getElementById("inputBox").value = DEFAULT_INPUT;
+runPipeline();
+</script>
+</body>
+</html>
