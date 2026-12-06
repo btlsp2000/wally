@@ -35,6 +35,22 @@
             justify-content: center;
             gap: 6px;
         }
+        .custom-text-row {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+            width: 100%;
+        }
+        #customTextInput {
+            padding: 6px 10px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 12px;
+            font-weight: bold;
+            border: 2px solid #000;
+            background-color: #fff;
+            width: 260px;
+            box-sizing: border-box;
+        }
         button {
             padding: 10px 20px;
             font-family: 'Courier New', Courier, monospace;
@@ -71,6 +87,11 @@
             <button type="button" class="opt-btn" data-text="TAKE CARE OF MYSELF">TAKE CARE OF MYSELF</button>
             <button type="button" class="opt-btn" data-text="LIFE ENDS -2027">LIFE ENDS -2027</button>
             <button type="button" class="opt-btn" data-text="MIKE GONE">MIKE GONE</button>
+        </div>
+
+        <div class="custom-text-row">
+            <input type="text" id="customTextInput" placeholder="CUSTOM TEXT (BLANK = NONE)" aria-label="Custom text">
+            <button type="button" class="opt-btn" id="applyCustomBtn">USE TEXT</button>
         </div>
 
         <button type="button" onclick="renderCardNodes('cardCanvas')">GENERATE 12 VARIATIONS (3X SCALE)</button>
@@ -172,31 +193,59 @@
                 drawDeer(ctx, node.x * scale, node.y * scale);
             });
 
-            const textX = canvas.width / 2;
-            const textY = canvas.height / 2;
+            if (selectedText.trim() !== "") {
+                const textX = canvas.width / 2;
+                const textY = canvas.height / 2;
+                const padX = 12;
+                const maxBoxWidth = canvas.width - 16;
 
-            ctx.font = "bold 24px 'Courier New', Courier, monospace";
-            const metrics = ctx.measureText(selectedText);
-            const padX = 12;
-            const boxWidth = metrics.width + padX * 2;
-            const boxHeight = 32;
+                let fontSize = 24;
+                ctx.font = `bold ${fontSize}px 'Courier New', Courier, monospace`;
+                let metrics = ctx.measureText(selectedText);
 
-            ctx.fillStyle = "#ffffff";
-            ctx.fillRect(textX - boxWidth / 2, textY - boxHeight / 2, boxWidth, boxHeight);
+                while (metrics.width + padX * 2 > maxBoxWidth && fontSize > 10) {
+                    fontSize--;
+                    ctx.font = `bold ${fontSize}px 'Courier New', Courier, monospace`;
+                    metrics = ctx.measureText(selectedText);
+                }
 
-            ctx.fillStyle = "#000000";
-            ctx.textAlign = "center";
-            ctx.textBaseline = "middle";
-            ctx.fillText(selectedText, textX, textY);
+                const boxWidth = metrics.width + padX * 2;
+                const boxHeight = Math.max(24, fontSize + 8);
+
+                ctx.fillStyle = "#ffffff";
+                ctx.fillRect(textX - boxWidth / 2, textY - boxHeight / 2, boxWidth, boxHeight);
+
+                ctx.fillStyle = "#000000";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText(selectedText, textX, textY);
+            }
         }
 
-        document.querySelectorAll('.opt-btn').forEach((btn) => {
+        const presetBtns = document.querySelectorAll('#textOptions .opt-btn');
+        const customInput = document.getElementById('customTextInput');
+        const applyCustomBtn = document.getElementById('applyCustomBtn');
+
+        presetBtns.forEach((btn) => {
             btn.addEventListener('click', () => {
-                document.querySelectorAll('.opt-btn').forEach((b) => b.classList.remove('active'));
+                presetBtns.forEach((b) => b.classList.remove('active'));
+                applyCustomBtn.classList.remove('active');
                 btn.classList.add('active');
                 selectedText = btn.dataset.text;
                 renderCardNodes('cardCanvas');
             });
+        });
+
+        function applyCustomText() {
+            presetBtns.forEach((b) => b.classList.remove('active'));
+            applyCustomBtn.classList.add('active');
+            selectedText = customInput.value.trim();
+            renderCardNodes('cardCanvas');
+        }
+
+        applyCustomBtn.addEventListener('click', applyCustomText);
+        customInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') applyCustomText();
         });
 
         window.onload = function() {
