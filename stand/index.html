@@ -1,0 +1,1773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WallyCAD // Parametric Phone Stand Generator (Unit R & HAL Taper)</title>
+  <style>
+    /* ==========================================================================
+       WALLYCAD DARK-CANVAS DRAFTING DESIGN TOKENS
+       ========================================================================== */
+    :root {
+      --bg-viewport: #0b0f14;
+      --bg-panel: #10161e;
+      --bg-panel-alt: #161f2b;
+      --bg-input: #080b0f;
+      --ink-primary: #e6edf3;
+      --ink-secondary: #8b9bb0;
+      --ink-muted: #526277;
+      --grid-major: rgba(34, 197, 94, 0.14);
+      --grid-minor: rgba(34, 197, 94, 0.05);
+      --cut-green: #22c55e;
+      --cut-green-glow: rgba(34, 197, 94, 0.25);
+      --fold-cyan: #06b6d4;
+      --fold-amber: #f59e0b;
+      --dim-color: #94a3b8;
+      --border-cad: #243242;
+      --border-strong: #22c55e;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-viewport);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* ==========================================================================
+       SQUAREFONT-INSPIRED GEOMETRIC HEADER & COMMAND BAR
+       ========================================================================== */
+    .cad-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.65rem 1.25rem;
+      background-color: var(--bg-panel);
+      border-bottom: 1.5px solid var(--border-strong);
+      font-family: var(--font-mono);
+    }
+
+    .brand-cluster {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+    }
+
+    .wally-logo-box {
+      border: 2px solid var(--cut-green);
+      padding: 0.22rem 0.6rem;
+      font-weight: 800;
+      font-size: 0.9rem;
+      letter-spacing: 0.16em;
+      color: var(--cut-green);
+      background: rgba(34, 197, 94, 0.08);
+      text-transform: uppercase;
+    }
+
+    .title-stack {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .doc-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-primary);
+    }
+
+    .doc-sub {
+      font-size: 0.72rem;
+      color: var(--ink-secondary);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .btn {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.48rem 0.85rem;
+      border-radius: 3px;
+      border: 1px solid var(--border-cad);
+      background-color: var(--bg-panel-alt);
+      color: var(--ink-primary);
+      cursor: pointer;
+      transition: all 0.14s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      min-height: 36px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .btn:hover {
+      border-color: var(--cut-green);
+      color: var(--cut-green);
+    }
+
+    .btn-primary {
+      background-color: var(--cut-green);
+      border-color: var(--cut-green);
+      color: #051109;
+    }
+
+    .btn-primary:hover {
+      background-color: #16a34a;
+      border-color: #16a34a;
+      color: #ffffff;
+    }
+
+    .btn-cyan {
+      border-color: var(--fold-cyan);
+      color: var(--fold-cyan);
+      background-color: rgba(6, 182, 212, 0.09);
+    }
+
+    .btn-cyan:hover {
+      background-color: var(--fold-cyan);
+      color: #061217;
+    }
+
+    /* ==========================================================================
+       MAIN WORKSPACE LAYOUT
+       ========================================================================== */
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+      padding: 1rem;
+      max-width: 1520px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    @media (min-width: 1024px) {
+      .workspace {
+        grid-template-columns: minmax(0, 1.55fr) minmax(370px, 1fr);
+        align-items: start;
+      }
+    }
+
+    /* ==========================================================================
+       LEFT: CAD VIEWPORT & STATUS BAR
+       ========================================================================== */
+    .viewport-shell {
+      background-color: var(--bg-panel);
+      border: 1.5px solid var(--border-cad);
+      border-radius: 4px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .viewport-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.55rem 0.85rem;
+      background-color: var(--bg-panel-alt);
+      border-bottom: 1px solid var(--border-cad);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+    }
+
+    .view-toggle-group {
+      display: inline-flex;
+      border: 1px solid var(--border-cad);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .view-btn {
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      font-weight: 700;
+      padding: 0.4rem 0.75rem;
+      border: none;
+      background-color: var(--bg-input);
+      color: var(--ink-secondary);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .view-btn.active {
+      background-color: var(--cut-green);
+      color: #041008;
+    }
+
+    .viewport-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      color: var(--ink-secondary);
+    }
+
+    .chk-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .chk-label input {
+      accent-color: var(--cut-green);
+      width: 14px;
+      height: 14px;
+    }
+
+    .canvas-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      min-height: 420px;
+      max-height: 74vh;
+      background-color: var(--bg-viewport);
+      overflow: hidden;
+    }
+
+    canvas#cad-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    /* CAD Bottom Coordinate & Layer Legend Strip */
+    .cad-statusbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.5rem 0.85rem;
+      background-color: var(--bg-input);
+      border-top: 1px solid var(--border-cad);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+    }
+
+    .coord-readout {
+      color: var(--cut-green);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .layer-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.9rem;
+      color: var(--ink-secondary);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .swatch {
+      width: 18px;
+      height: 0;
+      display: inline-block;
+    }
+
+    /* ==========================================================================
+       RIGHT: PARAMETRIC CONTROLS & CAD EXPORT INSPECTOR
+       ========================================================================== */
+    .inspector-col {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .cad-panel {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-cad);
+      border-radius: 4px;
+      padding: 0.95rem 1rem;
+    }
+
+    .panel-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--cut-green);
+      padding-bottom: 0.45rem;
+      margin-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border-cad);
+    }
+
+    /* Preset Switcher */
+    .preset-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .preset-card {
+      text-align: left;
+      padding: 0.6rem 0.7rem;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-cad);
+      border-radius: 3px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .preset-card:hover {
+      border-color: var(--ink-secondary);
+    }
+
+    .preset-card.active {
+      border-color: var(--cut-green);
+      background-color: rgba(34, 197, 94, 0.08);
+    }
+
+    .preset-name {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+      margin-bottom: 0.18rem;
+    }
+
+    .preset-card.active .preset-name {
+      color: var(--cut-green);
+    }
+
+    .preset-spec {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      color: var(--ink-secondary);
+      line-height: 1.35;
+    }
+
+    /* Sliders */
+    .param-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .param-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .param-header {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+    }
+
+    .param-label {
+      color: var(--ink-secondary);
+    }
+
+    .param-val {
+      color: var(--fold-cyan);
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--cut-green);
+      cursor: pointer;
+      height: 6px;
+      background: var(--bg-input);
+      border-radius: 3px;
+    }
+
+    /* Engineering Metrics Readout */
+    .metrics-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.45rem;
+      margin-top: 0.85rem;
+      padding-top: 0.75rem;
+      border-top: 1px dashed var(--border-cad);
+    }
+
+    .metric-cell {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-cad);
+      padding: 0.45rem 0.5rem;
+      border-radius: 3px;
+    }
+
+    .metric-k {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+    }
+
+    .metric-v {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+      margin-top: 0.1rem;
+    }
+
+    /* Export Format Tabs & Code Box */
+    .export-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.35rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .exp-tab {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.42rem 0.25rem;
+      text-align: center;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-cad);
+      color: var(--ink-secondary);
+      border-radius: 3px;
+      cursor: pointer;
+    }
+
+    .exp-tab.active {
+      border-color: var(--fold-cyan);
+      color: var(--fold-cyan);
+      background-color: rgba(6, 182, 212, 0.1);
+    }
+
+    textarea.code-out {
+      width: 100%;
+      height: 175px;
+      background-color: var(--bg-input);
+      color: var(--cut-green);
+      border: 1px solid var(--border-cad);
+      border-radius: 3px;
+      padding: 0.6rem;
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      line-height: 1.45;
+      resize: vertical;
+    }
+
+    .export-actions {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.55rem;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 1.1rem;
+      right: 1.1rem;
+      background-color: var(--cut-green);
+      color: #041008;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 0.65rem 1rem;
+      border-radius: 3px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: all 0.18s ease;
+      z-index: 999;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ==========================================================================
+       1:1 TRUE-SCALE PRINT SHEET STYLESHEET
+       Renders clean high-contrast vector net at exact inches on cardstock
+       ========================================================================== */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+      .cad-header,
+      .viewport-toolbar,
+      .cad-statusbar,
+      .inspector-col,
+      .toast {
+        display: none !important;
+      }
+      .workspace {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: none !important;
+      }
+      .viewport-shell {
+        border: none !important;
+        box-shadow: none !important;
+        background: #ffffff !important;
+      }
+      .canvas-stage {
+        display: none !important;
+      }
+      #print-svg-container {
+        display: block !important;
+        width: 100%;
+      }
+    }
+
+    #print-svg-container {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP GEOMETRIC COMMAND HEADER -->
+  <header class="cad-header">
+    <div class="brand-cluster">
+      <div class="wally-logo-box">WALLYCAD</div>
+      <div class="title-stack">
+        <div class="doc-title">THE STAND // PARAMETRIC ORIGAMI PHONE STAND</div>
+        <div class="doc-sub">DWG: WALLY-STAND-R1 &bull; UNIT R PYRAMID NET &amp; HAL WALLY-TAPER &bull; BTLSP PRODUCTIONS</div>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button type="button" class="btn btn-cyan" id="btn-fit-view" title="Reset Zoom & Center Net">
+        &#8982; Fit Sheet
+      </button>
+      <button type="button" class="btn btn-primary" id="btn-print-net" title="Print 1:1 True-Scale Cardstock Template">
+        &#9113; Print 1:1 Net
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="workspace">
+
+    <!-- LEFT: DARK CAD CANVAS VIEWPORT -->
+    <section class="viewport-shell" aria-label="WallyCAD Drafting Viewport">
+      <div class="viewport-toolbar">
+        <div class="view-toggle-group" role="tablist">
+          <button type="button" class="view-btn active" id="mode-2d" role="tab" aria-selected="true">
+            2D FLAT-PATTERN NET
+          </button>
+          <button type="button" class="view-btn" id="mode-3d" role="tab" aria-selected="false">
+            3D ISOMETRIC FOLDED
+          </button>
+        </div>
+
+        <div class="viewport-options">
+          <label class="chk-label">
+            <input type="checkbox" id="chk-dims" checked />
+            Dimensions
+          </label>
+          <label class="chk-label">
+            <input type="checkbox" id="chk-tabs" checked />
+            Glue Tabs
+          </label>
+          <label class="chk-label">
+            <input type="checkbox" id="chk-grid" checked />
+            0.25&quot; Grid
+          </label>
+        </div>
+      </div>
+
+      <div class="canvas-stage" id="canvas-stage">
+        <canvas id="cad-canvas"></canvas>
+      </div>
+
+      <div class="cad-statusbar">
+        <div class="coord-readout" id="cursor-coords">X: +0.000&quot; &nbsp; Y: +0.000&quot; &nbsp; | &nbsp; SCALE: 1:1</div>
+        <div class="layer-legend">
+          <span class="legend-item">
+            <span class="swatch" style="border-top: 2px solid var(--cut-green);"></span>
+            CUT (SOLID)
+          </span>
+          <span class="legend-item">
+            <span class="swatch" style="border-top: 2px dashed var(--fold-cyan);"></span>
+            VALLEY FOLD
+          </span>
+          <span class="legend-item">
+            <span class="swatch" style="border-top: 2px dotted var(--fold-amber);"></span>
+            MOUNTAIN / TAB SCORE
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: PARAMETRIC CONTROLS & CAD EXPORTS -->
+    <aside class="inspector-col">
+
+      <!-- 1. GEOMETRY PRESETS & PARAMETRIC SLIDERS -->
+      <section class="cad-panel">
+        <div class="panel-title">
+          <span>01 // Geometric Preset &amp; Module Parameters</span>
+          <span id="preset-tag">UNIT-R</span>
+        </div>
+
+        <div class="preset-grid">
+          <button type="button" class="preset-card active" id="preset-unitr">
+            <div class="preset-name">UNIT R PYRAMID</div>
+            <div class="preset-spec">Equilateral 60&deg; triangular net &bull; Base R = 2.50&quot; &bull; Foldable pocket geometry</div>
+          </button>
+
+          <button type="button" class="preset-card" id="preset-hal">
+            <div class="preset-name">HAL WALLY-TAPER</div>
+            <div class="preset-spec">Base W = 4.00&quot; &bull; H = 2.84&quot; &bull; 1/16 = 1.16 taper correction</div>
+          </button>
+        </div>
+
+        <div class="param-list">
+          <div class="param-row">
+            <div class="param-header">
+              <span class="param-label" id="lbl-unit-r">Unit R Base Module (in)</span>
+              <span class="param-val" id="val-unit-r">2.50&quot;</span>
+            </div>
+            <input type="range" id="inp-unit-r" min="1.75" max="4.50" step="0.05" value="2.50" />
+          </div>
+
+          <div class="param-row">
+            <div class="param-header">
+              <span class="param-label">Cradle Depth (Phone Seat)</span>
+              <span class="param-val" id="val-depth">0.65&quot;</span>
+            </div>
+            <input type="range" id="inp-depth" min="0.35" max="1.15" step="0.05" value="0.65" />
+          </div>
+
+          <div class="param-row">
+            <div class="param-header">
+              <span class="param-label">Front Retaining Lip</span>
+              <span class="param-val" id="val-lip">0.45&quot;</span>
+            </div>
+            <input type="range" id="inp-lip" min="0.25" max="0.85" step="0.05" value="0.45" />
+          </div>
+
+          <div class="param-row" id="row-fold-angle">
+            <div class="param-header">
+              <span class="param-label">3D Fold Progress / Viewing Angle</span>
+              <span class="param-val" id="val-fold">100% (64&deg; Tilt)</span>
+            </div>
+            <input type="range" id="inp-fold" min="0" max="100" step="2" value="100" />
+          </div>
+        </div>
+
+        <div class="metrics-strip">
+          <div class="metric-cell">
+            <div class="metric-k">Net Bounding</div>
+            <div class="metric-v" id="met-bbox">5.50&quot; &times; 4.33&quot;</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-k">Backrest Angle</div>
+            <div class="metric-v" id="met-angle">64.2&deg;</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-k">Taper Factor</div>
+            <div class="metric-v" id="met-taper">1.000 (60&deg;)</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. WALLYCAD SDJ / .WALLY / SVG / DXF EXPORT PANEL -->
+      <section class="cad-panel">
+        <div class="panel-title">
+          <span>02 // WallyCAD Code &amp; Fabrication Output</span>
+          <span id="entity-count">14 VECTORS</span>
+        </div>
+
+        <div class="export-tabs" role="tablist">
+          <button type="button" class="exp-tab active" data-fmt="sdj">SDJ STRING</button>
+          <button type="button" class="exp-tab" data-fmt="wally">.WALLY JSON</button>
+          <button type="button" class="exp-tab" data-fmt="svg">SVG NET</button>
+          <button type="button" class="exp-tab" data-fmt="dxf">R12 DXF</button>
+        </div>
+
+        <textarea class="code-out" id="export-code" readonly spellcheck="false"></textarea>
+
+        <div class="export-actions">
+          <button type="button" class="btn btn-primary" id="btn-copy-code" style="flex: 1; justify-content: center;">
+            Copy to Clipboard
+          </button>
+          <button type="button" class="btn btn-cyan" id="btn-download-file" style="flex: 1; justify-content: center;">
+            Download File
+          </button>
+        </div>
+      </section>
+
+    </aside>
+  </main>
+
+  <!-- HIDDEN 1:1 TRUE-SCALE PRINT SVG CONTAINER -->
+  <div id="print-svg-container"></div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ========================================================================
+         1. PARAMETRIC STATE & GEOMETRIC CONSTANTS
+         ======================================================================== */
+      const state = {
+        preset: 'unitr',      // 'unitr' | 'hal'
+        viewMode: '2d',       // '2d' | '3d'
+        unitR: 2.50,          // Base module scale in inches (or 4.00" width in HAL preset)
+        cradleDepth: 0.65,    // Phone channel depth in inches
+        cradleLip: 0.45,      // Front retaining lip height in inches
+        foldPct: 100,         // 0..100% fold animation / preview state
+        showDims: true,
+        showTabs: true,
+        showGrid: true,
+        exportFmt: 'sdj',     // 'sdj' | 'wally' | 'svg' | 'dxf'
+        zoom: 1.0,
+        panX: 0,
+        panY: 0,
+        rotYaw: -0.58,
+        rotPitch: 0.42
+      };
+
+      // HAL Wally-Taper correction ratio: 1 + 1/16 = 1.0625 or explicit 1.16 taper factor
+      const HAL_TAPER_RATIO = 1.16;
+
+      /* ========================================================================
+         2. PARAMETRIC FLAT-PATTERN SOLVER (INCHES, ORIGIN AT BOTTOM-CENTER)
+         Generates exact cut lines, valley folds, mountain folds, glue tabs,
+         and engineering dimension callouts in real inches.
+         ======================================================================== */
+      function computeNetGeometry() {
+        const R = state.unitR;
+        const depth = state.cradleDepth;
+        const lip = state.cradleLip;
+        const tabW = Math.max(0.28, R * 0.14);
+
+        const cuts = [];      // [x1, y1, x2, y2]
+        const valleys = [];   // [x1, y1, x2, y2]
+        const mountains = []; // [x1, y1, x2, y2]
+        const dims = [];      // { x1, y1, x2, y2, label, offset }
+
+        let backrestAngle = 64.2;
+        let taperDisplay = '1.000 (60°)';
+
+        if (state.preset === 'unitr') {
+          // UNIT R EQUILATERAL PYRAMID NET
+          // Central base triangle of side R, flanked by left & right equilateral wing facets,
+          // plus rear backrest rise and forward folded phone cradle channel + retaining lip.
+          const hTri = (Math.sqrt(3) / 2) * R;
+          const halfR = R / 2;
+
+          // Base Equilateral Triangle vertices:
+          // Bottom-Left (-R/2, 0), Bottom-Right (+R/2, 0), Top Apex (0, hTri)
+          const bl = [-halfR, 0];
+          const br = [halfR, 0];
+          const apex = [0, hTri];
+
+          // Left & Right Folded Side Wings (each equilateral triangle of side R)
+          // Left wing outer apex at (-R, hTri), Right wing outer apex at (+R, hTri)
+          const leftWing = [-R, hTri];
+          const rightWing = [R, hTri];
+
+          // Rear Backrest Spine Extension above apex (trapezoidal support crest)
+          const crestW = R * 0.44;
+          const crestH = R * 0.36;
+          const crestL = [-crestW / 2, hTri + crestH];
+          const crestR = [crestW / 2, hTri + crestH];
+
+          // Forward Phone Cradle Channel (extends downward from y=0 to y=-depth)
+          // and Front Retaining Lip (extends from y=-depth to y=-(depth + lip))
+          const cradleW = R * 0.88;
+          const halfCradle = cradleW / 2;
+          const lipW = R * 0.76;
+          const halfLip = lipW / 2;
+
+          const cBL = [-halfCradle, -depth];
+          const cBR = [halfCradle, -depth];
+          const lBL = [-halfLip, -(depth + lip)];
+          const lBR = [halfLip, -(depth + lip)];
+
+          // --- VALLEY FOLDS (Primary Structural Hinges) ---
+          valleys.push([bl[0], bl[1], apex[0], apex[1]]); // Left pyramid fold
+          valleys.push([br[0], br[1], apex[0], apex[1]]); // Right pyramid fold
+          valleys.push([bl[0], bl[1], br[0], br[1]]);     // Base-to-cradle hinge
+
+          // --- MOUNTAIN FOLDS (Cradle Lip Return & Wing Tabs) ---
+          mountains.push([cBL[0], cBL[1], cBR[0], cBR[1]]); // Cradle-to-lip upward fold
+
+          // --- OUTER CUT PERIMETER ---
+          // Left wing outer edges
+          cuts.push([bl[0], bl[1], leftWing[0], leftWing[1]]);
+          cuts.push([leftWing[0], leftWing[1], apex[0], apex[1]]);
+          // Rear crest cut
+          cuts.push([apex[0], apex[1], crestL[0], crestL[1]]);
+          cuts.push([crestL[0], crestL[1], crestR[0], crestR[1]]);
+          cuts.push([crestR[0], crestR[1], apex[0], apex[1]]);
+          // Right wing outer edges
+          cuts.push([apex[0], apex[1], rightWing[0], rightWing[1]]);
+          cuts.push([rightWing[0], rightWing[1], br[0], br[1]]);
+          // Step in from base width R to cradle width
+          cuts.push([br[0], br[1], halfCradle, 0]);
+          cuts.push([-halfCradle, 0, bl[0], bl[1]]);
+          // Cradle & Lip outer cut
+          cuts.push([halfCradle, 0, cBR[0], cBR[1]]);
+          cuts.push([cBR[0], cBR[1], lBR[0], lBR[1]]);
+          cuts.push([lBR[0], lBR[1], lBL[0], lBL[1]]);
+          cuts.push([lBL[0], lBL[1], cBL[0], cBL[1]]);
+          cuts.push([cBL[0], cBL[1], -halfCradle, 0]);
+
+          // Optional Glue / Locking Tabs on Outer Wings
+          if (state.showTabs) {
+            const inset = 0.14;
+            // Left wing locking tab
+            const lwMidX = (bl[0] + leftWing[0]) / 2;
+            const lwMidY = (bl[1] + leftWing[1]) / 2;
+            const tL1 = [bl[0] - 0.12 * R, bl[1] + inset * hTri];
+            const tL2 = [leftWing[0] - 0.12 * R, leftWing[1] - inset * hTri];
+            mountains.push([bl[0], bl[1], leftWing[0], leftWing[1]]);
+            cuts.push([bl[0], bl[1], tL1[0], tL1[1]]);
+            cuts.push([tL1[0], tL1[1], tL2[0], tL2[1]]);
+            cuts.push([tL2[0], tL2[1], leftWing[0], leftWing[1]]);
+
+            // Right wing locking tab
+            const tR1 = [br[0] + 0.12 * R, br[1] + inset * hTri];
+            const tR2 = [rightWing[0] + 0.12 * R, rightWing[1] - inset * hTri];
+            mountains.push([br[0], br[1], rightWing[0], rightWing[1]]);
+            cuts.push([br[0], br[1], tR1[0], tR1[1]]);
+            cuts.push([tR1[0], tR1[1], tR2[0], tR2[1]]);
+            cuts.push([tR2[0], tR2[1], rightWing[0], rightWing[1]]);
+          }
+
+          // Engineering Dimension Callouts
+          dims.push({
+            x1: -R, y1: hTri + crestH + 0.35,
+            x2: R,  y2: hTri + crestH + 0.35,
+            label: `2R SPAN = ${(2 * R).toFixed(2)}"`
+          });
+          dims.push({
+            x1: -halfR, y1: 0.22,
+            x2: halfR,  y2: 0.22,
+            label: `UNIT R = ${R.toFixed(2)}"`
+          });
+          dims.push({
+            x1: R + 0.45, y1: 0,
+            x2: R + 0.45, y2: hTri,
+            label: `H = ${hTri.toFixed(2)}"`
+          });
+          dims.push({
+            x1: halfCradle + 0.35, y1: 0,
+            x2: halfCradle + 0.35, y2: -depth,
+            label: `DEPTH ${depth.toFixed(2)}"`
+          });
+          dims.push({
+            x1: halfCradle + 0.35, y1: -depth,
+            x2: halfCradle + 0.35, y2: -(depth + lip),
+            label: `LIP ${lip.toFixed(2)}"`
+          });
+
+          backrestAngle = 60.0 + (depth - 0.65) * 12;
+          taperDisplay = '1.000 (60° EQ)';
+        } else {
+          // HAL WALLY-TAPER STAND PRESET
+          // Base Width W = R (default 4.00"), Height H = 2.84" scaled proportionally,
+          // Tapered top width W_top = W / 1.16 (1 + 0.16 Wally-Taper correction).
+          const W = R;
+          const H = +(2.84 * (W / 4.0)).toFixed(3);
+          const Wtop = +(W / HAL_TAPER_RATIO).toFixed(3);
+          const halfW = W / 2;
+          const halfTop = Wtop / 2;
+
+          // Side Gusset Taper Flaps (fold backward at 90 deg to form rigid easel legs)
+          const gussetW = +(W * 0.34).toFixed(3);
+          const gussetTop = +(gussetW / HAL_TAPER_RATIO).toFixed(3);
+
+          // Main Tapered Backrest Panel: (-halfW, 0) to (+halfW, 0) up to (+halfTop, H), (-halfTop, H)
+          const bl = [-halfW, 0];
+          const br = [halfW, 0];
+          const tr = [halfTop, H];
+          const tl = [-halfTop, H];
+
+          // Left & Right Tapered Side Easel Wings
+          const lOutB = [-halfW - gussetW, 0];
+          const lOutT = [-halfTop - gussetTop, H * 0.92];
+          const rOutB = [halfW + gussetW, 0];
+          const rOutT = [halfTop + gussetTop, H * 0.92];
+
+          // Forward Cradle Base & Retaining Lip
+          const cBL = [-halfW, -depth];
+          const cBR = [halfW, -depth];
+          const lipTopW = W * 0.94;
+          const lBL = [-lipTopW / 2, -(depth + lip)];
+          const lBR = [lipTopW / 2, -(depth + lip)];
+
+          // --- VALLEY FOLDS ---
+          valleys.push([bl[0], bl[1], tl[0], tl[1]]); // Left easel wing hinge
+          valleys.push([br[0], br[1], tr[0], tr[1]]); // Right easel wing hinge
+          valleys.push([bl[0], bl[1], br[0], br[1]]); // Backrest-to-cradle floor hinge
+
+          // --- MOUNTAIN FOLDS ---
+          mountains.push([cBL[0], cBL[1], cBR[0], cBR[1]]); // Cradle-to-lip upward fold
+
+          // --- CUT PERIMETER ---
+          cuts.push([lOutB[0], lOutB[1], lOutT[0], lOutT[1]]);
+          cuts.push([lOutT[0], lOutT[1], tl[0], tl[1]]);
+          cuts.push([tl[0], tl[1], tr[0], tr[1]]);
+          cuts.push([tr[0], tr[1], rOutT[0], rOutT[1]]);
+          cuts.push([rOutT[0], rOutT[1], rOutB[0], rOutB[1]]);
+          cuts.push([rOutB[0], rOutB[1], br[0], br[1]]);
+          cuts.push([br[0], br[1], cBR[0], cBR[1]]);
+          cuts.push([cBR[0], cBR[1], lBR[0], lBR[1]]);
+          cuts.push([lBR[0], lBR[1], lBL[0], lBL[1]]);
+          cuts.push([lBL[0], lBL[1], cBL[0], cBL[1]]);
+          cuts.push([cBL[0], cBL[1], bl[0], bl[1]]);
+          cuts.push([bl[0], bl[1], lOutB[0], lOutB[1]]);
+
+          // Rear Stabilizer Locking Tabs if enabled
+          if (state.showTabs) {
+            const tabDepth = 0.26;
+            mountains.push([lOutB[0], lOutB[1], lOutT[0], lOutT[1]]);
+            cuts.push([lOutB[0], lOutB[1], lOutB[0] - tabDepth, lOutB[1] + 0.18]);
+            cuts.push([lOutB[0] - tabDepth, lOutB[1] + 0.18, lOutT[0] - tabDepth, lOutT[1] - 0.18]);
+            cuts.push([lOutT[0] - tabDepth, lOutT[1] - 0.18, lOutT[0], lOutT[1]]);
+
+            mountains.push([rOutB[0], rOutB[1], rOutT[0], rOutT[1]]);
+            cuts.push([rOutB[0], rOutB[1], rOutB[0] + tabDepth, rOutB[1] + 0.18]);
+            cuts.push([rOutB[0] + tabDepth, rOutB[1] + 0.18, rOutT[0] + tabDepth, rOutT[1] - 0.18]);
+            cuts.push([rOutT[0] + tabDepth, rOutT[1] - 0.18, rOutT[0], rOutT[1]]);
+          }
+
+          // Dimension Callouts
+          dims.push({
+            x1: -halfTop, y1: H + 0.32,
+            x2: halfTop,  y2: H + 0.32,
+            label: `TOP W/1.16 = ${Wtop.toFixed(2)}"`
+          });
+          dims.push({
+            x1: -halfW, y1: 0.22,
+            x2: halfW,  y2: 0.22,
+            label: `BASE W = ${W.toFixed(2)}"`
+          });
+          dims.push({
+            x1: rOutB[0] + 0.48, y1: 0,
+            x2: rOutB[0] + 0.48, y2: H,
+            label: `H = ${H.toFixed(2)}"`
+          });
+          dims.push({
+            x1: halfW + 0.35, y1: 0,
+            x2: halfW + 0.35, y2: -(depth + lip),
+            label: `CRADLE ${(depth + lip).toFixed(2)}"`
+          });
+
+          backrestAngle = 66.5;
+          taperDisplay = '1.160 (1 + 1/16)';
+        }
+
+        // Compute bounding box of all cut lines
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        cuts.forEach(([x1, y1, x2, y2]) => {
+          minX = Math.min(minX, x1, x2);
+          maxX = Math.max(maxX, x1, x2);
+          minY = Math.min(minY, y1, y2);
+          maxY = Math.max(maxY, y1, y2);
+        });
+
+        return {
+          cuts,
+          valleys,
+          mountains,
+          dims,
+          bbox: {
+            minX, maxX, minY, maxY,
+            width: +(maxX - minX).toFixed(3),
+            height: +(maxY - minY).toFixed(3)
+          },
+          backrestAngle: +backrestAngle.toFixed(1),
+          taperDisplay
+        };
+      }
+
+      /* ========================================================================
+         3. CAD EXPORT GENERATORS (SDJ, .WALLY JSON, SVG, R12 DXF)
+         ======================================================================== */
+      function buildExports(geom) {
+        const totalVectors = geom.cuts.length + geom.valleys.length + geom.mountains.length;
+        document.getElementById('entity-count').textContent = `${totalVectors} VECTORS`;
+
+        if (state.exportFmt === 'sdj') {
+          // WallyCAD SDJ String Format: [LINE] x1,y1 x2,y2 T:0 (T:0 = Cut, T:1 = Valley, T:2 = Mountain)
+          const lines = [
+            `// WALLYCAD SDJ FLAT-PATTERN EXPORT (${state.preset.toUpperCase()})`,
+            `// UNITS: INCHES | T:0=CUT(GREEN) | T:1=VALLEY(CYAN) | T:2=MOUNTAIN(AMBER)`
+          ];
+          geom.cuts.forEach(([x1, y1, x2, y2]) => {
+            lines.push(`[LINE] ${x1.toFixed(4)},${y1.toFixed(4)} ${x2.toFixed(4)},${y2.toFixed(4)} T:0`);
+          });
+          geom.valleys.forEach(([x1, y1, x2, y2]) => {
+            lines.push(`[LINE] ${x1.toFixed(4)},${y1.toFixed(4)} ${x2.toFixed(4)},${y2.toFixed(4)} T:1`);
+          });
+          geom.mountains.forEach(([x1, y1, x2, y2]) => {
+            lines.push(`[LINE] ${x1.toFixed(4)},${y1.toFixed(4)} ${x2.toFixed(4)},${y2.toFixed(4)} T:2`);
+          });
+          return lines.join('\n');
+        }
+
+        if (state.exportFmt === 'wally') {
+          const payload = {
+            format: 'wallycad-drawing-v1',
+            author: 'Bill Leendert Tonnesen (BTLSP Productions)',
+            partName: state.preset === 'unitr' ? 'Unit_R_Origami_Phone_Stand' : 'HAL_Wally_Taper_Stand',
+            units: 'inches',
+            parameters: {
+              preset: state.preset,
+              unitR: state.unitR,
+              cradleDepth: state.cradleDepth,
+              cradleLip: state.cradleLip,
+              taperFactor: state.preset === 'hal' ? 1.16 : 1.0
+            },
+            layers: {
+              CUT: { color: '#22c55e', lineType: 'CONTINUOUS', entities: geom.cuts },
+              VALLEY_FOLD: { color: '#06b6d4', lineType: 'DASHED', entities: geom.valleys },
+              MOUNTAIN_FOLD: { color: '#f59e0b', lineType: 'DOTTED', entities: geom.mountains }
+            }
+          };
+          return JSON.stringify(payload, null, 2);
+        }
+
+        if (state.exportFmt === 'svg') {
+          return buildStandaloneSVG(geom, false);
+        }
+
+        // R12 DXF ASCII Output
+        const dxf = [
+          '0', 'SECTION', '2', 'HEADER', '9', '$INSUNITS', '70', '1', '0', 'ENDSEC',
+          '0', 'SECTION', '2', 'ENTITIES'
+        ];
+        const pushDxfLine = (layer, [x1, y1, x2, y2]) => {
+          dxf.push(
+            '0', 'LINE', '8', layer,
+            '10', x1.toFixed(4), '20', y1.toFixed(4), '30', '0.0',
+            '11', x2.toFixed(4), '21', y2.toFixed(4), '31', '0.0'
+          );
+        };
+        geom.cuts.forEach((seg) => pushDxfLine('CUT', seg));
+        geom.valleys.forEach((seg) => pushDxfLine('VALLEY_FOLD', seg));
+        geom.mountains.forEach((seg) => pushDxfLine('MOUNTAIN_FOLD', seg));
+        dxf.push('0', 'ENDSEC', '0', 'EOF');
+        return dxf.join('\n');
+      }
+
+      /**
+       * Builds a true-scale 1:1 SVG in inches (both for download and @media print).
+       */
+      function buildStandaloneSVG(geom, forPrint = false) {
+        const pad = 0.45;
+        const vbX = (geom.bbox.minX - pad).toFixed(4);
+        const vbY = (-geom.bbox.maxY - pad).toFixed(4);
+        const wIn = (geom.bbox.width + pad * 2).toFixed(4);
+        const hIn = (geom.bbox.height + pad * 2).toFixed(4);
+
+        const cutStroke = forPrint ? '#000000' : '#22c55e';
+        const valStroke = forPrint ? '#0066cc' : '#06b6d4';
+        const mtnStroke = forPrint ? '#cc6600' : '#f59e0b';
+
+        const svgLines = [];
+        svgLines.push(
+          `<svg xmlns="http://www.w3.org/2000/svg" width="${wIn}in" height="${hIn}in" viewBox="${vbX} ${vbY} ${wIn} ${hIn}">`
+        );
+        svgLines.push(
+          `  <title>WallyCAD Phone Stand (${state.preset.toUpperCase()}) - 1:1 True Scale</title>`
+        );
+
+        // Flip Y so +Y is upward in CAD space
+        geom.cuts.forEach(([x1, y1, x2, y2]) => {
+          svgLines.push(
+            `  <line x1="${x1.toFixed(4)}" y1="${(-y1).toFixed(4)}" x2="${x2.toFixed(4)}" y2="${(-y2).toFixed(4)}" stroke="${cutStroke}" stroke-width="0.018" stroke-linecap="round" />`
+          );
+        });
+        geom.valleys.forEach(([x1, y1, x2, y2]) => {
+          svgLines.push(
+            `  <line x1="${x1.toFixed(4)}" y1="${(-y1).toFixed(4)}" x2="${x2.toFixed(4)}" y2="${(-y2).toFixed(4)}" stroke="${valStroke}" stroke-width="0.014" stroke-dasharray="0.09,0.06" />`
+          );
+        });
+        geom.mountains.forEach(([x1, y1, x2, y2]) => {
+          svgLines.push(
+            `  <line x1="${x1.toFixed(4)}" y1="${(-y1).toFixed(4)}" x2="${x2.toFixed(4)}" y2="${(-y2).toFixed(4)}" stroke="${mtnStroke}" stroke-width="0.014" stroke-dasharray="0.03,0.05" />`
+          );
+        });
+
+        // 1-inch Calibration Scale Bar on Print Sheet
+        const calX = (geom.bbox.minX - 0.2).toFixed(4);
+        const calY = (-geom.bbox.minY + 0.25).toFixed(4);
+        const calX2 = (geom.bbox.minX + 0.8).toFixed(4);
+        svgLines.push(
+          `  <line x1="${calX}" y1="${calY}" x2="${calX2}" y2="${calY}" stroke="#000000" stroke-width="0.02" />`
+        );
+        svgLines.push(
+          `  <text x="${calX}" y="${(parseFloat(calY) - 0.06).toFixed(4)}" font-family="monospace" font-size="0.11" fill="#000000">1.00 INCH CALIBRATION BAR // WALLYCAD 1:1</text>`
+        );
+
+        svgLines.push('</svg>');
+        return svgLines.join('\n');
+      }
+
+      /* ========================================================================
+         4. CANVAS RENDERING (2D FLAT-PATTERN NET & 3D ISOMETRIC FOLDED VIEW)
+         ======================================================================== */
+      const canvas = document.getElementById('cad-canvas');
+      const ctx = canvas.getContext('2d');
+      let lastTransform = { cx: 0, cy: 0, pxPerIn: 80 };
+
+      function resizeCanvas() {
+        const stage = document.getElementById('canvas-stage');
+        const rect = stage.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        renderViewport();
+      }
+
+      function renderViewport() {
+        const w = canvas.clientWidth;
+        const h = canvas.clientHeight;
+        if (!w || !h) return;
+
+        const geom = computeNetGeometry();
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = '#0b0f14';
+        ctx.fillRect(0, 0, w, h);
+
+        if (state.viewMode === '2d') {
+          draw2DFlatNet(w, h, geom);
+        } else {
+          draw3DIsometricPreview(w, h, geom);
+        }
+
+        drawTitleBlockOverlay(w, h, geom);
+      }
+
+      function draw2DFlatNet(w, h, geom) {
+        // Compute pixels-per-inch scale so net fits comfortably with margins
+        const padPx = 56;
+        const availW = Math.max(120, w - padPx * 2);
+        const availH = Math.max(120, h - padPx * 2 - 36);
+        const scaleX = availW / (geom.bbox.width + 1.2);
+        const scaleY = availH / (geom.bbox.height + 1.1);
+        const pxPerIn = Math.min(scaleX, scaleY) * state.zoom;
+
+        const midGeoX = (geom.bbox.minX + geom.bbox.maxX) / 2;
+        const midGeoY = (geom.bbox.minY + geom.bbox.maxY) / 2;
+        const cx = w / 2 - midGeoX * pxPerIn + state.panX;
+        const cy = h / 2 + midGeoY * pxPerIn - 12 + state.panY;
+
+        lastTransform = { cx, cy, pxPerIn };
+
+        const toPx = (gx, gy) => [cx + gx * pxPerIn, cy - gy * pxPerIn];
+
+        // 1. Drafting Grid (0.25" minor, 1.00" major)
+        if (state.showGrid) {
+          const step = 0.25 * pxPerIn;
+          if (step >= 6) {
+            ctx.lineWidth = 1;
+            const startX = ((cx % step) + step) % step;
+            const startY = ((cy % step) + step) % step;
+
+            for (let x = startX; x < w; x += step) {
+              const inchDist = Math.abs(Math.round((x - cx) / step));
+              ctx.strokeStyle = inchDist % 4 === 0 ? 'rgba(34, 197, 94, 0.16)' : 'rgba(34, 197, 94, 0.05)';
+              ctx.beginPath();
+              ctx.moveTo(x, 0);
+              ctx.lineTo(x, h);
+              ctx.stroke();
+            }
+            for (let y = startY; y < h; y += step) {
+              const inchDist = Math.abs(Math.round((y - cy) / step));
+              ctx.strokeStyle = inchDist % 4 === 0 ? 'rgba(34, 197, 94, 0.16)' : 'rgba(34, 197, 94, 0.05)';
+              ctx.beginPath();
+              ctx.moveTo(0, y);
+              ctx.lineTo(w, y);
+              ctx.stroke();
+            }
+          }
+        }
+
+        // Origin Crosshair (0,0)
+        ctx.save();
+        ctx.strokeStyle = 'rgba(6, 182, 212, 0.45)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(cx - 12, cy);
+        ctx.lineTo(cx + 12, cy);
+        ctx.moveTo(cx, cy - 12);
+        ctx.lineTo(cx, cy + 12);
+        ctx.stroke();
+        ctx.restore();
+
+        // 2. Valley Fold Lines (Cyan Dashed)
+        ctx.save();
+        ctx.strokeStyle = '#06b6d4';
+        ctx.lineWidth = 1.75;
+        ctx.setLineDash([7, 5]);
+        geom.valleys.forEach(([x1, y1, x2, y2]) => {
+          const [px1, py1] = toPx(x1, y1);
+          const [px2, py2] = toPx(x2, y2);
+          ctx.beginPath();
+          ctx.moveTo(px1, py1);
+          ctx.lineTo(px2, py2);
+          ctx.stroke();
+        });
+        ctx.restore();
+
+        // 3. Mountain / Tab Score Lines (Amber Dotted)
+        ctx.save();
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 1.75;
+        ctx.setLineDash([3, 4]);
+        geom.mountains.forEach(([x1, y1, x2, y2]) => {
+          const [px1, py1] = toPx(x1, y1);
+          const [px2, py2] = toPx(x2, y2);
+          ctx.beginPath();
+          ctx.moveTo(px1, py1);
+          ctx.lineTo(px2, py2);
+          ctx.stroke();
+        });
+        ctx.restore();
+
+        // 4. Primary Cut Lines (Phosphor Green Solid with subtle CAD glow)
+        ctx.save();
+        ctx.strokeStyle = '#22c55e';
+        ctx.shadowColor = 'rgba(34, 197, 94, 0.35)';
+        ctx.shadowBlur = 6;
+        ctx.lineWidth = 2.3;
+        geom.cuts.forEach(([x1, y1, x2, y2]) => {
+          const [px1, py1] = toPx(x1, y1);
+          const [px2, py2] = toPx(x2, y2);
+          ctx.beginPath();
+          ctx.moveTo(px1, py1);
+          ctx.lineTo(px2, py2);
+          ctx.stroke();
+        });
+        ctx.restore();
+
+        // 5. Engineering Dimension Arrows & Callouts
+        if (state.showDims) {
+          ctx.save();
+          ctx.strokeStyle = '#94a3b8';
+          ctx.fillStyle = '#e2e8f0';
+          ctx.lineWidth = 1;
+          ctx.font = 'bold 11px ui-monospace, Menlo, monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+
+          geom.dims.forEach((d) => {
+            const [px1, py1] = toPx(d.x1, d.y1);
+            const [px2, py2] = toPx(d.x2, d.y2);
+
+            ctx.beginPath();
+            ctx.moveTo(px1, py1);
+            ctx.lineTo(px2, py2);
+            ctx.stroke();
+
+            // End tick marks
+            const ang = Math.atan2(py2 - py1, px2 - px1);
+            const tick = 5;
+            [
+              [px1, py1],
+              [px2, py2]
+            ].forEach(([tx, ty]) => {
+              ctx.beginPath();
+              ctx.moveTo(tx - Math.sin(ang) * tick, ty + Math.cos(ang) * tick);
+              ctx.lineTo(tx + Math.sin(ang) * tick, ty - Math.cos(ang) * tick);
+              ctx.stroke();
+            });
+
+            // Label pill background
+            const mx = (px1 + px2) / 2;
+            const my = (py1 + py2) / 2;
+            const textW = ctx.measureText(d.label).width + 10;
+            ctx.fillStyle = 'rgba(11, 15, 20, 0.88)';
+            ctx.fillRect(mx - textW / 2, my - 8, textW, 16);
+            ctx.fillStyle = '#e2e8f0';
+            ctx.fillText(d.label, mx, my);
+          });
+          ctx.restore();
+        }
+      }
+
+      /* ========================================================================
+         5. 3D ISOMETRIC FOLDED PREVIEW ENGINE (TRUE 3D ROTATION + GHOST PHONE)
+         ======================================================================== */
+      function draw3DIsometricPreview(w, h, geom) {
+        const foldRatio = state.foldPct / 100;
+        const R = state.unitR;
+        const depth = state.cradleDepth;
+        const lip = state.cradleLip;
+
+        // Subtle perspective grid floor
+        const cx = w * 0.48 + state.panX;
+        const cy = h * 0.62 + state.panY;
+        const scale = Math.min(w, h) * 0.13 * (2.6 / Math.max(2.0, R)) * state.zoom;
+
+        const yaw = state.rotYaw;
+        const pitch = state.rotPitch;
+
+        function project3D(x, y, z) {
+          // Rotate around Y (yaw)
+          const x1 = x * Math.cos(yaw) - z * Math.sin(yaw);
+          const z1 = x * Math.sin(yaw) + z * Math.cos(yaw);
+          // Rotate around X (pitch)
+          const y2 = y * Math.cos(pitch) - z1 * Math.sin(pitch);
+          return [cx + x1 * scale, cy - y2 * scale];
+        }
+
+        // Draw 3D ground reference grid
+        ctx.save();
+        ctx.strokeStyle = 'rgba(34, 197, 94, 0.12)';
+        ctx.lineWidth = 1;
+        for (let g = -3; g <= 3; g += 0.5) {
+          const [ax, ay] = project3D(g, 0, -3);
+          const [bx, by] = project3D(g, 0, 3);
+          ctx.beginPath();
+          ctx.moveTo(ax, ay);
+          ctx.lineTo(bx, by);
+          ctx.stroke();
+
+          const [cx1, cy1] = project3D(-3, 0, g);
+          const [dx1, dy1] = project3D(3, 0, g);
+          ctx.beginPath();
+          ctx.moveTo(cx1, cy1);
+          ctx.lineTo(dx1, dy1);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Build 3D Folded Vertices
+        // Ground plane is Y = 0; +Z is forward toward viewer; -Z is rear easel support
+        const tiltRad = (Math.PI / 2) * (1 - foldRatio * 0.68); // From flat (90 deg) up to ~61 deg backrest
+        let faces = [];
+
+        if (state.preset === 'unitr') {
+          const halfR = R / 2;
+          const hTri = (Math.sqrt(3) / 2) * R;
+          const backY = hTri * Math.sin(tiltRad);
+          const backZ = -hTri * Math.cos(tiltRad);
+
+          const pBL = [-halfR, 0, 0];
+          const pBR = [halfR, 0, 0];
+          const pApex = [0, backY, backZ];
+
+          // Folded rear wing struts meeting behind backrest
+          const wingSwing = foldRatio * 1.15;
+          const pLSwing = [-halfR * Math.cos(wingSwing), backY * 0.72, backZ - halfR * Math.sin(wingSwing)];
+          const pRSwing = [halfR * Math.cos(wingSwing), backY * 0.72, backZ - halfR * Math.sin(wingSwing)];
+
+          // Cradle floor (extends forward +Z) & Front Retaining Lip (folds upward +Y)
+          const halfC = (R * 0.88) / 2;
+          const cFL = [-halfC, 0, depth];
+          const cFR = [halfC, 0, depth];
+
+          const lipAng = foldRatio * (Math.PI * 0.44);
+          const lTL = [-halfC * 0.9, lip * Math.sin(lipAng), depth + lip * Math.cos(lipAng)];
+          const lTR = [halfC * 0.9, lip * Math.sin(lipAng), depth + lip * Math.cos(lipAng)];
+
+          faces = [
+            { pts: [pBL, pLSwing, pApex], fill: 'rgba(6, 182, 212, 0.14)', stroke: '#06b6d4' },
+            { pts: [pBR, pRSwing, pApex], fill: 'rgba(6, 182, 212, 0.14)', stroke: '#06b6d4' },
+            { pts: [pBL, pBR, pApex],     fill: 'rgba(34, 197, 94, 0.22)', stroke: '#22c55e' },
+            { pts: [pBL, pBR, cFR, cFL],  fill: 'rgba(34, 197, 94, 0.16)', stroke: '#22c55e' },
+            { pts: [cFL, cFR, lTR, lTL],  fill: 'rgba(245, 158, 11, 0.24)', stroke: '#f59e0b' }
+          ];
+        } else {
+          // HAL Wally-Taper 3D Folded Easel
+          const halfW = R / 2;
+          const H = 2.84 * (R / 4.0);
+          const halfTop = (R / HAL_TAPER_RATIO) / 2;
+          const backY = H * Math.sin(tiltRad);
+          const backZ = -H * Math.cos(tiltRad);
+
+          const pBL = [-halfW, 0, 0];
+          const pBR = [halfW, 0, 0];
+          const pTL = [-halfTop, backY, backZ];
+          const pTR = [halfTop, backY, backZ];
+
+          const legSwing = foldRatio * (Math.PI * 0.52);
+          const legLen = R * 0.34;
+          const lLegB = [-halfW, 0, -legLen * Math.sin(legSwing)];
+          const lLegT = [-halfTop, backY * 0.92, backZ - legLen * 0.85 * Math.sin(legSwing)];
+          const rLegB = [halfW, 0, -legLen * Math.sin(legSwing)];
+          const rLegT = [halfTop, backY * 0.92, backZ - legLen * 0.85 * Math.sin(legSwing)];
+
+          const cFL = [-halfW, 0, depth];
+          const cFR = [halfW, 0, depth];
+          const lipAng = foldRatio * (Math.PI * 0.45);
+          const lTL = [-halfW * 0.94, lip * Math.sin(lipAng), depth + lip * Math.cos(lipAng)];
+          const lTR = [halfW * 0.94, lip * Math.sin(lipAng), depth + lip * Math.cos(lipAng)];
+
+          faces = [
+            { pts: [pBL, lLegB, lLegT, pTL], fill: 'rgba(6, 182, 212, 0.15)', stroke: '#06b6d4' },
+            { pts: [pBR, rLegB, rLegT, pTR], fill: 'rgba(6, 182, 212, 0.15)', stroke: '#06b6d4' },
+            { pts: [pBL, pBR, pTR, pTL],     fill: 'rgba(34, 197, 94, 0.22)', stroke: '#22c55e' },
+            { pts: [pBL, pBR, cFR, cFL],     fill: 'rgba(34, 197, 94, 0.16)', stroke: '#22c55e' },
+            { pts: [cFL, cFR, lTR, lTL],     fill: 'rgba(245, 158, 11, 0.24)', stroke: '#f59e0b' }
+          ];
+        }
+
+        // Render Stand Faces
+        faces.forEach((f) => {
+          ctx.save();
+          ctx.beginPath();
+          f.pts.forEach((pt, idx) => {
+            const [sx, sy] = project3D(pt[0], pt[1], pt[2]);
+            if (idx === 0) ctx.moveTo(sx, sy);
+            else ctx.lineTo(sx, sy);
+          });
+          ctx.closePath();
+          ctx.fillStyle = f.fill;
+          ctx.fill();
+          ctx.strokeStyle = f.stroke;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        // Draw Ghost Smartphone Wireframe resting in cradle when folded >= 60%
+        if (state.foldPct >= 60) {
+          const pw = 1.45;
+          const ph = 4.6;
+          const pTilt = tiltRad - 0.06;
+          const zBase = depth * 0.65;
+          const phonePts = [
+            [-pw, 0.08, zBase],
+            [pw, 0.08, zBase],
+            [pw, 0.08 + ph * Math.sin(pTilt), zBase - ph * Math.cos(pTilt)],
+            [-pw, 0.08 + ph * Math.sin(pTilt), zBase - ph * Math.cos(pTilt)]
+          ];
+          ctx.save();
+          ctx.strokeStyle = 'rgba(226, 232, 240, 0.55)';
+          ctx.setLineDash([5, 4]);
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          phonePts.forEach((pt, idx) => {
+            const [sx, sy] = project3D(pt[0], pt[1], pt[2]);
+            if (idx === 0) ctx.moveTo(sx, sy);
+            else ctx.lineTo(sx, sy);
+          });
+          ctx.closePath();
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      /* ========================================================================
+         6. ARCHITECTURAL CORNER TITLE BLOCK ON CANVAS
+         ======================================================================== */
+      function drawTitleBlockOverlay(w, h, geom) {
+        const tbW = Math.min(265, w - 24);
+        const tbH = 54;
+        const tbX = w - tbW - 12;
+        const tbY = h - tbH - 12;
+
+        ctx.save();
+        ctx.fillStyle = 'rgba(11, 15, 20, 0.9)';
+        ctx.strokeStyle = '#22c55e';
+        ctx.lineWidth = 1.25;
+        ctx.fillRect(tbX, tbY, tbW, tbH);
+        ctx.strokeRect(tbX, tbY, tbW, tbH);
+
+        ctx.fillStyle = '#22c55e';
+        ctx.font = 'bold 10px ui-monospace, Menlo, monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText(
+          state.preset === 'unitr'
+            ? `WALLYCAD // UNIT R STAND (R=${state.unitR.toFixed(2)}")`
+            : `WALLYCAD // HAL TAPER (W=${state.unitR.toFixed(2)}")`,
+          tbX + 8,
+          tbY + 16
+        );
+
+        ctx.fillStyle = '#8b9bb0';
+        ctx.font = '9px ui-monospace, Menlo, monospace';
+        ctx.fillText(
+          `NET: ${geom.bbox.width.toFixed(2)}" x ${geom.bbox.height.toFixed(2)}" | TILT: ${geom.backrestAngle}°`,
+          tbX + 8,
+          tbY + 31
+        );
+        ctx.fillText(
+          state.viewMode === '2d'
+            ? 'DRAG TO PAN • SCROLL TO ZOOM'
+            : 'DRAG TO ORBIT 3D • SCROLL TO ZOOM',
+          tbX + 8,
+          tbY + 45
+        );
+        ctx.restore();
+      }
+
+      /* ========================================================================
+         7. UI SYNC & INTERACTION HANDLERS
+         ======================================================================== */
+      function syncAll() {
+        const geom = computeNetGeometry();
+
+        // Update parameter labels
+        document.getElementById('lbl-unit-r').textContent =
+          state.preset === 'unitr' ? 'Unit R Base Module (in)' : 'Base Width W (in)';
+        document.getElementById('val-unit-r').textContent = `${state.unitR.toFixed(2)}"`;
+        document.getElementById('val-depth').textContent = `${state.cradleDepth.toFixed(2)}"`;
+        document.getElementById('val-lip').textContent = `${state.cradleLip.toFixed(2)}"`;
+        document.getElementById('val-fold').textContent = `${state.foldPct}% (${geom.backrestAngle}° Tilt)`;
+
+        // Update metrics
+        document.getElementById('met-bbox').textContent = `${geom.bbox.width.toFixed(2)}" × ${geom.bbox.height.toFixed(2)}"`;
+        document.getElementById('met-angle').textContent = `${geom.backrestAngle}°`;
+        document.getElementById('met-taper').textContent = geom.taperDisplay;
+
+        // Update export code
+        document.getElementById('export-code').value = buildExports(geom);
+
+        renderViewport();
+      }
+
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2500);
+      }
+
+      // Preset buttons
+      document.getElementById('preset-unitr').addEventListener('click', () => {
+        state.preset = 'unitr';
+        state.unitR = 2.50;
+        document.getElementById('inp-unit-r').value = '2.50';
+        document.getElementById('preset-unitr').classList.add('active');
+        document.getElementById('preset-hal').classList.remove('active');
+        document.getElementById('preset-tag').textContent = 'UNIT-R';
+        syncAll();
+      });
+
+      document.getElementById('preset-hal').addEventListener('click', () => {
+        state.preset = 'hal';
+        state.unitR = 4.00;
+        document.getElementById('inp-unit-r').value = '4.00';
+        document.getElementById('preset-hal').classList.add('active');
+        document.getElementById('preset-unitr').classList.remove('active');
+        document.getElementById('preset-tag').textContent = 'HAL-1.16';
+        syncAll();
+      });
+
+      // 2D / 3D View Toggle
+      document.getElementById('mode-2d').addEventListener('click', () => {
+        state.viewMode = '2d';
+        document.getElementById('mode-2d').classList.add('active');
+        document.getElementById('mode-3d').classList.remove('active');
+        renderViewport();
+      });
+
+      document.getElementById('mode-3d').addEventListener('click', () => {
+        state.viewMode = '3d';
+        document.getElementById('mode-3d').classList.add('active');
+        document.getElementById('mode-2d').classList.remove('active');
+        renderViewport();
+      });
+
+      // Sliders & Checkboxes
+      document.getElementById('inp-unit-r').addEventListener('input', (e) => {
+        state.unitR = parseFloat(e.target.value);
+        syncAll();
+      });
+      document.getElementById('inp-depth').addEventListener('input', (e) => {
+        state.cradleDepth = parseFloat(e.target.value);
+        syncAll();
+      });
+      document.getElementById('inp-lip').addEventListener('input', (e) => {
+        state.cradleLip = parseFloat(e.target.value);
+        syncAll();
+      });
+      document.getElementById('inp-fold').addEventListener('input', (e) => {
+        state.foldPct = parseInt(e.target.value, 10);
+        if (state.viewMode === '2d') {
+          state.viewMode = '3d';
+          document.getElementById('mode-3d').classList.add('active');
+          document.getElementById('mode-2d').classList.remove('active');
+        }
+        syncAll();
+      });
+
+      document.getElementById('chk-dims').addEventListener('change', (e) => {
+        state.showDims = e.target.checked;
+        renderViewport();
+      });
+      document.getElementById('chk-tabs').addEventListener('change', (e) => {
+        state.showTabs = e.target.checked;
+        syncAll();
+      });
+      document.getElementById('chk-grid').addEventListener('change', (e) => {
+        state.showGrid = e.target.checked;
+        renderViewport();
+      });
+
+      // Fit View Reset
+      document.getElementById('btn-fit-view').addEventListener('click', () => {
+        state.zoom = 1.0;
+        state.panX = 0;
+        state.panY = 0;
+        state.rotYaw = -0.58;
+        state.rotPitch = 0.42;
+        renderViewport();
+        showToast('Viewport centered & reset to 1:1 fit');
+      });
+
+      // Print 1:1 Net
+      document.getElementById('btn-print-net').addEventListener('click', () => {
+        const geom = computeNetGeometry();
+        document.getElementById('print-svg-container').innerHTML = buildStandaloneSVG(geom, true);
+        window.print();
+      });
+
+      // Export Format Tabs
+      document.querySelectorAll('.exp-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.exp-tab').forEach((t) => t.classList.remove('active'));
+          tab.classList.add('active');
+          state.exportFmt = tab.getAttribute('data-fmt');
+          syncAll();
+        });
+      });
+
+      // Copy Code (iFrame-safe)
+      document.getElementById('btn-copy-code').addEventListener('click', () => {
+        const ta = document.getElementById('export-code');
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(`Copied ${state.exportFmt.toUpperCase()} geometry to clipboard!`);
+        } catch (err) {
+          showToast('Select and copy text from box.');
+        }
+      });
+
+      // Download File
+      document.getElementById('btn-download-file').addEventListener('click', () => {
+        const geom = computeNetGeometry();
+        const content = buildExports(geom);
+        const extMap = { sdj: 'txt', wally: 'wally', svg: 'svg', dxf: 'dxf' };
+        const filename = `wallycad-stand-${state.preset}.${extMap[state.exportFmt]}`;
+        const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast(`Downloaded ${filename}`);
+      });
+
+      // Canvas Cursor Coordinate Readout, Pan & 3D Orbit
+      let dragging = false;
+      let dragStart = { x: 0, y: 0 };
+
+      canvas.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        dragStart = { x: e.clientX, y: e.clientY };
+        canvas.setPointerCapture(e.pointerId);
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const my = e.clientY - rect.top;
+
+        // Live CAD inch coordinate readout in 2D mode
+        if (state.viewMode === '2d' && lastTransform.pxPerIn > 0) {
+          const gx = (mx - lastTransform.cx) / lastTransform.pxPerIn;
+          const gy = (lastTransform.cy - my) / lastTransform.pxPerIn;
+          const sx = (gx >= 0 ? '+' : '') + gx.toFixed(3);
+          const sy = (gy >= 0 ? '+' : '') + gy.toFixed(3);
+          document.getElementById('cursor-coords').innerHTML =
+            `X: ${sx}&quot; &nbsp; Y: ${sy}&quot; &nbsp; | &nbsp; ZOOM: ${Math.round(state.zoom * 100)}%`;
+        } else {
+          document.getElementById('cursor-coords').innerHTML =
+            `3D ORBIT &nbsp; | &nbsp; YAW: ${Math.round((state.rotYaw * 180) / Math.PI)}&deg; &nbsp; PITCH: ${Math.round((state.rotPitch * 180) / Math.PI)}&deg;`;
+        }
+
+        if (!dragging) return;
+        const dx = e.clientX - dragStart.x;
+        const dy = e.clientY - dragStart.y;
+        dragStart = { x: e.clientX, y: e.clientY };
+
+        if (state.viewMode === '2d') {
+          state.panX += dx;
+          state.panY += dy;
+        } else {
+          state.rotYaw += dx * 0.01;
+          state.rotPitch = Math.max(-1.2, Math.min(1.4, state.rotPitch + dy * 0.01));
+        }
+        renderViewport();
+      });
+
+      canvas.addEventListener('pointerup', (e) => {
+        dragging = false;
+        if (canvas.hasPointerCapture(e.pointerId)) {
+          canvas.releasePointerCapture(e.pointerId);
+        }
+      });
+
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.1 : 0.91;
+        state.zoom = Math.max(0.4, Math.min(3.5, state.zoom * factor));
+        renderViewport();
+      }, { passive: false });
+
+      window.addEventListener('resize', resizeCanvas);
+      window.onload = function () {
+        resizeCanvas();
+        syncAll();
+      };
+    })();
+  </script>
+</body>
+</html>
