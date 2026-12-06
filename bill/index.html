@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bill Leendert Tonnesen — Barstow Bill | BTLSP Productions</title>
+  <meta name="description" content="Personal hub, technical directory, and showcase for Bill Leendert Tonnesen (Barstow Bill / BTLSP Productions): Structural Steel Detailer, CAD Programmer, Land Surveyor, and Author." />
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & DRAFTING PALETTE
+       "Light and permanent, charting with clarity"
+       ========================================================================== */
+    :root {
+      --bg-paper: #F9F9F7;
+      --bg-card: #FFFFFF;
+      --bg-tint: #F2F1EC;
+      --ink-primary: #141413;
+      --ink-secondary: #4A4945;
+      --ink-muted: #73716A;
+      --rule-line: #D8D6D0;
+      --rule-strong: #141413;
+      --accent-steel: #1E4D7B;
+      --accent-steel-light: #EBF1F6;
+      --accent-brass: #9E6B2B;
+      --accent-brass-light: #F7F1E8;
+      --status-green: #2B6E44;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+      --radius-sm: 4px;
+      --radius-md: 6px;
+      --shadow-subtle: 0 1px 3px rgba(20, 20, 19, 0.04);
+      --shadow-hover: 0 6px 16px rgba(20, 20, 19, 0.07);
+    }
+
+    /* ==========================================================================
+       RESET & ARCHITECTURAL GRID BACKGROUND
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      background-color: var(--bg-paper);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      /* Subtle drafting grid lines */
+      background-image:
+        linear-gradient(to right, rgba(216, 214, 208, 0.28) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(216, 214, 208, 0.28) 1px, transparent 1px);
+      background-size: 32px 32px;
+      background-position: center top;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: var(--accent-steel);
+      text-decoration: none;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    a:hover {
+      color: var(--ink-primary);
+    }
+
+    /* ==========================================================================
+       LAYOUT SHEET CONTAINER (TITLE BLOCK INSPIRED)
+       ========================================================================== */
+    .sheet-wrapper {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 1.25rem 1rem 3rem;
+    }
+
+    @media (min-width: 640px) {
+      .sheet-wrapper {
+        padding: 2rem 1.75rem 4rem;
+      }
+    }
+
+    .drafting-sheet {
+      background-color: var(--bg-paper);
+      border: 1.5px solid var(--rule-strong);
+      border-radius: var(--radius-sm);
+      box-shadow: 0 4px 24px rgba(20, 20, 19, 0.05);
+      overflow: hidden;
+    }
+
+    /* Top Technical Title Strip */
+    .title-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem 1rem;
+      padding: 0.55rem 1.25rem;
+      background-color: var(--bg-tint);
+      border-bottom: 1px solid var(--rule-line);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--ink-secondary);
+      letter-spacing: 0.03em;
+    }
+
+    .strip-group {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--status-green);
+      box-shadow: 0 0 0 2px rgba(43, 110, 68, 0.2);
+    }
+
+    /* ==========================================================================
+       1. HEADER & IDENTITY BLOCK
+       ========================================================================== */
+    .identity-header {
+      display: grid;
+      grid-template-columns: 1fr;
+      border-bottom: 1.5px solid var(--rule-strong);
+      background-color: var(--bg-card);
+    }
+
+    @media (min-width: 820px) {
+      .identity-header {
+        grid-template-columns: 1.65fr 1fr;
+      }
+    }
+
+    .identity-main {
+      padding: 1.75rem 1.25rem;
+    }
+
+    @media (min-width: 640px) {
+      .identity-main {
+        padding: 2.25rem 2rem;
+      }
+    }
+
+    .moniker-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .badge-mono {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.2rem 0.55rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--rule-line);
+      background-color: var(--bg-tint);
+      color: var(--ink-secondary);
+    }
+
+    .badge-brass {
+      border-color: rgba(158, 107, 43, 0.35);
+      background-color: var(--accent-brass-light);
+      color: var(--accent-brass);
+    }
+
+    .badge-steel {
+      border-color: rgba(30, 77, 123, 0.3);
+      background-color: var(--accent-steel-light);
+      color: var(--accent-steel);
+    }
+
+    h1.site-title {
+      font-size: clamp(1.85rem, 4vw, 2.65rem);
+      font-weight: 750;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      color: var(--ink-primary);
+      margin-bottom: 0.6rem;
+    }
+
+    .tagline {
+      font-size: clamp(0.95rem, 1.8vw, 1.1rem);
+      font-weight: 500;
+      color: var(--accent-steel);
+      margin-bottom: 1rem;
+      letter-spacing: -0.01em;
+    }
+
+    .identity-bio {
+      font-size: 0.96rem;
+      color: var(--ink-secondary);
+      max-width: 62ch;
+      margin-bottom: 1.25rem;
+    }
+
+    .quick-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.65rem 1rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--rule-strong);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-decoration: none;
+      min-height: 42px;
+    }
+
+    .btn-primary {
+      background-color: var(--accent-steel);
+      border-color: var(--accent-steel);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover {
+      background-color: #163B5F;
+      border-color: #163B5F;
+      color: #FFFFFF;
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-paper);
+      border-color: var(--rule-line);
+      color: var(--ink-primary);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--rule-strong);
+      background-color: var(--bg-tint);
+    }
+
+    /* Right Column of Header: Coordinates & Live Dispatch Box */
+    .identity-sidebar {
+      border-top: 1px solid var(--rule-line);
+      background-color: var(--bg-tint);
+      padding: 1.5rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.25rem;
+    }
+
+    @media (min-width: 820px) {
+      .identity-sidebar {
+        border-top: none;
+        border-left: 1px solid var(--rule-line);
+        padding: 2rem 1.75rem;
+      }
+    }
+
+    .coord-block {
+      border: 1px solid var(--rule-line);
+      background-color: var(--bg-card);
+      border-radius: var(--radius-sm);
+      padding: 0.9rem 1rem;
+    }
+
+    .coord-label {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      margin-bottom: 0.3rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .coord-value {
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .coord-sub {
+      font-size: 0.8rem;
+      color: var(--ink-secondary);
+      margin-top: 0.25rem;
+    }
+
+    .dispatch-ticker {
+      border-left: 3px solid var(--accent-brass);
+      padding-left: 0.85rem;
+    }
+
+    .dispatch-ticker-title {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent-brass);
+      margin-bottom: 0.25rem;
+    }
+
+    .dispatch-ticker-text {
+      font-size: 0.85rem;
+      color: var(--ink-primary);
+      line-height: 1.45;
+    }
+
+    /* ==========================================================================
+       2. AUDIENCE MODE TOGGLE / QUICK FILTER BAR
+       ========================================================================== */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      padding: 1rem 1.25rem;
+      background-color: var(--bg-paper);
+      border-bottom: 1px solid var(--rule-line);
+    }
+
+    @media (min-width: 640px) {
+      .filter-bar {
+        padding: 1.1rem 2rem;
+      }
+    }
+
+    .filter-label {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+    }
+
+    .toggle-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      background-color: var(--bg-tint);
+      border: 1px solid var(--rule-line);
+      border-radius: var(--radius-md);
+      padding: 0.25rem;
+      gap: 0.25rem;
+      width: 100%;
+    }
+
+    @media (min-width: 640px) {
+      .toggle-group {
+        width: auto;
+      }
+    }
+
+    .toggle-btn {
+      flex: 1 1 auto;
+      padding: 0.55rem 0.9rem;
+      font-family: var(--font-sans);
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+      min-height: 38px;
+    }
+
+    .toggle-btn:hover {
+      color: var(--ink-primary);
+    }
+
+    .toggle-btn.active {
+      background-color: var(--bg-card);
+      color: var(--ink-primary);
+      border-color: var(--rule-line);
+      box-shadow: var(--shadow-subtle);
+    }
+
+    .toggle-btn.active[data-filter="friends"] {
+      color: var(--accent-brass);
+      border-color: rgba(158, 107, 43, 0.35);
+    }
+
+    .toggle-btn.active[data-filter="pro"] {
+      color: var(--accent-steel);
+      border-color: rgba(30, 77, 123, 0.35);
+    }
+
+    /* ==========================================================================
+       3. CORE DIRECTORY & SHOWCASE CARDS
+       ========================================================================== */
+    .directory-section {
+      padding: 1.75rem 1.25rem;
+      border-bottom: 1.5px solid var(--rule-strong);
+    }
+
+    @media (min-width: 640px) {
+      .directory-section {
+        padding: 2.25rem 2rem;
+      }
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+      padding-bottom: 0.65rem;
+      border-bottom: 1px solid var(--rule-line);
+    }
+
+    .section-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--ink-primary);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .section-code {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.15rem;
+    }
+
+    @media (min-width: 720px) {
+      .cards-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .module-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--rule-line);
+      border-radius: var(--radius-md);
+      padding: 1.35rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+      position: relative;
+    }
+
+    .module-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-hover);
+      border-color: var(--ink-muted);
+    }
+
+    .module-card.hidden-card {
+      display: none;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.75rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .card-index {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      letter-spacing: 0.04em;
+    }
+
+    .card-tags {
+      display: flex;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+    }
+
+    .tag-pill {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      padding: 0.12rem 0.45rem;
+      border-radius: 3px;
+      font-weight: 600;
+    }
+
+    .tag-pro {
+      background-color: var(--accent-steel-light);
+      color: var(--accent-steel);
+    }
+
+    .tag-friends {
+      background-color: var(--accent-brass-light);
+      color: var(--accent-brass);
+    }
+
+    .card-title {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+      margin-bottom: 0.2rem;
+      line-height: 1.3;
+    }
+
+    .card-domain {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--accent-steel);
+      margin-bottom: 0.75rem;
+      display: inline-block;
+    }
+
+    .card-desc {
+      font-size: 0.9rem;
+      color: var(--ink-secondary);
+      margin-bottom: 1.15rem;
+      line-height: 1.55;
+    }
+
+    .card-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding-top: 0.85rem;
+      border-top: 1px dashed var(--rule-line);
+      margin-top: auto;
+    }
+
+    .card-link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.45rem 0.75rem;
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-paper);
+      border: 1px solid var(--rule-line);
+      color: var(--ink-primary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .card-link-btn:hover {
+      background-color: var(--accent-steel);
+      border-color: var(--accent-steel);
+      color: #FFFFFF;
+    }
+
+    .card-link-btn.brass-hover:hover {
+      background-color: var(--accent-brass);
+      border-color: var(--accent-brass);
+      color: #FFFFFF;
+    }
+
+    /* ==========================================================================
+       4. FRIEND'S CORNER / BULLETIN BOARD
+       ========================================================================== */
+    .friends-section {
+      padding: 1.75rem 1.25rem;
+      background-color: var(--bg-tint);
+      border-bottom: 1.5px solid var(--rule-strong);
+    }
+
+    @media (min-width: 640px) {
+      .friends-section {
+        padding: 2.25rem 2rem;
+      }
+    }
+
+    .friends-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+
+    @media (min-width: 820px) {
+      .friends-grid {
+        grid-template-columns: 1.1fr 1fr;
+      }
+    }
+
+    .bulletin-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--rule-line);
+      border-radius: var(--radius-md);
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .bulletin-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.9rem;
+      padding-bottom: 0.6rem;
+      border-bottom: 1px solid var(--rule-line);
+    }
+
+    .bulletin-badge {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--accent-brass);
+      background-color: var(--accent-brass-light);
+      padding: 0.2rem 0.55rem;
+      border-radius: 3px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .bulletin-body p {
+      font-size: 0.92rem;
+      color: var(--ink-secondary);
+      margin-bottom: 0.85rem;
+    }
+
+    .crew-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin: 0.75rem 0 1.15rem;
+    }
+
+    .crew-pill {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      padding: 0.25rem 0.55rem;
+      background-color: var(--bg-paper);
+      border: 1px solid var(--rule-line);
+      border-radius: var(--radius-sm);
+      color: var(--ink-primary);
+    }
+
+    .contact-card-box {
+      background-color: var(--bg-paper);
+      border: 1px solid var(--rule-line);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      margin-top: auto;
+    }
+
+    .contact-email-display {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .copy-btn {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.4rem 0.7rem;
+      background-color: var(--bg-card);
+      border: 1px solid var(--rule-strong);
+      border-radius: var(--radius-sm);
+      color: var(--ink-primary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .copy-btn:hover {
+      background-color: var(--ink-primary);
+      color: #FFFFFF;
+    }
+
+    /* Mailto Composer Form */
+    .composer-form {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+    }
+
+    @media (min-width: 520px) {
+      .form-row {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .form-label {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-secondary);
+      font-weight: 600;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 0.55rem 0.75rem;
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      color: var(--ink-primary);
+      background-color: var(--bg-paper);
+      border: 1px solid var(--rule-line);
+      border-radius: var(--radius-sm);
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--accent-steel);
+      background-color: #FFFFFF;
+    }
+
+    textarea.form-control {
+      resize: vertical;
+      min-height: 84px;
+    }
+
+    /* ==========================================================================
+       5. FOOTER COLOPHON
+       ========================================================================== */
+    .site-footer {
+      padding: 1.5rem 1.25rem;
+      background-color: var(--bg-card);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      font-size: 0.82rem;
+      color: var(--ink-secondary);
+    }
+
+    @media (min-width: 640px) {
+      .site-footer {
+        padding: 1.5rem 2rem;
+      }
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .footer-links a {
+      color: var(--ink-secondary);
+      font-weight: 500;
+    }
+
+    .footer-links a:hover {
+      color: var(--accent-steel);
+      text-decoration: underline;
+    }
+
+    .qr-url-pill {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      padding: 0.3rem 0.65rem;
+      background-color: var(--bg-tint);
+      border: 1px solid var(--rule-line);
+      border-radius: var(--radius-sm);
+      color: var(--ink-primary);
+    }
+
+    /* Toast / Inline Notification Banner */
+    .toast-notice {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      background-color: var(--ink-primary);
+      color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      padding: 0.7rem 1.1rem;
+      border-radius: var(--radius-sm);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 999;
+    }
+
+    .toast-notice.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="sheet-wrapper">
+    <main class="drafting-sheet">
+
+      <!-- TOP TECHNICAL TITLE BLOCK STRIP -->
+      <div class="title-strip">
+        <div class="strip-group">
+          <span><strong>DWG NO:</strong> BTLSP-HUB-2026</span>
+          <span>|</span>
+          <span><strong>SCALE:</strong> 1:1 FULL</span>
+        </div>
+        <div class="strip-group">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="vegas-clock">LAS VEGAS, NV • LOCAL TIME</span>
+        </div>
+      </div>
+
+      <!-- 1. HEADER & IDENTITY BLOCK -->
+      <header class="identity-header">
+        <div class="identity-main">
+          <div class="moniker-row">
+            <span class="badge-mono badge-brass">Barstow Bill</span>
+            <span class="badge-mono badge-steel">BTLSP Productions</span>
+            <span class="badge-mono">Est. 1990s</span>
+          </div>
+
+          <h1 class="site-title">Bill Leendert Tonnesen</h1>
+          <p class="tagline">Structural Steel Detailer &bull; CAD Programmer &bull; Land Surveyor &bull; Author</p>
+
+          <p class="identity-bio">
+            Welcome to my central coordinate hub. Whether you’re an old friend from the road, a fellow pocket billiards player looking for the latest table geometry notes, or a builder needing precision steel detailing and custom CAD tools—everything I build, write, and chart lives right here.
+          </p>
+
+          <div class="quick-actions">
+            <a href="https://wallycad.com" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+              Launch WallyCAD &rarr;
+            </a>
+            <a href="#friends-corner" class="btn btn-secondary">
+              Friend’s Corner &amp; Ping Bill
+            </a>
+            <a href="mailto:info@wallycad.com?subject=Drafting%20%26%20CAD%20Inquiry%20-%20BTLSP" class="btn btn-secondary">
+              Project Inquiry
+            </a>
+          </div>
+        </div>
+
+        <aside class="identity-sidebar" aria-label="Current Coordinates and Dispatch">
+          <div class="coord-block">
+            <div class="coord-label">
+              <span>BASE DATUM / COORDINATES</span>
+              <span>NAD83</span>
+            </div>
+            <div class="coord-value">36.17&deg; N, 115.14&deg; W</div>
+            <div class="coord-sub">Downtown Las Vegas, Nevada &bull; Elev. 2,001 ft</div>
+          </div>
+
+          <div class="dispatch-ticker">
+            <div class="dispatch-ticker-title">Current Coordinates &amp; Dispatch</div>
+            <p class="dispatch-ticker-text" id="dispatch-note">
+              Stationed in Downtown Las Vegas. Refining browser-native parametric CAD utilities on WallyCAD, compiling Route 2 dispatches, and tuning Five-Point Planar Stroke drills for local tables.
+            </p>
+          </div>
+        </aside>
+      </header>
+
+      <!-- 2. AUDIENCE MODE TOGGLE / QUICK FILTER -->
+      <nav class="filter-bar" aria-label="Directory View Filter">
+        <span class="filter-label">FILTER DIRECTORY VIEW:</span>
+        <div class="toggle-group" role="tablist">
+          <button type="button" class="toggle-btn active" data-filter="all" role="tab" aria-selected="true">
+            All Modules (7)
+          </button>
+          <button type="button" class="toggle-btn" data-filter="friends" role="tab" aria-selected="false">
+            For Friends &amp; Fellow Players
+          </button>
+          <button type="button" class="toggle-btn" data-filter="pro" role="tab" aria-selected="false">
+            Professional &amp; Technical
+          </button>
+        </div>
+      </nav>
+
+      <!-- 3. CORE DIRECTORY & SHOWCASE CARDS -->
+      <section class="directory-section" aria-labelledby="directory-heading">
+        <div class="section-header">
+          <h2 class="section-title" id="directory-heading">
+            Master Index &amp; Active Projects
+          </h2>
+          <span class="section-code" id="visible-count">SHOWING 7 OF 7 MODULES</span>
+        </div>
+
+        <div class="cards-grid" id="cards-container">
+
+          <!-- CARD 1: WallyCAD -->
+          <article class="module-card" data-category="pro">
+            <div>
+              <div class="card-top">
+                <span class="card-index">MOD-01 // CAD ENGINE</span>
+                <div class="card-tags">
+                  <span class="tag-pill tag-pro">Technical</span>
+                </div>
+              </div>
+              <h3 class="card-title">WallyCAD</h3>
+              <a href="https://wallycad.com" target="_blank" rel="noopener noreferrer" class="card-domain">wallycad.com</a>
+              <p class="card-desc">
+                Browser-native parametric 2D/3D CAD geometry engine, AutoLISP routines, instant <code>.dxf</code> / <code>.svg</code> export tools, and lightweight drafting calculators engineered for speed and precision without bloated installs.
+              </p>
+            </div>
+            <div class="card-links">
+              <a href="https://wallycad.com" target="_blank" rel="noopener noreferrer" class="card-link-btn">
+                Open WallyCAD &nearr;
+              </a>
+            </div>
+          </article>
+
+          <!-- CARD 2: Drafting & Detailing Services -->
+          <article class="module-card" data-category="pro">
+            <div>
+              <div class="card-top">
+                <span class="card-index">MOD-02 // ENGINEERING &amp; SURVEY</span>
+                <div class="card-tags">
+                  <span class="tag-pill tag-pro">Professional</span>
+                </div>
+              </div>
+              <h3 class="card-title">Drafting &amp; Detailing Services</h3>
+              <span class="card-domain">BTLSP Productions &bull; info@wallycad.com</span>
+              <p class="card-desc">
+                30+ years of hands-on structural steel detailing, architectural construction plans, ADU site reconciliation, custom stair modeling, and land surveying geometry. Clean, shop-ready drawings built to field tolerances.
+              </p>
+            </div>
+            <div class="card-links">
+              <a href="mailto:info@wallycad.com?subject=Structural%20Steel%20%2F%20CAD%20Drafting%20Inquiry" class="card-link-btn">
+                Request Estimate (info@wallycad.com) &rarr;
+              </a>
+            </div>
+          </article>
+
+          <!-- CARD 3: The Calculus of Pool -->
+          <article class="module-card" data-category="friends pro">
+            <div>
+              <div class="card-top">
+                <span class="card-index">MOD-03 // POCKET BILLIARDS</span>
+                <div class="card-tags">
+                  <span class="tag-pill tag-friends">Players</span>
+                  <span class="tag-pill tag-pro">Geometry</span>
+                </div>
+              </div>
+              <h3 class="card-title">The Calculus of Pool</h3>
+              <a href="https://wallycad.com/cofp" target="_blank" rel="noopener noreferrer" class="card-domain">wallycad.com/cofp</a>
+              <p class="card-desc">
+                Published treatise on subsurface table management, Five-Point Planar Stroke mechanics, consecutive Degree of Difficulty (DOD) minimization, tangent-line control, and psychological tournament strategy.
+              </p>
+            </div>
+            <div class="card-links">
+              <a href="https://wallycad.com/cofp" target="_blank" rel="noopener noreferrer" class="card-link-btn brass-hover">
+                Explore Book &amp; Diagrams &nearr;
+              </a>
+            </div>
+          </article>
+
+          <!-- CARD 4: Memoirs & Books (LKA) -->
+          <article class="module-card" data-category="friends">
+            <div>
+              <div class="card-top">
+                <span class="card-index">MOD-04 // PUBLICATIONS &amp; LKA</span>
+                <div class="card-tags">
+                  <span class="tag-pill tag-friends">Readers &amp; Friends</span>
+                </div>
+              </div>
+              <h3 class="card-title">Memoirs &amp; Books</h3>
+              <span class="card-domain">Last Known Address (LKA) Banner</span>
+              <p class="card-desc">
+                True road narratives, regional history, and character studies—including <em>The Golden Triangle</em>, <em>Charade: A Golden Triangle Tale</em>, and ongoing manuscripts published under the <em>Last Known Address</em> imprint.
+              </p>
+            </div>
+            <div class="card-links">
+              <a href="https://wallycad.com" target="_blank" rel="noopener noreferrer" class="card-link-btn brass-hover">
+                View Catalog &amp; Excerpts &nearr;
+              </a>
+            </div>
+          </article>
+
+          <!-- CARD 5: Route 2 Broadsheet -->
+          <article class="module-card" data-category="friends">
+            <div>
+              <div class="card-top">
+                <span class="card-index">MOD-05 // BROADSHEET</span>
+                <div class="card-tags">
+                  <span class="tag-pill tag-friends">Friends &amp; Family</span>
+                </div>
+              </div>
+              <h3 class="card-title">Route 2 Broadsheet</h3>
+              <a href="https://wallycad.com/routetwo" target="_blank" rel="noopener noreferrer" class="card-domain">wallycad.com/routetwo</a>
+              <p class="card-desc">
+                Digital newsletter, field notes, and dispatches from the road—carrying forward the spirit of <em>Family Times</em> with stories, updates, and observations for friends near and far.
+              </p>
+            </div>
+            <div class="card-links">
+              <a href="https://wallycad.com/routetwo" target="_blank" rel="noopener noreferrer" class="card-link-btn brass-hover">
+                Read Latest Broadsheet &nearr;
+              </a>
+            </div>
+          </article>
+
+          <!-- CARD 6: Where is Bill? -->
+          <article class="module-card" data-category="friends pro">
+            <div>
+              <div class="card-top">
+                <span class="card-index">MOD-06 // INTERACTIVE TRANSIT MAP</span>
+                <div class="card-tags">
+                  <span class="tag-pill tag-friends">Game</span>
+                  <span class="tag-pill tag-pro">4-Quad GIS</span>
+                </div>
+              </div>
+              <h3 class="card-title">Where is Bill?</h3>
+              <a href="https://wallycad.com/wib" target="_blank" rel="noopener noreferrer" class="card-domain">wallycad.com/wib</a>
+              <p class="card-desc">
+                Interactive West Coast transit-node board game and 4-quadrant coordinate mapping project tracing highways, rail junctions, desert towns, and memorable stops across the Western states.
+              </p>
+            </div>
+            <div class="card-links">
+              <a href="https://wallycad.com/wib" target="_blank" rel="noopener noreferrer" class="card-link-btn brass-hover">
+                Play &amp; Explore Map &nearr;
+              </a>
+            </div>
+          </article>
+
+          <!-- CARD 7: YouTube Channels -->
+          <article class="module-card" data-category="friends pro">
+            <div>
+              <div class="card-top">
+                <span class="card-index">MOD-07 // VIDEO DISPATCHES</span>
+                <div class="card-tags">
+                  <span class="tag-pill tag-friends">Road Trips</span>
+                  <span class="tag-pill tag-pro">CAD &amp; Physics</span>
+                </div>
+              </div>
+              <h3 class="card-title">YouTube Channels</h3>
+              <span class="card-domain">@lkabt &bull; @AdventureRoad-Trips</span>
+              <p class="card-desc">
+                Two dedicated video logs: <strong>VECTORS Up and Down</strong> for AutoCAD/WallyCAD tutorials and billiards physics breakdowns, and <strong>Adventure Road Trips</strong> for desert highways and regional explorations.
+              </p>
+            </div>
+            <div class="card-links">
+              <a href="https://www.youtube.com/@lkabt" target="_blank" rel="noopener noreferrer" class="card-link-btn">
+                VECTORS Up &amp; Down &nearr;
+              </a>
+              <a href="https://www.youtube.com/@AdventureRoad-Trips" target="_blank" rel="noopener noreferrer" class="card-link-btn brass-hover">
+                Adventure Road Trips &nearr;
+              </a>
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- 4. FRIEND'S CORNER / BULLETIN BOARD -->
+      <section class="friends-section" id="friends-corner" aria-labelledby="friends-heading">
+        <div class="section-header">
+          <h2 class="section-title" id="friends-heading">
+            Friend’s Corner &amp; Bulletin Board
+          </h2>
+          <span class="section-code">DIRECT LINE // NO MIDDLEMAN</span>
+        </div>
+
+        <div class="friends-grid">
+          <!-- Left: Latest Dispatch & Direct Contact Card -->
+          <div class="bulletin-card">
+            <div>
+              <div class="bulletin-header">
+                <span class="bulletin-badge">Latest Dispatch</span>
+                <span class="card-index">LAS VEGAS &bull; WEST COAST CIRCUIT</span>
+              </div>
+              <div class="bulletin-body">
+                <p>
+                  <strong>To friends, family, and fellow tournament shooters:</strong> Always good to stay connected across the miles. Whether we’ve racked ’em up together at Heritage Park, traded stories in the Mojave, or crossed paths up the I-5 corridor, my door and inbox are open.
+                </p>
+                <p>
+                  Shout-out to the regular crews and road stops:
+                </p>
+                <div class="crew-pills" aria-label="Regional Crews">
+                  <span class="crew-pill">Henderson Heritage Park</span>
+                  <span class="crew-pill">Downtown Las Vegas</span>
+                  <span class="crew-pill">Upland &amp; Barstow</span>
+                  <span class="crew-pill">Portland &amp; Eugene Crews</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="contact-card-box">
+              <div>
+                <div class="coord-label" style="margin-bottom: 2px;">PERSONAL DIRECT EMAIL</div>
+                <div class="contact-email-display" id="friend-email">btlsp2000@wallycad.com</div>
+              </div>
+              <button type="button" class="copy-btn" id="copy-email-btn">
+                Copy Email
+              </button>
+            </div>
+          </div>
+
+          <!-- Right: Zero-Backend Mailto Note Composer -->
+          <div class="bulletin-card">
+            <div class="bulletin-header">
+              <span class="bulletin-badge" style="background-color: var(--accent-steel-light); color: var(--accent-steel);">
+                Leave a Note / Ping Bill
+              </span>
+              <span class="card-index">OPENS YOUR MAIL APP</span>
+            </div>
+
+            <form class="composer-form" id="ping-form">
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="sender-name">Your Name / Handle</label>
+                  <input class="form-control" type="text" id="sender-name" placeholder="e.g., Mike from Eugene" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="ping-topic">Topic / Route</label>
+                  <select class="form-control" id="ping-topic">
+                    <option value="Catching Up / Personal Note">Catching Up / Personal Note</option>
+                    <option value="Pool / Calculus of Pool">Pool / Calculus of Pool</option>
+                    <option value="WallyCAD / Drafting Project">WallyCAD / Drafting Project</option>
+                    <option value="Books / Route 2 Broadsheet">Books / Route 2 Broadsheet</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="ping-message">Message</label>
+                <textarea class="form-control" id="ping-message" placeholder="Drop a quick hello, share a table geometry thought, or let me know next time you're passing through Vegas..." required></textarea>
+              </div>
+
+              <button type="submit" class="btn btn-primary" style="width: 100%;">
+                Compose &amp; Send via Email Client &rarr;
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. FOOTER COLOPHON -->
+      <footer class="site-footer">
+        <div>
+          <strong>BTLSP Productions</strong> &bull; Bill Leendert Tonnesen (<em>Barstow Bill</em>)
+          <div style="font-size: 0.76rem; color: var(--ink-muted); margin-top: 2px;">
+            Charted with clarity in Downtown Las Vegas, NV &bull; &copy; <span id="copyright-year">2026</span> BTLSP Productions
+          </div>
+        </div>
+
+        <div class="footer-links">
+          <a href="https://wallycad.com" target="_blank" rel="noopener noreferrer">WallyCAD</a>
+          <a href="https://wallycad.com/cofp" target="_blank" rel="noopener noreferrer">Calculus of Pool</a>
+          <a href="https://wallycad.com/routetwo" target="_blank" rel="noopener noreferrer">Route 2</a>
+          <a href="https://wallycad.com/wib" target="_blank" rel="noopener noreferrer">Where is Bill?</a>
+        </div>
+
+        <div class="qr-url-pill" title="Clean shareable hub URL">
+          wallycad.com
+        </div>
+      </footer>
+
+    </main>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-notice" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      // 1. Live Las Vegas Local Time (America/Los_Angeles)
+      const clockEl = document.getElementById('vegas-clock');
+      function updateVegasClock() {
+        try {
+          const now = new Date();
+          const formatter = new Intl.DateTimeFormat('en-US', {
+            timeZone: 'America/Los_Angeles',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: true
+          });
+          clockEl.textContent = 'LAS VEGAS, NV • ' + formatter.format(now) + ' PT';
+        } catch (e) {
+          clockEl.textContent = 'LAS VEGAS, NV • PACIFIC TIME';
+        }
+      }
+      updateVegasClock();
+      setInterval(updateVegasClock, 1000);
+
+      // Update copyright year dynamically
+      const yearEl = document.getElementById('copyright-year');
+      if (yearEl) {
+        yearEl.textContent = new Date().getFullYear();
+      }
+
+      // 2. Audience Mode Toggle / Directory Filter
+      const toggleButtons = document.querySelectorAll('.toggle-btn');
+      const cards = document.querySelectorAll('.module-card');
+      const countEl = document.getElementById('visible-count');
+
+      toggleButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const filter = btn.getAttribute('data-filter');
+
+          // Update active button state & ARIA
+          toggleButtons.forEach((b) => {
+            b.classList.remove('active');
+            b.setAttribute('aria-selected', 'false');
+          });
+          btn.classList.add('active');
+          btn.setAttribute('aria-selected', 'true');
+
+          // Filter cards
+          let visibleCount = 0;
+          cards.forEach((card) => {
+            const categories = (card.getAttribute('data-category') || '').split(' ');
+            if (filter === 'all' || categories.includes(filter)) {
+              card.classList.remove('hidden-card');
+              visibleCount++;
+            } else {
+              card.classList.add('hidden-card');
+            }
+          });
+
+          if (countEl) {
+            countEl.textContent = `SHOWING ${visibleCount} OF ${cards.length} MODULES`;
+          }
+        });
+      });
+
+      // 3. Toast Helper
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+      function showToast(message) {
+        if (!toastEl) return;
+        toastEl.textContent = message;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('show');
+        }, 2800);
+      }
+
+      // 4. Copy Friend Email to Clipboard (iFrame-safe fallback included)
+      const copyBtn = document.getElementById('copy-email-btn');
+      const friendEmailText = 'btlsp2000@wallycad.com';
+
+      if (copyBtn) {
+        copyBtn.addEventListener('click', () => {
+          const tempInput = document.createElement('textarea');
+          tempInput.value = friendEmailText;
+          tempInput.style.position = 'fixed';
+          tempInput.style.opacity = '0';
+          document.body.appendChild(tempInput);
+          tempInput.select();
+          try {
+            document.execCommand('copy');
+            copyBtn.textContent = 'Copied!';
+            showToast('Copied ' + friendEmailText + ' to clipboard');
+            setTimeout(() => {
+              copyBtn.textContent = 'Copy Email';
+            }, 2200);
+          } catch (err) {
+            showToast('Email: ' + friendEmailText);
+          }
+          document.body.removeChild(tempInput);
+        });
+      }
+
+      // 5. Interactive "Leave a Note / Ping Bill" Mailto Composer
+      const pingForm = document.getElementById('ping-form');
+      if (pingForm) {
+        pingForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const name = document.getElementById('sender-name').value.trim();
+          const topic = document.getElementById('ping-topic').value;
+          const msg = document.getElementById('ping-message').value.trim();
+
+          const recipient = topic.includes('Drafting') ? 'info@wallycad.com' : 'btlsp2000@wallycad.com';
+          const subject = encodeURIComponent(`[${topic}] Note from ${name}`);
+          const body = encodeURIComponent(`Hi Bill,\n\n${msg}\n\n— ${name}`);
+
+          showToast('Opening your email client addressed to ' + recipient + '...');
+          window.location.href = `mailto:${recipient}?subject=${subject}&body=${body}`;
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
