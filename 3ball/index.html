@@ -1,1 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WallyCAD // American Legion Post 40 — 3-Ball "3" Hook Dispatch</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --panel: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --green: #3fb950;
+      --gold: #facc15;
+      --cyan: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Courier New", Courier, monospace;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .container {
+      width: 100%;
+      max-width: 1180px;
+    }
+    header {
+      border: 1px solid var(--border);
+      background: var(--panel);
+      padding: 16px 20px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      letter-spacing: 1.5px;
+    }
+    .sub {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 4px;
+    }
+    .controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    button {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button.active {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+    .viewer {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      padding: 8px;
+    }
+    .viewer svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .hidden { display: none; }
+    footer {
+      margin-top: 14px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>ROUTE 2 DISPATCH // 3-BALL "3" &amp; CAROL'S HOOK</h1>
+        <div class="sub">American Legion Post 40, Henderson NV &bull; WallyCAD 8&times;4 Diamond Schematic</div>
+      </div>
+      <div class="controls">
+        <button id="btn-bill" class="active" onclick="showView('bill')">1. BILL'S "3"</button>
+        <button id="btn-carol" onclick="showView('carol')">2. CAROL'S "3" HOOK</button>
+        <button id="btn-comp" onclick="showView('comp')">3. SIDE-BY-SIDE</button>
+      </div>
+    </header>
 
+    <div class="viewer">
+      <div id="view-bill">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 680" width="1120" height="680">
+          <defs>
+            <pattern id="minorGridBill" width="25" height="25" patternUnits="userSpaceOnUse">
+              <path d="M 25 0 L 0 0 0 25" fill="none" stroke="#16202a" stroke-width="0.75"/>
+            </pattern>
+            <pattern id="majorGridBill" width="100" height="100" patternUnits="userSpaceOnUse">
+              <rect width="100" height="100" fill="url(#minorGridBill)"/>
+              <path d="M 100 0 L 0 0 0 100" fill="none" stroke="#1f3142" stroke-width="1.25"/>
+            </pattern>
+            <marker id="arrowCueBill" markerWidth="10" markerHeight="10" refX="8" refY="3.5" orient="auto">
+              <polygon points="0 0, 9 3.5, 0 7" fill="#38bdf8"/>
+            </marker>
+            <marker id="arrowObj1Bill" markerWidth="10" markerHeight="10" refX="8" refY="3.5" orient="auto">
+              <polygon points="0 0, 9 3.5, 0 7" fill="#facc15"/>
+            </marker>
+            <marker id="arrowObj2Bill" markerWidth="10" markerHeight="10" refX="8" refY="3.5" orient="auto">
+              <polygon points="0 0, 9 3.5, 0 7" fill="#f87171"/>
+            </marker>
+          </defs>
+          <rect x="0" y="0" width="1120" height="680" fill="#0d1117"/>
+          <rect x="16" y="16" width="1088" height="648" fill="none" stroke="#30363d" stroke-width="1.5"/>
+          <rect x="22" y="22" width="1076" height="636" fill="none" stroke="#21262d" stroke-width="1"/>
+          <text x="560" y="58" fill="#e6edf3" font-family="monospace" font-size="20" font-weight="bold" text-anchor="middle" letter-spacing="2">WALLYCAD // 3-BALL RUNOUT SCHEMATIC ("3" WIN)</text>
+          <text x="560" y="79" fill="#8b949e" font-family="monospace" font-size="12" text-anchor="middle" letter-spacing="1.5">SHOT 1: ONE BALL DOWN ON BREAK  |  8x4 DIAMOND GRID (100" x 50" SCALE)</text>
+          <rect x="122" y="102" width="876" height="476" rx="14" fill="#161b22" stroke="#484f58" stroke-width="2"/>
+          <rect x="152" y="132" width="816" height="416" fill="#0b1922" stroke="#30363d" stroke-width="1.5"/>
+          <rect x="160" y="140" width="800" height="400" fill="#0d212d"/>
+          <rect x="160" y="140" width="800" height="400" fill="url(#majorGridBill)"/>
+          <rect x="160" y="140" width="800" height="400" fill="none" stroke="#2ea043" stroke-width="2"/>
+          <line x1="560" y1="140" x2="560" y2="540" stroke="#264052" stroke-width="1" stroke-dasharray="6,6"/>
+          <line x1="160" y1="340" x2="960" y2="340" stroke="#264052" stroke-width="1" stroke-dasharray="6,6"/>
+          <circle cx="360" cy="340" r="3" fill="none" stroke="#3fb950" stroke-width="1.2"/>
+          <circle cx="760" cy="340" r="3" fill="none" stroke="#3fb950" stroke-width="1.2"/>
+          <g fill="#8b949e">
+            <polygon points="260,117 265,122 260,127 255,122"/><polygon points="360,117 365,122 360,127 355,122"/>
+            <polygon points="460,117 465,122 460,127 455,122"/><polygon points="660,117 665,122 660,127 655,122"/>
+            <polygon points="760,117 765,122 760,127 755,122"/><polygon points="860,117 865,122 860,127 855,122"/>
+            <polygon points="260,553 265,558 260,563 255,558"/><polygon points="360,553 365,558 360,563 355,558"/>
+            <polygon points="460,553 465,558 460,563 455,558"/><polygon points="660,553 665,558 660,563 655,558"/>
+            <polygon points="760,553 765,558 760,563 755,558"/><polygon points="860,553 865,558 860,563 855,558"/>
+            <polygon points="137,240 142,245 137,250 132,245"/><polygon points="137,340 142,345 137,350 132,345"/>
+            <polygon points="137,440 142,445 137,450 132,445"/><polygon points="983,240 988,245 983,250 978,245"/>
+            <polygon points="983,340 988,345 983,350 978,345"/><polygon points="983,440 988,445 983,450 978,445"/>
+          </g>
+          <g fill="#010409" stroke="#484f58" stroke-width="2">
+            <circle cx="156" cy="136" r="22"/><circle cx="560" cy="132" r="20"/><circle cx="964" cy="136" r="22"/>
+            <circle cx="156" cy="544" r="22"/><circle cx="560" cy="548" r="20"/><circle cx="964" cy="544" r="22"/>
+          </g>
+          <line x1="660" y1="330" x2="735" y2="232" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arrowCueBill)"/>
+          <line x1="760" y1="210" x2="940" y2="154" stroke="#facc15" stroke-width="2.5" stroke-dasharray="7,4" marker-end="url(#arrowObj1Bill)"/>
+          <polyline points="742,222 685,142 538,370" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-dasharray="5,4" marker-end="url(#arrowCueBill)"/>
+          <line x1="530" y1="385" x2="516" y2="344" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arrowCueBill)"/>
+          <line x1="510" y1="320" x2="556" y2="160" stroke="#f87171" stroke-width="2.5" stroke-dasharray="7,4" marker-end="url(#arrowObj2Bill)"/>
+          <circle cx="742" cy="222" r="13" fill="none" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="3,2"/>
+          <circle cx="660" cy="330" r="14" fill="#f0f6fc" stroke="#38bdf8" stroke-width="2.5"/>
+          <text x="660" y="334" fill="#0d1117" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle">CB1</text>
+          <text x="660" y="362" fill="#79c0ff" font-family="monospace" font-size="12" font-weight="bold" text-anchor="middle">CUE BALL 1</text>
+          <circle cx="760" cy="210" r="14" fill="#facc15" stroke="#ffffff" stroke-width="1.5"/>
+          <text x="760" y="214" fill="#0d1117" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle">OB1</text>
+          <text x="830" y="242" fill="#facc15" font-family="monospace" font-size="12" font-weight="bold" text-anchor="middle">OBJECT BALL 1</text>
+          <circle cx="530" cy="385" r="14" fill="#f0f6fc" stroke="#38bdf8" stroke-width="2.5"/>
+          <text x="530" y="389" fill="#0d1117" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle">CB2</text>
+          <text x="535" y="418" fill="#79c0ff" font-family="monospace" font-size="12" font-weight="bold" text-anchor="middle">CUE BALL 2</text>
+          <circle cx="510" cy="320" r="14" fill="#f87171" stroke="#ffffff" stroke-width="1.5"/>
+          <text x="510" y="324" fill="#0d1117" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle">OB2</text>
+          <text x="415" y="324" fill="#ffa198" font-family="monospace" font-size="12" font-weight="bold" text-anchor="middle">OBJECT BALL 2</text>
+          <circle cx="685" cy="142" r="4" fill="#38bdf8"/>
+          <text x="685" y="128" fill="#79c0ff" font-family="monospace" font-size="10" text-anchor="middle">1-RAIL LEAVE</text>
+          <line x1="122" y1="602" x2="998" y2="602" stroke="#30363d" stroke-width="1"/>
+          <text x="140" y="628" fill="#3fb950" font-family="monospace" font-size="14" font-weight="bold">RESULT: MY "3" 3-BALL WIN</text>
+          <text x="980" y="628" fill="#8b949e" font-family="monospace" font-size="12" text-anchor="end">SHOT 1: BREAK (1 DOWN)  |  SHOT 2: CB1-&gt;OB1 (TR CORNER)  |  SHOT 3: CB2-&gt;OB2 (TOP SIDE)</text>
+        </svg>
+      </div>
+
+      <div id="view-carol" class="hidden">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 680" width="1120" height="680">
+          <defs>
+            <pattern id="minorGridCarol" width="25" height="25" patternUnits="userSpaceOnUse">
+              <path d="M 25 0 L 0 0 0 25" fill="none" stroke="#16202a" stroke-width="0.75"/>
+            </pattern>
+            <pattern id="majorGridCarol" width="100" height="100" patternUnits="userSpaceOnUse">
+              <rect width="100" height="100" fill="url(#minorGridCarol)"/>
+              <path d="M 100 0 L 0 0 0 100" fill="none" stroke="#1f3142" stroke-width="1.25"/>
+            </pattern>
+            <marker id="arrowCueCarol" markerWidth="10" markerHeight="10" refX="8" refY="3.5" orient="auto">
+              <polygon points="0 0, 9 3.5, 0 7" fill="#38bdf8"/>
+            </marker>
+            <marker id="arrowObj1Carol" markerWidth="10" markerHeight="10" refX="8" refY="3.5" orient="auto">
+              <polygon points="0 0, 9 3.5, 0 7" fill="#facc15"/>
+            </marker>
+            <marker id="arrowObj2Carol" markerWidth="10" markerHeight="10" refX="8" refY="3.5" orient="auto">
+              <polygon points="0 0, 9 3.5, 0 7" fill="#f87171"/>
+            </marker>
+          </defs>
+          <rect x="0" y="0" width="1120" height="680" fill="#0d1117"/>
+          <rect x="16" y="16" width="1088" height="648" fill="none" stroke="#30363d" stroke-width="1.5"/>
+          <rect x="22" y="22" width="1076" height="636" fill="none" stroke="#21262d" stroke-width="1"/>
+          <text x="560" y="58" fill="#e6edf3" font-family="monospace" font-size="20" font-weight="bold" text-anchor="middle" letter-spacing="2">WALLYCAD // CAROL'S "3" 3-BALL HOOK SCHEMATIC</text>
+          <text x="560" y="79" fill="#8b949e" font-family="monospace" font-size="12" text-anchor="middle" letter-spacing="1.5">SHOT 1: ONE BALL DOWN ON BREAK  |  8x4 DIAMOND GRID (100" x 50" SCALE)</text>
+          <rect x="122" y="102" width="876" height="476" rx="14" fill="#161b22" stroke="#484f58" stroke-width="2"/>
+          <rect x="152" y="132" width="816" height="416" fill="#0b1922" stroke="#30363d" stroke-width="1.5"/>
+          <rect x="160" y="140" width="800" height="400" fill="#0d212d"/>
+          <rect x="160" y="140" width="800" height="400" fill="url(#majorGridCarol)"/>
+          <rect x="160" y="140" width="800" height="400" fill="none" stroke="#2ea043" stroke-width="2"/>
+          <line x1="560" y1="140" x2="560" y2="540" stroke="#264052" stroke-width="1" stroke-dasharray="6,6"/>
+          <line x1="160" y1="340" x2="960" y2="340" stroke="#264052" stroke-width="1" stroke-dasharray="6,6"/>
+          <circle cx="360" cy="340" r="3" fill="none" stroke="#3fb950" stroke-width="1.2"/>
+          <circle cx="760" cy="340" r="3" fill="none" stroke="#3fb950" stroke-width="1.2"/>
+          <g fill="#8b949e">
+            <polygon points="260,117 265,122 260,127 255,122"/><polygon points="360,117 365,122 360,127 355,122"/>
+            <polygon points="460,117 465,122 460,127 455,122"/><polygon points="660,117 665,122 660,127 655,122"/>
+            <polygon points="760,117 765,122 760,127 755,122"/><polygon points="860,117 865,122 860,127 855,122"/>
+            <polygon points="260,553 265,558 260,563 255,558"/><polygon points="360,553 365,558 360,563 355,558"/>
+            <polygon points="460,553 465,558 460,563 455,558"/><polygon points="660,553 665,558 660,563 655,558"/>
+            <polygon points="760,553 765,558 760,563 755,558"/><polygon points="860,553 865,558 860,563 855,558"/>
+            <polygon points="137,240 142,245 137,250 132,245"/><polygon points="137,340 142,345 137,350 132,345"/>
+            <polygon points="137,440 142,445 137,450 132,445"/><polygon points="983,240 988,245 983,250 978,245"/>
+            <polygon points="983,340 988,345 983,350 978,345"/><polygon points="983,440 988,445 983,450 978,445"/>
+          </g>
+          <g fill="#010409" stroke="#484f58" stroke-width="2">
+            <circle cx="156" cy="136" r="22"/><circle cx="560" cy="132" r="20"/><circle cx="964" cy="136" r="22"/>
+            <circle cx="156" cy="544" r="22"/><circle cx="560" cy="548" r="20"/><circle cx="964" cy="544" r="22"/>
+          </g>
+          <line x1="420" y1="410" x2="748" y2="377" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arrowCueCarol)"/>
+          <line x1="786" y1="392" x2="942" y2="522" stroke="#facc15" stroke-width="2.5" stroke-dasharray="7,4" marker-end="url(#arrowObj1Carol)"/>
+          <line x1="762" y1="376" x2="886" y2="238" stroke="#38bdf8" stroke-width="2.2" stroke-dasharray="5,4" marker-end="url(#arrowCueCarol)"/>
+          <line x1="895" y1="225" x2="910" y2="274" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arrowCueCarol)"/>
+          <line x1="915" y1="290" x2="956" y2="516" stroke="#f87171" stroke-width="2.5" stroke-dasharray="7,4" marker-end="url(#arrowObj2Carol)"/>
+          <circle cx="762" cy="376" r="13" fill="none" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="3,2"/>
+          <circle cx="420" cy="410" r="14" fill="#f0f6fc" stroke="#38bdf8" stroke-width="2.5"/>
+          <text x="420" y="414" fill="#0d1117" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle">CB1</text>
+          <text x="420" y="382" fill="#79c0ff" font-family="monospace" font-size="12" font-weight="bold" text-anchor="middle">CUE BALL 1</text>
+          <circle cx="786" cy="392" r="14" fill="#facc15" stroke="#ffffff" stroke-width="1.5"/>
+          <text x="786" y="396" fill="#0d1117" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle">OB1</text>
+          <text x="770" y="426" fill="#facc15" font-family="monospace" font-size="12" font-weight="bold" text-anchor="middle">OBJECT BALL 1</text>
+          <circle cx="895" cy="225" r="14" fill="#f0f6fc" stroke="#38bdf8" stroke-width="2.5"/>
+          <text x="895" y="229" fill="#0d1117" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle">CB2</text>
+          <text x="895" y="198" fill="#79c0ff" font-family="monospace" font-size="12" font-weight="bold" text-anchor="middle">CUE BALL 2</text>
+          <circle cx="915" cy="290" r="14" fill="#f87171" stroke="#ffffff" stroke-width="1.5"/>
+          <text x="915" y="294" fill="#0d1117" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle">OB2</text>
+          <text x="832" y="294" fill="#ffa198" font-family="monospace" font-size="12" font-weight="bold" text-anchor="middle">OBJECT BALL 2</text>
+          <line x1="122" y1="602" x2="998" y2="602" stroke="#30363d" stroke-width="1"/>
+          <text x="140" y="628" fill="#facc15" font-family="monospace" font-size="14" font-weight="bold">RESULT: CAROL'S "3" (3-BALL HOOK)</text>
+          <text x="980" y="628" fill="#8b949e" font-family="monospace" font-size="12" text-anchor="end">SHOT 1: BREAK (1 DOWN)  |  SHOT 2: CB1-&gt;OB1 (BR CORNER)  |  SHOT 3: CB2-&gt;OB2 (BR CORNER)</text>
+        </svg>
+      </div>
+
+      <div id="view-comp" class="hidden">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 580" width="1440" height="580">
+          <defs>
+            <pattern id="gridComp" width="75" height="75" patternUnits="userSpaceOnUse">
+              <path d="M 75 0 L 0 0 0 75" fill="none" stroke="#1f3142" stroke-width="1"/>
+            </pattern>
+            <marker id="cCue" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+              <polygon points="0 0, 8 3, 0 6" fill="#38bdf8"/>
+            </marker>
+            <marker id="cObj1" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+              <polygon points="0 0, 8 3, 0 6" fill="#facc15"/>
+            </marker>
+            <marker id="cObj2" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+              <polygon points="0 0, 8 3, 0 6" fill="#f87171"/>
+            </marker>
+          </defs>
+          <rect x="0" y="0" width="1440" height="580" fill="#0d1117"/>
+          <text x="720" y="44" fill="#e6edf3" font-family="monospace" font-size="20" font-weight="bold" text-anchor="middle" letter-spacing="2">WALLYCAD // 3-BALL COMPARISON: BILL'S "3" vs. CAROL'S "3" HOOK</text>
+          <text x="720" y="66" fill="#8b949e" font-family="monospace" font-size="12" text-anchor="middle" letter-spacing="1.2">AMERICAN LEGION POST 40  |  BOTH RACKS: 1 BALL DOWN ON BREAK + 2 SHOTS</text>
+          <text x="380" y="102" fill="#3fb950" font-family="monospace" font-size="15" font-weight="bold" text-anchor="middle">RACK A // BILL'S "3" (1-RAIL CENTER LEAVE)</text>
+          <rect x="52" y="112" width="656" height="356" rx="10" fill="#161b22" stroke="#484f58" stroke-width="1.5"/>
+          <rect x="80" y="140" width="600" height="300" fill="#0d212d"/>
+          <rect x="80" y="140" width="600" height="300" fill="url(#gridComp)"/>
+          <rect x="80" y="140" width="600" height="300" fill="none" stroke="#2ea043" stroke-width="1.8"/>
+          <line x1="380" y1="140" x2="380" y2="440" stroke="#264052" stroke-width="1" stroke-dasharray="4,4"/>
+          <line x1="80" y1="290" x2="680" y2="290" stroke="#264052" stroke-width="1" stroke-dasharray="4,4"/>
+          <g fill="#010409" stroke="#484f58" stroke-width="1.5">
+            <circle cx="78" cy="138" r="16"/><circle cx="380" cy="135" r="15"/><circle cx="682" cy="138" r="16"/>
+            <circle cx="78" cy="442" r="16"/><circle cx="380" cy="445" r="15"/><circle cx="682" cy="442" r="16"/>
+          </g>
+          <line x1="455" y1="282.5" x2="511" y2="208" stroke="#38bdf8" stroke-width="2" marker-end="url(#cCue)"/>
+          <line x1="530" y1="192.5" x2="665" y2="150" stroke="#facc15" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#cObj1)"/>
+          <polyline points="516.5,201.5 473.75,141.5 363.5,312.5" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="4,3" marker-end="url(#cCue)"/>
+          <line x1="357.5" y1="323.75" x2="347" y2="293" stroke="#38bdf8" stroke-width="2" marker-end="url(#cCue)"/>
+          <line x1="342.5" y1="275" x2="377" y2="155" stroke="#f87171" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#cObj2)"/>
+          <circle cx="455" cy="282.5" r="11" fill="#f0f6fc" stroke="#38bdf8" stroke-width="2"/>
+          <text x="455" y="286" fill="#0d1117" font-family="sans-serif" font-size="8" font-weight="bold" text-anchor="middle">CB1</text>
+          <circle cx="530" cy="192.5" r="11" fill="#facc15" stroke="#fff" stroke-width="1.2"/>
+          <text x="530" y="196" fill="#0d1117" font-family="sans-serif" font-size="8" font-weight="bold" text-anchor="middle">OB1</text>
+          <circle cx="357.5" cy="323.75" r="11" fill="#f0f6fc" stroke="#38bdf8" stroke-width="2"/>
+          <text x="357.5" y="327.25" fill="#0d1117" font-family="sans-serif" font-size="8" font-weight="bold" text-anchor="middle">CB2</text>
+          <circle cx="342.5" cy="275" r="11" fill="#f87171" stroke="#fff" stroke-width="1.2"/>
+          <text x="342.5" y="278.5" fill="#0d1117" font-family="sans-serif" font-size="8" font-weight="bold" text-anchor="middle">OB2</text>
+          <text x="380" y="502" fill="#e6edf3" font-family="monospace" font-size="12" text-anchor="middle">Shot 2: Cut OB1 to TR Corner + 1-Rail Off Top Cushion</text>
+          <text x="380" y="522" fill="#8b949e" font-family="monospace" font-size="11" text-anchor="middle">Shot 3: Cut OB2 Straight Into Top Side Pocket</text>
+          <text x="1060" y="102" fill="#facc15" font-family="monospace" font-size="15" font-weight="bold" text-anchor="middle">RACK B // CAROL'S "3" HOOK (SAME-POCKET DOUBLE)</text>
+          <rect x="732" y="112" width="656" height="356" rx="10" fill="#161b22" stroke="#484f58" stroke-width="1.5"/>
+          <rect x="760" y="140" width="600" height="300" fill="#0d212d"/>
+          <rect x="760" y="140" width="600" height="300" fill="url(#gridComp)"/>
+          <rect x="760" y="140" width="600" height="300" fill="none" stroke="#2ea043" stroke-width="1.8"/>
+          <line x1="1060" y1="140" x2="1060" y2="440" stroke="#264052" stroke-width="1" stroke-dasharray="4,4"/>
+          <line x1="760" y1="290" x2="1360" y2="290" stroke="#264052" stroke-width="1" stroke-dasharray="4,4"/>
+          <g fill="#010409" stroke="#484f58" stroke-width="1.5">
+            <circle cx="758" cy="138" r="16"/><circle cx="1060" cy="135" r="15"/><circle cx="1362" cy="138" r="16"/>
+            <circle cx="758" cy="442" r="16"/><circle cx="1060" cy="445" r="15"/><circle cx="1362" cy="442" r="16"/>
+          </g>
+          <line x1="955" y1="342.5" x2="1201" y2="318" stroke="#38bdf8" stroke-width="2" marker-end="url(#cCue)"/>
+          <line x1="1229.5" y1="329" x2="1346" y2="426" stroke="#facc15" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#cObj1)"/>
+          <line x1="1211.5" y1="317" x2="1304.5" y2="213.5" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="4,3" marker-end="url(#cCue)"/>
+          <line x1="1311.25" y1="203.75" x2="1322.5" y2="240.5" stroke="#38bdf8" stroke-width="2" marker-end="url(#cCue)"/>
+          <line x1="1326.25" y1="252.5" x2="1357" y2="422" stroke="#f87171" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#cObj2)"/>
+          <circle cx="955" cy="342.5" r="11" fill="#f0f6fc" stroke="#38bdf8" stroke-width="2"/>
+          <text x="955" y="346" fill="#0d1117" font-family="sans-serif" font-size="8" font-weight="bold" text-anchor="middle">CB1</text>
+          <circle cx="1229.5" cy="329" r="11" fill="#facc15" stroke="#fff" stroke-width="1.2"/>
+          <text x="1229.5" y="332.5" fill="#0d1117" font-family="sans-serif" font-size="8" font-weight="bold" text-anchor="middle">OB1</text>
+          <circle cx="1311.25" cy="203.75" r="11" fill="#f0f6fc" stroke="#38bdf8" stroke-width="2"/>
+          <text x="1311.25" y="207.25" fill="#0d1117" font-family="sans-serif" font-size="8" font-weight="bold" text-anchor="middle">CB2</text>
+          <circle cx="1326.25" cy="252.5" r="11" fill="#f87171" stroke="#fff" stroke-width="1.2"/>
+          <text x="1326.25" y="256" fill="#0d1117" font-family="sans-serif" font-size="8" font-weight="bold" text-anchor="middle">OB2</text>
+          <text x="1060" y="502" fill="#e6edf3" font-family="monospace" font-size="12" text-anchor="middle">Shot 2: Cut OB1 to BR Corner + Follow Up to TR Rail</text>
+          <text x="1060" y="522" fill="#8b949e" font-family="monospace" font-size="11" text-anchor="middle">Shot 3: Cut OB2 Down End Rail Into Same BR Corner</text>
+        </svg>
+      </div>
+    </div>
+
+    <footer>
+      <span>BTLSP // WALLYCAD PARAMETRIC GEOMETRY</span>
+      <span>BARSTOW BILL TONNESEN &bull; LAST KNOWN ADDRESS</span>
+    </footer>
+  </div>
+
+  <script>
+    function showView(id) {
+      ['bill', 'carol', 'comp'].forEach(v => {
+        document.getElementById('view-' + v).classList.toggle('hidden', v !== id);
+        document.getElementById('btn-' + v).classList.toggle('active', v === id);
+      });
+    }
+  </script>
+</body>
+</html>
