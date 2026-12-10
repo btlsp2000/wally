@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>WallyCAD | Master TODO Terminal v1.0.18</title>
+<title>WallyCAD | Master TODO Terminal v1.0.17</title>
 <style>
   :root {
     --cad-black: #121212;
@@ -65,18 +65,6 @@
     margin: 0 0 14px 0;
     font-size: 0.85rem;
     color: var(--cad-muted);
-  }
-  .budget-strip {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 8px;
-    background: var(--cad-black);
-    color: var(--cad-accent);
-    padding: 8px 12px;
-    margin-bottom: 12px;
-    font-size: 0.82rem;
-    font-weight: bold;
   }
   .progress-wrap {
     display: flex;
@@ -325,17 +313,12 @@
 <body>
 <div class="sheet">
   <div class="top-bar">
-    <span class="cli-badge">[WALLYCAD TODO ENGINE // v1.0.18]</span>
-    <span class="meta-block">DWN: BEI | LOC: LAS VEGAS | PAYDAY: 2026.11.30</span>
+    <span class="cli-badge">[WALLYCAD TODO ENGINE // v1.0.17]</span>
+    <span class="meta-block">DWN: BEI | LOC: LAS VEGAS | FORMAT: .WALLY / SDJ</span>
   </div>
 
-  <h1>MASTER TODO &amp; PAYDAY ZERO-SUM LEDGER</h1>
-  <p class="subtitle">Offline-capable task &amp; budget checklist with localStorage persistence &amp; Space-Delimited JSON (.wally) I/O</p>
-
-  <div class="budget-strip">
-    <span>2026.11.30 FIXED ITEMS: RENT $875 + RESERVE $100 + RTC 30-DAY $32.50 + CRICKET $67 = $1,074.50</span>
-    <span>VARIABLE: LOANS (ADV AMER / ONPOINT) · CUE · PANTRY · SUBS · "2-WEEK" · PHONE PAYOFF</span>
-  </div>
+  <h1>MASTER TODO &amp; FIELD DISPATCH</h1>
+  <p class="subtitle">Offline-capable task checklist with localStorage persistence &amp; Space-Delimited JSON (.wally) I/O</p>
 
   <div class="progress-wrap">
     <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
@@ -357,7 +340,7 @@
       <span>DATA PROTOCOL // PASTE OR EXPORT .WALLY SDJ STREAM</span>
       <span>SYNTAX: [TODO] SECTOR "TITLE" "NOTE" P:1 S:0</span>
     </div>
-    <textarea id="sdjTextarea" class="sdj-box" spellcheck="false" placeholder='[TODO] PAYDAY "Rent" "875 — Carson Suites Apt 219" P:1 S:0'></textarea>
+    <textarea id="sdjTextarea" class="sdj-box" spellcheck="false" placeholder='[TODO] LOCAL "Cricket" "Handle phone bill / account check-in" P:1 S:0'></textarea>
     <div class="sdj-actions">
       <button id="exportMultiBtn">[GENERATE MULTI-LINE .WALLY]</button>
       <button id="export1dBtn">[GENERATE 1D STREAM]</button>
@@ -374,7 +357,7 @@
       <span class="cat-count">LOCALSTORAGE</span>
     </div>
     <div style="padding: 10px 12px;">
-      <textarea id="scratchpad" class="scratchpad" placeholder="Zero-sum payday math, phone payoff amount, confirmation numbers, or field notes..."></textarea>
+      <textarea id="scratchpad" class="scratchpad" placeholder="Confirmation numbers, RTC bus routes, cue shaft specs, or quick field notes..."></textarea>
     </div>
   </section>
 
@@ -387,29 +370,10 @@
 <div class="toast" id="toast">COPIED TO CLIPBOARD</div>
 
 <script>
-const STORAGE_KEY = 'wally_master_todo_v2';
-const NOTES_KEY = 'wally_master_todo_notes_v2';
+const STORAGE_KEY = 'wally_master_todo_v1';
+const NOTES_KEY = 'wally_master_todo_notes_v1';
 
 const DEFAULT_DATA = [
-  {
-    id: 'PAYDAY',
-    title: '0. PAYDAY (TODO) — 2026.11.30 ZERO-SUM PLAN & BUDGET',
-    items: [
-      { id: 'pd_rent', title: 'Rent — $875', note: 'Carson Suites Apt 219 monthly rent allocation (2026.11.30)', priority: true, done: false },
-      { id: 'pd_reserve', title: 'Reserve — $100', note: 'Cash reserve allocation', priority: true, done: false },
-      { id: 'pd_loans', title: 'Loans → Adv Amer & OnPoint', note: 'Allocate payments for Advance America (Adv Amer) and OnPoint Community Credit Union', priority: true, done: false },
-      { id: 'pd_cue', title: 'Cue', note: 'Playing cue budget allocation (17–18 oz McDermott / shaft setup)', priority: false, done: false },
-      { id: 'pd_pantry', title: 'Pantry', note: 'Groceries & lower-carb meal supplies restock', priority: true, done: false },
-      { id: 'pd_subs', title: 'Subscriptions', note: 'Audit & cover monthly recurring digital/service subscriptions', priority: false, done: false },
-      { id: 'pd_2week', title: '"2-Week"', note: '14-day touring facilitator setup allocation (/wrightwood#2-WEEK)', priority: false, done: false },
-      { id: 'pd_rtc', title: 'RTC 30-Day — $32.50', note: 'Renew Las Vegas RTC 30-day transit pass ($32.50)', priority: true, done: false },
-      { id: 'pd_cricket', title: 'Cricket — $67', note: 'Pay Cricket Wireless monthly phone service ($67)', priority: true, done: false },
-      { id: 'pd_phone', title: 'Phone (Payoff = ___)', note: 'Verify remaining phone balance / payoff figure', priority: false, done: false },
-      { id: 'pd_todo', title: 'TODO', note: 'Finalize zero-sum budget balance & reconcile remaining items', priority: true, done: false },
-      { id: 'pd_charade', title: 'Charade', note: 'Charade: A Golden Triangle Tale — check listing / publishing status', priority: false, done: false },
-      { id: 'pd_rpinn', title: 'RP Inn', note: 'River Park Inn (Klamath Falls) — check reservation / account item', priority: false, done: false }
-    ]
-  },
   {
     id: 'LOCAL',
     title: '1. IMMEDIATE ERRANDS & LOCAL STOPS (LAS VEGAS / HENDERSON)',
@@ -475,8 +439,10 @@ function showToast(msg) {
   setTimeout(() => t.classList.remove('show'), 2200);
 }
 
+// RegEx Gatekeeper matching WallyCAD v1.0.17 input protocol
 function sanitizeSdj(raw) {
-  return raw.replace(/[\r\n]+/g, ' ').replace(/\s{2,}/g, ' ').trim();
+  return raw.replace(/[
+	]+/g, ' ').replace(/\s{2,}/g, ' ').trim();
 }
 
 function serializeWally(oneDimensional = false) {
@@ -490,7 +456,8 @@ function serializeWally(oneDimensional = false) {
       records.push(`[TODO] ${cat.id} "${safeTitle}" "${safeNote}" P:${p} S:${s}`);
     });
   });
-  return oneDimensional ? records.join(' ') : records.join('\n');
+  return oneDimensional ? records.join(' ') : records.join('
+');
 }
 
 function parseWallyStream(rawInput) {
@@ -498,7 +465,6 @@ function parseWallyStream(rawInput) {
   const regex = /\[TODO\]\s+([A-Z0-9_-]+)\s+"([^"]*)"\s+"([^"]*)"\s+P:([01])\s+S:([01])/gi;
   let match;
   const parsedMap = {
-    PAYDAY: [],
     LOCAL: [],
     WALLY: [],
     TRAVEL: []
@@ -529,7 +495,6 @@ function parseWallyStream(rawInput) {
   }
 
   const sectorTitles = {
-    PAYDAY: '0. PAYDAY (TODO) — 2026.11.30 ZERO-SUM PLAN & BUDGET',
     LOCAL: '1. IMMEDIATE ERRANDS & LOCAL STOPS (LAS VEGAS / HENDERSON)',
     WALLY: '2. CORE PROJECTS & INCOME (WALLYCAD, PUBLISHING & WORK)',
     TRAVEL: '3. TRAVEL, RECONNAISSANCE & REGIONAL NODES'
