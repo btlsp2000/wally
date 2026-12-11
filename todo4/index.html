@@ -4,32 +4,738 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Master TODO Checklist — Bill Tonnesen</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter & JetBrains Mono for technical precision -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      darkMode: 'media',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          },
-        },
-      },
-    };
-  </script>
   <style>
-    /* Custom tactile checkbox styling and smooth transitions */
+    /* ==========================================================================
+       1. CSS Custom Properties & Light/Dark Theme Tokens (Zero-Dependency)
+       ========================================================================== */
+    :root {
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-subtle: rgba(248, 250, 252, 0.85);
+      --bg-input: #ffffff;
+      --bg-notes: #f8fafc;
+      --bg-tabs: rgba(226, 232, 240, 0.8);
+      --bg-tab-active: #ffffff;
+      --bg-hover: #f8fafc;
+      --bg-completed-row: rgba(248, 250, 252, 0.55);
+      --bg-track: #e2e8f0;
+      --bg-badge-neutral: rgba(226, 232, 240, 0.8);
+
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --text-completed: #94a3b8;
+
+      --border-card: #e2e8f0;
+      --border-subtle: #f1f5f9;
+      --border-input: #cbd5e1;
+
+      --sky-bg: #e0f2fe;
+      --sky-text: #075985;
+      --sky-border: #bae6fd;
+      --sky-btn: #0284c7;
+      --sky-btn-hover: #0369a1;
+      --sky-bar: #0284c7;
+
+      --emerald-bg: #d1fae5;
+      --emerald-text: #065f46;
+      --emerald-bar: #059669;
+      --emerald-btn: #059669;
+      --emerald-btn-hover: #047857;
+
+      --amber-bg: #fffbeb;
+      --amber-bg-header: rgba(254, 243, 199, 0.45);
+      --amber-text: #78350f;
+      --amber-border: #fcd34d;
+      --amber-badge-bg: #fde68a;
+      --amber-badge-text: #451a03;
+      --amber-hover: #fef3c7;
+      --amber-icon: #d97706;
+      --amber-bar: #f59e0b;
+
+      --rose-bg: #fff1f2;
+      --rose-text: #be123c;
+      --rose-border: #fecdd3;
+      --rose-hover: #ffe4e6;
+      --rose-btn: #e11d48;
+      --rose-btn-hover: #be123c;
+
+      --btn-dark-bg: #0f172a;
+      --btn-dark-hover: #1e293b;
+      --btn-secondary-bg: #f1f5f9;
+      --btn-secondary-hover: #e2e8f0;
+      --btn-secondary-border: #cbd5e1;
+      --btn-add-bg: #1e293b;
+      --btn-add-hover: #334155;
+
+      --shadow-xs: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
+      --shadow-sm: 0 1px 3px 0 rgba(15, 23, 42, 0.07), 0 1px 2px -1px rgba(15, 23, 42, 0.05);
+      --shadow-lg: 0 10px 15px -3px rgba(15, 23, 42, 0.12), 0 4px 6px -4px rgba(15, 23, 42, 0.08);
+      --shadow-2xl: 0 25px 50px -12px rgba(15, 23, 42, 0.35);
+
+      --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-page: #020617;
+        --bg-card: #0f172a;
+        --bg-subtle: rgba(15, 23, 42, 0.85);
+        --bg-input: #0f172a;
+        --bg-notes: rgba(2, 6, 23, 0.65);
+        --bg-tabs: #0f172a;
+        --bg-tab-active: #1e293b;
+        --bg-hover: rgba(30, 41, 59, 0.45);
+        --bg-completed-row: rgba(2, 6, 23, 0.35);
+        --bg-track: #1e293b;
+        --bg-badge-neutral: #1e293b;
+
+        --text-primary: #f8fafc;
+        --text-secondary: #cbd5e1;
+        --text-muted: #94a3b8;
+        --text-completed: #64748b;
+
+        --border-card: #1e293b;
+        --border-subtle: #1e293b;
+        --border-input: #334155;
+
+        --sky-bg: #082f49;
+        --sky-text: #7dd3fc;
+        --sky-border: #075985;
+        --sky-btn: #38bdf8;
+        --sky-btn-hover: #7dd3fc;
+        --sky-bar: #0ea5e9;
+
+        --emerald-bg: #022c22;
+        --emerald-text: #6ee7b7;
+        --emerald-bar: #10b981;
+        --emerald-btn: #10b981;
+        --emerald-btn-hover: #34d399;
+
+        --amber-bg: rgba(69, 26, 3, 0.4);
+        --amber-bg-header: rgba(69, 26, 3, 0.35);
+        --amber-text: #fde68a;
+        --amber-border: rgba(146, 64, 14, 0.75);
+        --amber-badge-bg: #78350f;
+        --amber-badge-text: #fde68a;
+        --amber-hover: rgba(120, 53, 15, 0.5);
+        --amber-icon: #fbbf24;
+        --amber-bar: #f59e0b;
+
+        --rose-bg: rgba(76, 5, 25, 0.5);
+        --rose-text: #fda4af;
+        --rose-border: #881337;
+        --rose-hover: rgba(136, 19, 55, 0.55);
+
+        --btn-dark-bg: #1e293b;
+        --btn-dark-hover: #334155;
+        --btn-secondary-bg: #0f172a;
+        --btn-secondary-hover: #1e293b;
+        --btn-secondary-border: #334155;
+        --btn-add-bg: #334155;
+        --btn-add-hover: #475569;
+      }
+    }
+
+    /* ==========================================================================
+       2. Reset & Base Layout
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      line-height: 1.5;
+    }
+
+    ::selection {
+      background-color: #bae6fd;
+      color: #0f172a;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+    }
+
+    .hidden-input {
+      display: none;
+    }
+
+    .container {
+      max-width: 64rem;
+      margin: 0 auto;
+      padding: 1.5rem 1rem;
+    }
+
+    @media (min-width: 640px) {
+      .container {
+        padding: 2.5rem 1.5rem;
+      }
+    }
+
+    /* ==========================================================================
+       3. Header & Progress Dashboard
+       ========================================================================== */
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 1rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-card {
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    @media (min-width: 640px) {
+      .header-card {
+        padding: 1.75rem;
+      }
+    }
+
+    .header-top {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    @media (min-width: 768px) {
+      .header-top {
+        flex-direction: row;
+        align-items: flex-start;
+        justify-content: space-between;
+      }
+    }
+
+    .badge-row {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      margin-bottom: 0.35rem;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.15rem 0.6rem;
+      border-radius: 0.375rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      background-color: var(--sky-bg);
+      color: var(--sky-text);
+      border: 1px solid var(--sky-border);
+    }
+
+    .saved-text {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+    }
+
+    @media (min-width: 640px) {
+      h1 {
+        font-size: 1.875rem;
+      }
+    }
+
+    .subtitle {
+      margin: 0.25rem 0 0 0;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    /* Quick Nav Links under Subtitle */
+    .nav-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+      margin-top: 0.65rem;
+    }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.28rem 0.65rem;
+      border-radius: 0.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      text-decoration: none;
+      color: var(--sky-text);
+      background-color: var(--sky-bg);
+      border: 1px solid var(--sky-border);
+      transition: filter 0.15s ease, transform 0.1s ease;
+    }
+
+    .nav-pill:hover {
+      filter: brightness(0.95);
+      transform: translateY(-1px);
+    }
+
+    .nav-pill svg {
+      width: 0.85rem;
+      height: 0.85rem;
+    }
+
+    /* Toolbar Buttons */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    @media (min-width: 768px) {
+      .toolbar {
+        justify-content: flex-end;
+        max-width: 32rem;
+      }
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.55rem 0.9rem;
+      border-radius: 0.75rem;
+      font-size: 0.825rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.99);
+    }
+
+    .btn svg {
+      width: 1rem;
+      height: 1rem;
+      flex-shrink: 0;
+    }
+
+    .btn-ingest {
+      background-color: var(--emerald-btn);
+      color: #ffffff;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .btn-ingest:hover {
+      background-color: var(--emerald-btn-hover);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .btn-ingest {
+        color: #020617;
+      }
+    }
+
+    .btn-print {
+      background-color: var(--sky-btn);
+      color: #ffffff;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .btn-print:hover {
+      background-color: var(--sky-btn-hover);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .btn-print {
+        color: #020617;
+      }
+    }
+
+    .btn-export {
+      background-color: var(--btn-dark-bg);
+      color: #ffffff;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .btn-export:hover {
+      background-color: var(--btn-dark-hover);
+    }
+
+    .btn-secondary {
+      background-color: var(--btn-secondary-bg);
+      color: var(--text-primary);
+      border-color: var(--btn-secondary-border);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--btn-secondary-hover);
+    }
+
+    .btn-reset {
+      background-color: var(--rose-bg);
+      color: var(--rose-text);
+      border-color: var(--rose-border);
+    }
+
+    .btn-reset:hover {
+      background-color: var(--rose-hover);
+    }
+
+    /* Overall Progress Bar */
+    .progress-section {
+      padding-top: 1.25rem;
+    }
+
+    .progress-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.875rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    .progress-label {
+      color: var(--text-secondary);
+    }
+
+    .progress-stats {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: var(--font-mono);
+    }
+
+    .percent-pill {
+      padding: 0.125rem 0.5rem;
+      border-radius: 0.375rem;
+      font-size: 0.75rem;
+      background-color: var(--emerald-bg);
+      color: var(--emerald-text);
+    }
+
+    .track-lg {
+      width: 100%;
+      height: 0.875rem;
+      background-color: var(--bg-track);
+      border-radius: 9999px;
+      overflow: hidden;
+    }
+
+    .fill-emerald {
+      height: 100%;
+      background-color: var(--emerald-bar);
+      border-radius: 9999px;
+      transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Scratchpad */
+    .notes-section {
+      margin-top: 1.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .notes-label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 0.375rem;
+    }
+
+    .notes-textarea {
+      width: 100%;
+      border-radius: 0.75rem;
+      border: 1px solid var(--border-input);
+      background-color: var(--bg-notes);
+      padding: 0.625rem 0.875rem;
+      font-size: 0.875rem;
+      color: var(--text-primary);
+      resize: vertical;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .notes-textarea::placeholder {
+      color: var(--text-muted);
+    }
+
+    .notes-textarea:focus {
+      outline: none;
+      border-color: var(--sky-bar);
+      box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.25);
+    }
+
+    /* ==========================================================================
+       4. Filter Bar & Priority Toggle
+       ========================================================================== */
+    .controls-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    @media (min-width: 640px) {
+      .controls-bar {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .filter-group {
+      display: inline-flex;
+      padding: 0.25rem;
+      border-radius: 0.75rem;
+      background-color: var(--bg-tabs);
+      border: 1px solid var(--border-card);
+      align-self: flex-start;
+    }
+
+    .filter-tab {
+      padding: 0.45rem 0.95rem;
+      border-radius: 0.5rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-tab:hover {
+      color: var(--text-primary);
+    }
+
+    .filter-tab.active {
+      background-color: var(--bg-tab-active);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .tab-badge {
+      margin-left: 0.25rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      opacity: 0.75;
+    }
+
+    .btn-priority {
+      background-color: var(--amber-bg);
+      color: var(--amber-text);
+      border-color: var(--amber-border);
+    }
+
+    .btn-priority:hover {
+      background-color: var(--amber-hover);
+    }
+
+    .btn-priority.active {
+      background-color: var(--amber-hover);
+      box-shadow: 0 0 0 2px var(--amber-bar);
+    }
+
+    .btn-priority svg {
+      color: var(--amber-icon);
+    }
+
+    /* ==========================================================================
+       5. Category Cards & Tasks
+       ========================================================================== */
+    .categories-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .cat-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 1rem;
+      box-shadow: var(--shadow-xs);
+      overflow: hidden;
+    }
+
+    .cat-card.priority-card {
+      border-color: var(--amber-border);
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.2);
+    }
+
+    .cat-header {
+      padding: 1rem 1.25rem;
+      background-color: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-card);
+    }
+
+    .priority-card .cat-header {
+      background-color: var(--amber-bg-header);
+    }
+
+    .cat-header-top {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    @media (min-width: 640px) {
+      .cat-header-top {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .cat-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .priority-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.125rem 0.5rem;
+      border-radius: 0.375rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background-color: var(--amber-badge-bg);
+      color: var(--amber-badge-text);
+    }
+
+    .cat-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    @media (min-width: 640px) {
+      .cat-title {
+        font-size: 1.125rem;
+      }
+    }
+
+    .cat-stats {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .cat-count {
+      color: var(--text-secondary);
+    }
+
+    .cat-pct {
+      padding: 0.125rem 0.5rem;
+      border-radius: 0.375rem;
+      background-color: var(--bg-badge-neutral);
+      color: var(--text-primary);
+    }
+
+    .track-sm {
+      width: 100%;
+      height: 0.5rem;
+      background-color: var(--bg-track);
+      border-radius: 9999px;
+      overflow: hidden;
+    }
+
+    .fill-sky {
+      height: 100%;
+      background-color: var(--sky-bar);
+      border-radius: 9999px;
+      transition: width 0.3s ease;
+    }
+
+    .fill-amber {
+      height: 100%;
+      background-color: var(--amber-bar);
+      border-radius: 9999px;
+      transition: width 0.3s ease;
+    }
+
+    /* Task List */
+    .task-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .task-list > li + li {
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .empty-row {
+      padding: 1.25rem;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      font-style: italic;
+      text-align: center;
+    }
+
+    .task-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.9rem 1.25rem;
+      transition: background-color 0.15s ease;
+    }
+
+    .task-row:hover {
+      background-color: var(--bg-hover);
+    }
+
+    .task-row.is-completed {
+      background-color: var(--bg-completed-row);
+    }
+
+    .task-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.875rem;
+      cursor: pointer;
+      flex: 1;
+      user-select: none;
+    }
+
+    /* Tactile Custom Checkbox */
     .custom-checkbox {
       appearance: none;
       -webkit-appearance: none;
       width: 1.4rem;
       height: 1.4rem;
+      margin-top: 0.125rem;
       border-radius: 0.45rem;
       border: 2px solid #94a3b8;
       background-color: transparent;
@@ -71,12 +777,407 @@
       transform: scale(1);
     }
 
-    /* Smooth accordion/card elevation */
-    .task-row {
-      transition: background-color 0.15s ease, opacity 0.15s ease;
+    .task-content {
+      flex: 1;
+      min-width: 0;
     }
 
-    /* Clean print stylesheet */
+    .task-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .task-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      transition: color 0.15s ease;
+    }
+
+    @media (min-width: 640px) {
+      .task-title {
+        font-size: 1rem;
+      }
+    }
+
+    .is-completed .task-title {
+      text-decoration: line-through;
+      color: var(--text-completed);
+    }
+
+    .custom-tag {
+      padding: 0.1rem 0.4rem;
+      font-size: 0.65rem;
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-radius: 0.25rem;
+      background-color: var(--sky-bg);
+      color: var(--sky-text);
+    }
+
+    .task-desc {
+      margin: 0.2rem 0 0 0;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      color: var(--text-muted);
+    }
+
+    .is-completed .task-desc {
+      text-decoration: line-through;
+      color: var(--text-completed);
+    }
+
+    .btn-delete {
+      padding: 0.45rem;
+      border-radius: 0.5rem;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .btn-delete:hover {
+      color: var(--rose-text);
+      background-color: var(--rose-bg);
+    }
+
+    .btn-delete svg {
+      width: 1rem;
+      height: 1rem;
+      display: block;
+    }
+
+    /* Add Task Footer Form */
+    .add-footer {
+      padding: 0.875rem 1.25rem;
+      background-color: var(--bg-subtle);
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .add-form {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    @media (min-width: 640px) {
+      .add-form {
+        flex-direction: row;
+      }
+    }
+
+    .form-input, .form-select {
+      border-radius: 0.75rem;
+      border: 1px solid var(--border-input);
+      background-color: var(--bg-input);
+      padding: 0.5rem 0.75rem;
+      font-size: 0.875rem;
+      color: var(--text-primary);
+    }
+
+    .form-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .form-input:focus, .form-select:focus {
+      outline: none;
+      border-color: var(--sky-bar);
+      box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.25);
+    }
+
+    @media (min-width: 640px) {
+      .input-title {
+        width: 34%;
+      }
+      .input-desc {
+        flex: 1;
+      }
+    }
+
+    .btn-add {
+      padding: 0.5rem 1rem;
+      border-radius: 0.75rem;
+      border: none;
+      font-size: 0.875rem;
+      font-weight: 600;
+      background-color: var(--btn-add-bg);
+      color: #ffffff;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-add:hover {
+      background-color: var(--btn-add-hover);
+    }
+
+    /* ==========================================================================
+       6. Footer, Toast & Modals (Confirm + Batch Ingest)
+       ========================================================================== */
+    .site-footer {
+      margin-top: 2.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border-card);
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .site-footer code {
+      font-family: var(--font-mono);
+    }
+
+    .toast-container {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      pointer-events: none;
+      max-width: 24rem;
+      width: calc(100% - 2.5rem);
+    }
+
+    .toast {
+      pointer-events: auto;
+      padding: 0.75rem 1rem;
+      border-radius: 0.75rem;
+      box-shadow: var(--shadow-lg);
+      font-size: 0.875rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      background-color: #0f172a;
+      color: #ffffff;
+      border: 1px solid #334155;
+      transform: translateY(0.5rem);
+      opacity: 0;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .toast.error {
+      background-color: #e11d48;
+      border-color: #be123c;
+    }
+
+    .toast-btn {
+      background: transparent;
+      border: none;
+      color: rgba(255, 255, 255, 0.75);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+    }
+
+    .toast-btn:hover {
+      color: #ffffff;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background-color: rgba(2, 6, 23, 0.65);
+      backdrop-filter: blur(4px);
+      padding: 1rem;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 1rem;
+      box-shadow: var(--shadow-2xl);
+      max-width: 28rem;
+      width: 100%;
+      padding: 1.5rem;
+      margin: auto;
+    }
+
+    .modal-box.modal-wide {
+      max-width: 42rem;
+    }
+
+    .modal-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .modal-msg {
+      margin: 0 0 1rem 0;
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .ingest-syntax-box {
+      background-color: var(--bg-notes);
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.75rem;
+      padding: 0.75rem 0.95rem;
+      margin-bottom: 1rem;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .ingest-syntax-box code {
+      font-family: var(--font-mono);
+      background-color: var(--bg-badge-neutral);
+      padding: 0.1rem 0.35rem;
+      border-radius: 0.25rem;
+      font-size: 0.74rem;
+    }
+
+    .ingest-controls-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-bottom: 0.85rem;
+    }
+
+    @media (min-width: 640px) {
+      .ingest-controls-row {
+        flex-direction: row;
+        align-items: flex-end;
+        justify-content: space-between;
+      }
+    }
+
+    .ingest-field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      flex: 1;
+    }
+
+    .ingest-field-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .ingest-textarea {
+      width: 100%;
+      min-height: 9.5rem;
+      border-radius: 0.75rem;
+      border: 1px solid var(--border-input);
+      background-color: var(--bg-notes);
+      padding: 0.75rem;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.55;
+      color: var(--text-primary);
+      resize: vertical;
+    }
+
+    .ingest-textarea:focus {
+      outline: none;
+      border-color: var(--sky-bar);
+      box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.25);
+    }
+
+    .ingest-preview {
+      margin-top: 0.75rem;
+      padding: 0.65rem 0.85rem;
+      border-radius: 0.75rem;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-card);
+      max-height: 9.5rem;
+      overflow-y: auto;
+      font-size: 0.8rem;
+    }
+
+    .ingest-preview-header {
+      font-weight: 700;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 0.4rem;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .ingest-preview-item {
+      display: flex;
+      align-items: baseline;
+      gap: 0.45rem;
+      padding: 0.2rem 0;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .ingest-preview-item:first-of-type {
+      border-top: none;
+    }
+
+    .preview-cat-pill {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 0.05rem 0.35rem;
+      border-radius: 0.25rem;
+      background-color: var(--sky-bg);
+      color: var(--sky-text);
+      flex-shrink: 0;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.75rem;
+      margin-top: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-modal-cancel {
+      background-color: var(--bg-badge-neutral);
+      color: var(--text-primary);
+    }
+
+    .btn-modal-confirm {
+      background-color: var(--rose-btn);
+      color: #ffffff;
+    }
+
+    .btn-modal-confirm:hover {
+      background-color: var(--rose-btn-hover);
+    }
+
+    /* ==========================================================================
+       7. Clean Print Stylesheet
+       ========================================================================== */
     @media print {
       @page {
         size: letter portrait;
@@ -94,17 +1195,26 @@
       .no-print {
         display: none !important;
       }
-      .print-card {
-        break-inside: avoid;
-        box-shadow: none !important;
-        border: 1px solid #cbd5e1 !important;
-        margin-bottom: 12px !important;
-      }
-      .print-container {
+      .container {
         max-width: 100% !important;
         padding: 0 !important;
       }
-      textarea#session-notes {
+      .header-card,
+      .cat-card {
+        break-inside: avoid;
+        box-shadow: none !important;
+        background: #ffffff !important;
+        border: 1px solid #cbd5e1 !important;
+        margin-bottom: 12px !important;
+      }
+      .cat-header {
+        background: #f8fafc !important;
+        border-bottom: 1px solid #cbd5e1 !important;
+      }
+      .task-row {
+        padding: 6px 12px !important;
+      }
+      .notes-textarea {
         border: 1px solid #cbd5e1 !important;
         background: #ffffff !important;
         color: #0f172a !important;
@@ -112,68 +1222,153 @@
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen font-sans selection:bg-sky-200 dark:selection:bg-sky-800">
+<body>
 
-  <!-- Toast Notification Banner (Replaces alert/confirm) -->
-  <div id="toast-container" class="no-print fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+  <!-- Toast Notification Banner -->
+  <div id="toast-container" class="toast-container no-print"></div>
 
-  <!-- Confirmation Modal (Replaces confirm) -->
-  <div id="confirm-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl max-w-md w-full p-6">
-      <h3 id="modal-title" class="text-lg font-bold text-slate-900 dark:text-white mb-2">Confirm Action</h3>
-      <p id="modal-message" class="text-sm text-slate-600 dark:text-slate-300 mb-6 leading-relaxed"></p>
-      <div class="flex justify-end gap-3">
-        <button id="modal-cancel" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer">
-          Cancel
+  <!-- Confirmation Modal -->
+  <div id="confirm-modal" class="modal-backdrop no-print">
+    <div class="modal-box">
+      <h3 id="modal-title" class="modal-title">Confirm Action</h3>
+      <p id="modal-message" class="modal-msg"></p>
+      <div class="modal-actions">
+        <button id="modal-cancel" class="btn btn-modal-cancel">Cancel</button>
+        <button id="modal-confirm" class="btn btn-modal-confirm">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Batch Ingest Modal -->
+  <div id="ingest-modal" class="modal-backdrop no-print">
+    <div class="modal-box modal-wide">
+      <div class="modal-header-row">
+        <h3 class="modal-title">Batch Ingest TODO Items</h3>
+        <button id="btn-ingest-load-file" class="btn btn-secondary" type="button" title="Load lines from a .txt or .md file">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          Load .txt / .md
         </button>
-        <button id="modal-confirm" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 transition cursor-pointer shadow-sm">
-          Confirm Reset
+      </div>
+      <p class="modal-msg">
+        Paste multiple items below (one per line) to append them in bulk. Supports QuickClick lines, pipe-delimited fields, Markdown checklists, and <code>?add=</code> URL parameters.
+      </p>
+
+      <div class="ingest-syntax-box">
+        <strong>Format Guide:</strong><br />
+        • <code>Title | Optional description</code> &rarr; adds to Default Target Category below<br />
+        • <code>2 | /wheel | Verify DXF export</code> &rarr; routes by category number (<code>1</code>–<code>4</code>)<br />
+        • <code>[x] Done item | Notes</code> or <code>- [ ] Task — Notes</code> &rarr; preserves check state<br />
+        • <strong>URL Shortcut:</strong> Open <code>?add=1|Item|Note;;2|Project|Note</code> to auto-ingest on load
+      </div>
+
+      <div class="ingest-controls-row">
+        <div class="ingest-field-group">
+          <label for="ingest-default-cat" class="ingest-field-label">Default Target Category (when no # prefix is given)</label>
+          <select id="ingest-default-cat" class="form-select"></select>
+        </div>
+        <button id="btn-ingest-sample" type="button" class="btn btn-secondary">Insert Example</button>
+      </div>
+
+      <textarea
+        id="ingest-textarea"
+        class="ingest-textarea"
+        placeholder="RTC 30-Day Pass | Renew at Bonneville Transit Center&#10;2 | WallyCAD /wheel | Test Ferris wheel DXF output&#10;3 | Klamath Falls | Check Amtrak Coast Starlight winter schedule&#10;4 | Step 4: Evening | Review Calculus of Pool proof notes"
+      ></textarea>
+
+      <div class="ingest-preview" id="ingest-preview">
+        <div class="ingest-preview-header">
+          <span>Parsed Preview</span>
+          <span id="ingest-count-badge">0 items ready</span>
+        </div>
+        <div id="ingest-preview-list" style="color: var(--text-muted);">Type or paste lines above to preview parsed tasks...</div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="btn-ingest-cancel" type="button" class="btn btn-modal-cancel">Cancel</button>
+        <button id="btn-ingest-commit" type="button" class="btn btn-ingest">
+          <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          Ingest Items
         </button>
       </div>
     </div>
   </div>
 
+  <!-- Hidden File Inputs for JSON Restore & Text Ingest -->
+  <input type="file" id="file-restore-input" accept=".json,application/json" class="hidden-input" />
+  <input type="file" id="file-ingest-input" accept=".txt,.md,.csv,text/plain,text/markdown" class="hidden-input" />
+
   <!-- Main Container -->
-  <div class="print-container max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+  <div class="container">
 
     <!-- Header & Overall Progress Dashboard -->
-    <header class="print-card bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm p-5 sm:p-7 mb-6">
-      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-5 border-b border-slate-100 dark:border-slate-800">
+    <header class="card header-card">
+      <div class="header-top">
         <div>
-          <div class="flex items-center gap-2.5 mb-1">
-            <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-mono font-semibold bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300 border border-sky-200 dark:border-sky-800">
-              OFFLINE READY • AUTO-SAVED
-            </span>
-            <span id="last-saved-indicator" class="no-print text-xs text-slate-500 dark:text-slate-400 font-mono">
-              Synced locally
-            </span>
+          <div class="badge-row">
+            <span class="status-pill">OFFLINE READY • AUTO-SAVED</span>
+            <span id="last-saved-indicator" class="saved-text no-print">Synced locally</span>
           </div>
-          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-            Master TODO Checklist
-          </h1>
-          <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
-            Bill Tonnesen • Las Vegas Operations, WallyCAD &amp; Regional Recon
-          </p>
+          <h1>Master TODO Checklist</h1>
+          <p class="subtitle">Bill Tonnesen • Las Vegas Operations, WallyCAD &amp; Regional Recon</p>
+          <nav class="nav-pills no-print" aria-label="Quick Navigation">
+            <a href="qc-todo.html" class="nav-pill" title="Open QuickClick TODO Launcher">
+              <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+              QC Launcher
+            </a>
+            <a href="https://wallycad.com/router" target="_blank" rel="noopener" class="nav-pill" title="Open WallyCAD Universal Router">
+              <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+              </svg>
+              WallyCAD Router
+            </a>
+          </nav>
         </div>
 
         <!-- Action Toolbar -->
-        <div class="no-print flex flex-wrap items-center gap-2.5">
-          <button id="btn-print" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-sky-600 text-white hover:bg-sky-700 dark:bg-sky-500 dark:hover:bg-sky-400 dark:text-slate-950 transition shadow-xs cursor-pointer">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <div class="toolbar no-print">
+          <button id="btn-open-ingest" class="btn btn-ingest" title="Paste or load multiple TODO items at once">
+            <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            Batch Ingest
+          </button>
+
+          <button id="btn-print" class="btn btn-print">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2m-2 0H8v4h8v-4z" />
             </svg>
             Print
           </button>
 
-          <button id="btn-export-copy" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 transition shadow-xs cursor-pointer">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+          <button id="btn-export-copy" class="btn btn-export">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
             </svg>
-            Export / Copy Status
+            Copy Text
           </button>
 
-          <button id="btn-reset-all" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-rose-700 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-900 hover:bg-rose-100 dark:hover:bg-rose-900/60 transition cursor-pointer">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <button id="btn-backup-json" class="btn btn-secondary" title="Download JSON backup file">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            Backup JSON
+          </button>
+
+          <button id="btn-restore-json" class="btn btn-secondary" title="Load checklist state from a JSON backup file">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            Restore JSON
+          </button>
+
+          <button id="btn-reset-all" class="btn btn-reset">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
             </svg>
             Reset All
@@ -182,51 +1377,51 @@
       </div>
 
       <!-- Overall Progress Section -->
-      <div class="pt-5">
-        <div class="flex items-center justify-between text-sm font-semibold mb-2">
-          <span class="text-slate-700 dark:text-slate-300">Overall Completion</span>
-          <div class="flex items-center gap-2 font-mono">
-            <span id="overall-counter" class="text-slate-900 dark:text-white">0 / 0</span>
-            <span id="overall-percent" class="px-2 py-0.5 rounded-md text-xs bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">0%</span>
+      <div class="progress-section">
+        <div class="progress-header">
+          <span class="progress-label">Overall Completion</span>
+          <div class="progress-stats">
+            <span id="overall-counter">0 / 0</span>
+            <span id="overall-percent" class="percent-pill">0%</span>
           </div>
         </div>
-        <div class="w-full h-3.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
-          <div id="overall-progress-bar" class="h-full bg-emerald-600 dark:bg-emerald-500 rounded-full transition-all duration-300 ease-out" style="width: 0%"></div>
+        <div class="track-lg">
+          <div id="overall-progress-bar" class="fill-emerald" style="width: 0%"></div>
         </div>
       </div>
 
       <!-- Scratchpad / Quick Session Notes -->
-      <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800">
-        <label for="session-notes" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+      <div class="notes-section">
+        <label for="session-notes" class="notes-label">
           Field Notes &amp; Quick Scratchpad (Auto-Saved)
         </label>
         <textarea
           id="session-notes"
           rows="2"
           placeholder="Jot down transit times, cue specs, phone confirmation numbers, or PDX notes..."
-          class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/60 px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500 transition"
+          class="notes-textarea"
         ></textarea>
       </div>
     </header>
 
     <!-- Filter Controls & Priority Sequence Toggle -->
-    <div class="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+    <div class="controls-bar no-print">
       <!-- Status Filter Tabs -->
-      <div class="inline-flex p-1 rounded-xl bg-slate-200/80 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 self-start" role="tablist">
-        <button data-filter="all" class="filter-tab px-4 py-2 rounded-lg text-sm font-semibold transition cursor-pointer bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs">
-          All <span id="badge-all" class="ml-1 text-xs font-mono opacity-75">0</span>
+      <div class="filter-group" role="tablist">
+        <button data-filter="all" class="filter-tab active">
+          All <span id="badge-all" class="tab-badge">0</span>
         </button>
-        <button data-filter="remaining" class="filter-tab px-4 py-2 rounded-lg text-sm font-semibold transition cursor-pointer text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
-          Remaining <span id="badge-remaining" class="ml-1 text-xs font-mono opacity-75">0</span>
+        <button data-filter="remaining" class="filter-tab">
+          Remaining <span id="badge-remaining" class="tab-badge">0</span>
         </button>
-        <button data-filter="completed" class="filter-tab px-4 py-2 rounded-lg text-sm font-semibold transition cursor-pointer text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
-          Completed <span id="badge-completed" class="ml-1 text-xs font-mono opacity-75">0</span>
+        <button data-filter="completed" class="filter-tab">
+          Completed <span id="badge-completed" class="tab-badge">0</span>
         </button>
       </div>
 
       <!-- Today's Priority Sequence Quick-View Toggle -->
-      <button id="btn-priority-toggle" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold border transition cursor-pointer bg-amber-50 text-amber-900 border-amber-300 hover:bg-amber-100 dark:bg-amber-950/40 dark:text-amber-200 dark:border-amber-800/70 dark:hover:bg-amber-900/50">
-        <svg class="w-4 h-4 text-amber-600 dark:text-amber-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+      <button id="btn-priority-toggle" class="btn btn-priority">
+        <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
         </svg>
         <span id="priority-toggle-label">Today's Priority Sequence: OFF</span>
@@ -234,18 +1429,19 @@
     </div>
 
     <!-- Categories Container -->
-    <main id="categories-container" class="space-y-6"></main>
+    <main id="categories-container" class="categories-stack"></main>
 
     <!-- Footer -->
-    <footer class="no-print mt-10 pt-6 border-t border-slate-200 dark:border-slate-800 text-center text-xs text-slate-500 dark:text-slate-400">
-      Data is stored locally in your browser (<code class="font-mono">localStorage</code>). Works 100% offline.
+    <footer class="site-footer no-print">
+      Data is stored locally in your browser (<code>localStorage</code>). Jump to <a href="qc-todo.html" style="color: inherit; font-weight: 600;">QC Launcher</a> or <a href="https://wallycad.com/router" target="_blank" rel="noopener" style="color: inherit; font-weight: 600;">wallycad.com/router</a>.
     </footer>
   </div>
 
   <script>
     /**
      * Master TODO Checklist Application
-     * Single-file offline-ready task manager with localStorage persistence.
+     * Zero-dependency offline-ready task manager with localStorage persistence,
+     * Batch Ingest parser, URL query-parameter ingest (?add=), and JSON backup/restore.
      */
     (function () {
       const STORAGE_KEY = 'bill_tonnesen_master_todo_v1';
@@ -337,16 +1533,36 @@
       const lastSavedEl = document.getElementById('last-saved-indicator');
       const priorityToggleBtn = document.getElementById('btn-priority-toggle');
       const priorityToggleLabel = document.getElementById('priority-toggle-label');
+      const fileRestoreInput = document.getElementById('file-restore-input');
 
-      /**
-       * Load state safely from localStorage with fallback to DEFAULT_DATA
-       */
+      // Ingest Modal DOM References
+      const ingestModal = document.getElementById('ingest-modal');
+      const ingestDefaultCatSelect = document.getElementById('ingest-default-cat');
+      const ingestTextarea = document.getElementById('ingest-textarea');
+      const ingestCountBadge = document.getElementById('ingest-count-badge');
+      const ingestPreviewList = document.getElementById('ingest-preview-list');
+      const fileIngestInput = document.getElementById('file-ingest-input');
+
+      function isValidState(obj) {
+        if (!obj || typeof obj !== 'object' || !Array.isArray(obj.categories)) {
+          return false;
+        }
+        return obj.categories.every(
+          (cat) =>
+            cat &&
+            typeof cat.id === 'string' &&
+            typeof cat.title === 'string' &&
+            Array.isArray(cat.tasks) &&
+            cat.tasks.every((t) => t && typeof t.id === 'string' && typeof t.title === 'string')
+        );
+      }
+
       function loadState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (!raw) return structuredClone(DEFAULT_DATA);
           const parsed = JSON.parse(raw);
-          if (!parsed || !Array.isArray(parsed.categories)) {
+          if (!isValidState(parsed)) {
             return structuredClone(DEFAULT_DATA);
           }
           return parsed;
@@ -356,9 +1572,6 @@
         }
       }
 
-      /**
-       * Persist state to localStorage and update timestamp badge
-       */
       function saveState() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -371,54 +1584,42 @@
         }
       }
 
-      /**
-       * Show non-blocking toast notification
-       */
       function showToast(message, type = 'success') {
         const container = document.getElementById('toast-container');
         const toast = document.createElement('div');
-        const bgClass =
-          type === 'error'
-            ? 'bg-rose-600 text-white'
-            : 'bg-slate-900 dark:bg-slate-800 text-white border border-slate-700';
-
-        toast.className = `${bgClass} pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center justify-between gap-3 transition-all duration-200 transform translate-y-2 opacity-0`;
+        toast.className = `toast ${type === 'error' ? 'error' : ''}`;
         toast.innerHTML = `
           <span>${escapeHTML(message)}</span>
-          <button class="text-white/70 hover:text-white text-xs font-bold uppercase tracking-wider cursor-pointer">OK</button>
+          <button class="toast-btn">OK</button>
         `;
 
         container.appendChild(toast);
         requestAnimationFrame(() => {
-          toast.classList.remove('translate-y-2', 'opacity-0');
+          toast.classList.add('show');
         });
 
         const dismiss = () => {
-          toast.classList.add('opacity-0', 'translate-y-2');
+          toast.classList.remove('show');
           setTimeout(() => toast.remove(), 200);
         };
 
         toast.querySelector('button').addEventListener('click', dismiss);
-        setTimeout(dismiss, 3200);
+        setTimeout(dismiss, 3400);
       }
 
-      /**
-       * Custom confirmation modal replacing window.confirm()
-       */
-      function showConfirmModal(title, message, onConfirm) {
+      function showConfirmModal(title, message, confirmLabel, onConfirm) {
         const modal = document.getElementById('confirm-modal');
         document.getElementById('modal-title').textContent = title;
         document.getElementById('modal-message').textContent = message;
 
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-
         const cancelBtn = document.getElementById('modal-cancel');
         const confirmBtn = document.getElementById('modal-confirm');
+        confirmBtn.textContent = confirmLabel;
+
+        modal.classList.add('open');
 
         const cleanup = () => {
-          modal.classList.add('hidden');
-          modal.classList.remove('flex');
+          modal.classList.remove('open');
           cancelBtn.onclick = null;
           confirmBtn.onclick = null;
         };
@@ -430,18 +1631,12 @@
         };
       }
 
-      /**
-       * Escape HTML entities to prevent injection in custom task inputs
-       */
       function escapeHTML(str) {
         const div = document.createElement('div');
         div.textContent = str;
         return div.innerHTML;
       }
 
-      /**
-       * Compute overall & filter counts
-       */
       function updateGlobalStats() {
         let total = 0;
         let completed = 0;
@@ -465,9 +1660,6 @@
         badgeCompletedEl.textContent = completed;
       }
 
-      /**
-       * Render all categories and tasks according to active filters
-       */
       function render() {
         updateGlobalStats();
         categoriesContainer.innerHTML = '';
@@ -481,59 +1673,39 @@
           const completedInCat = category.tasks.filter((t) => t.completed).length;
           const pctCat = totalInCat === 0 ? 0 : Math.round((completedInCat / totalInCat) * 100);
 
-          // Filter tasks inside this category
           const filteredTasks = category.tasks.filter((task) => {
             if (currentFilter === 'remaining') return !task.completed;
             if (currentFilter === 'completed') return task.completed;
             return true;
           });
 
-          // Accent styling map
-          const accentBorder = category.isPriorityCategory
-            ? 'border-amber-300 dark:border-amber-800/80 ring-1 ring-amber-200/50 dark:ring-amber-900/30'
-            : 'border-slate-200 dark:border-slate-800';
-
-          const headerBg = category.isPriorityCategory
-            ? 'bg-amber-50/70 dark:bg-amber-950/30'
-            : 'bg-slate-50/80 dark:bg-slate-900/80';
-
           const card = document.createElement('section');
-          card.className = `print-card bg-white dark:bg-slate-900 border ${accentBorder} rounded-2xl shadow-xs overflow-hidden`;
+          card.className = `cat-card ${category.isPriorityCategory ? 'priority-card' : ''}`;
 
-          // Category Header
           const headerHtml = `
-            <div class="p-4 sm:p-5 ${headerBg} border-b border-slate-200/80 dark:border-slate-800">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-                <div class="flex items-center gap-2">
-                  ${
-                    category.isPriorityCategory
-                      ? '<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold bg-amber-200 text-amber-950 dark:bg-amber-900 dark:text-amber-200">PRIORITY</span>'
-                      : ''
-                  }
-                  <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-snug">
-                    ${escapeHTML(category.title)}
-                  </h2>
+            <div class="cat-header">
+              <div class="cat-header-top">
+                <div class="cat-title-wrap">
+                  ${category.isPriorityCategory ? '<span class="priority-tag">PRIORITY</span>' : ''}
+                  <h2 class="cat-title">${escapeHTML(category.title)}</h2>
                 </div>
-                <div class="flex items-center gap-2.5 self-start sm:self-auto font-mono text-xs sm:text-sm font-semibold">
-                  <span class="text-slate-600 dark:text-slate-300">${completedInCat} / ${totalInCat}</span>
-                  <span class="px-2 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-800 text-slate-800 dark:text-slate-200">${pctCat}%</span>
+                <div class="cat-stats">
+                  <span class="cat-count">${completedInCat} / ${totalInCat}</span>
+                  <span class="cat-pct">${pctCat}%</span>
                 </div>
               </div>
-              <div class="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
-                <div class="h-full ${
-                  category.isPriorityCategory ? 'bg-amber-500' : 'bg-sky-600 dark:bg-sky-500'
-                } rounded-full transition-all duration-300" style="width: ${pctCat}%"></div>
+              <div class="track-sm">
+                <div class="${category.isPriorityCategory ? 'fill-amber' : 'fill-sky'}" style="width: ${pctCat}%"></div>
               </div>
             </div>
           `;
 
-          // Task List Container
           const listEl = document.createElement('ul');
-          listEl.className = 'divide-y divide-slate-100 dark:divide-slate-800/80';
+          listEl.className = 'task-list';
 
           if (filteredTasks.length === 0) {
             const emptyLi = document.createElement('li');
-            emptyLi.className = 'p-5 text-sm text-slate-500 dark:text-slate-400 italic text-center';
+            emptyLi.className = 'empty-row';
             emptyLi.textContent =
               currentFilter === 'completed'
                 ? 'No completed items in this category yet.'
@@ -542,53 +1714,29 @@
           } else {
             filteredTasks.forEach((task) => {
               const li = document.createElement('li');
-              li.className = `task-row flex items-start justify-between gap-3 p-3.5 sm:px-5 sm:py-4 hover:bg-slate-50 dark:hover:bg-slate-800/40 ${
-                task.completed ? 'bg-slate-50/50 dark:bg-slate-950/30' : ''
-              }`;
+              li.className = `task-row ${task.completed ? 'is-completed' : ''}`;
 
               const labelId = `chk-${task.id}`;
               li.innerHTML = `
-                <label for="${labelId}" class="flex items-start gap-3.5 cursor-pointer flex-1 select-none">
+                <label for="${labelId}" class="task-label">
                   <input
                     id="${labelId}"
                     type="checkbox"
-                    class="custom-checkbox mt-0.5"
+                    class="custom-checkbox"
                     ${task.completed ? 'checked' : ''}
                   />
-                  <div class="flex-1 min-w-0">
-                    <div class="flex flex-wrap items-center gap-2">
-                      <span class="text-sm sm:text-base font-bold transition-all ${
-                        task.completed
-                          ? 'line-through text-slate-400 dark:text-slate-500'
-                          : 'text-slate-900 dark:text-slate-100'
-                      }">
-                        ${escapeHTML(task.title)}
-                      </span>
-                      ${
-                        task.custom
-                          ? '<span class="px-1.5 py-0.5 text-[10px] font-mono uppercase tracking-wider rounded bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300">Custom</span>'
-                          : ''
-                      }
+                  <div class="task-content">
+                    <div class="task-title-row">
+                      <span class="task-title">${escapeHTML(task.title)}</span>
+                      ${task.custom ? '<span class="custom-tag">Custom</span>' : ''}
                     </div>
-                    ${
-                      task.desc
-                        ? `<p class="text-xs sm:text-sm mt-0.5 leading-relaxed transition-all ${
-                            task.completed
-                              ? 'line-through text-slate-400 dark:text-slate-600'
-                              : 'text-slate-600 dark:text-slate-400'
-                          }">${escapeHTML(task.desc)}</p>`
-                        : ''
-                    }
+                    ${task.desc ? `<p class="task-desc">${escapeHTML(task.desc)}</p>` : ''}
                   </div>
                 </label>
                 ${
                   task.custom
-                    ? `<button
-                        type="button"
-                        title="Delete custom task"
-                        class="no-print btn-delete-task p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition cursor-pointer shrink-0"
-                      >
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    ? `<button type="button" title="Delete custom task" class="btn-delete no-print">
+                        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                           <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                         </svg>
                       </button>`
@@ -596,7 +1744,6 @@
                 }
               `;
 
-              // Checkbox toggle listener
               const checkbox = li.querySelector('input[type="checkbox"]');
               checkbox.addEventListener('change', () => {
                 task.completed = checkbox.checked;
@@ -604,9 +1751,8 @@
                 render();
               });
 
-              // Delete custom task listener
               if (task.custom) {
-                const delBtn = li.querySelector('.btn-delete-task');
+                const delBtn = li.querySelector('.btn-delete');
                 delBtn.addEventListener('click', () => {
                   category.tasks = category.tasks.filter((t) => t.id !== task.id);
                   saveState();
@@ -619,40 +1765,32 @@
             });
           }
 
-          // Add New Task Form Footer inside each category
           const addFooter = document.createElement('div');
-          addFooter.className = 'no-print p-3.5 sm:px-5 bg-slate-50/70 dark:bg-slate-950/40 border-t border-slate-100 dark:border-slate-800';
+          addFooter.className = 'add-footer no-print';
           addFooter.innerHTML = `
-            <form class="add-task-form flex flex-col sm:flex-row gap-2">
+            <form class="add-form">
               <input
                 type="text"
                 name="taskTitle"
                 required
                 placeholder="New item title (e.g., RTC Pass)..."
-                class="sm:w-1/3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                class="form-input input-title"
               />
               <input
                 type="text"
                 name="taskDesc"
                 placeholder="Optional details or location..."
-                class="flex-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                class="form-input input-desc"
               />
-              <button
-                type="submit"
-                class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold bg-slate-800 text-white hover:bg-slate-700 dark:bg-slate-700 dark:hover:bg-slate-600 transition cursor-pointer shrink-0"
-              >
-                <span>+ Add</span>
-              </button>
+              <button type="submit" class="btn-add">+ Add</button>
             </form>
           `;
 
-          const form = addFooter.querySelector('.add-task-form');
+          const form = addFooter.querySelector('.add-form');
           form.addEventListener('submit', (e) => {
             e.preventDefault();
-            const titleInput = form.elements.taskTitle;
-            const descInput = form.elements.taskDesc;
-            const titleVal = titleInput.value.trim();
-            const descVal = descInput.value.trim();
+            const titleVal = form.elements.taskTitle.value.trim();
+            const descVal = form.elements.taskDesc.value.trim();
 
             if (!titleVal) return;
 
@@ -676,62 +1814,256 @@
         });
       }
 
-      /**
-       * Wire up Print button
-       */
+      /* ========================================================================
+         Batch Ingest Parser, Modal & URL Query-Parameter (?add=) Handler
+         ======================================================================== */
+      function resolveCategoryByToken(token, fallbackCatId) {
+        if (!token) return fallbackCatId;
+        const clean = token.trim().toLowerCase();
+        const numMatch = clean.match(/^(?:cat(?:egory)?[-\s:]*)?(\d+)$/);
+        if (numMatch) {
+          const idx = parseInt(numMatch[1], 10) - 1;
+          if (state.categories[idx]) return state.categories[idx].id;
+        }
+        const byKeyword = state.categories.find((c) => c.title.toLowerCase().includes(clean));
+        return byKeyword ? byKeyword.id : fallbackCatId;
+      }
+
+      function parseIngestLines(rawText, defaultCatId) {
+        const normalizedText = String(rawText || '').replace(/\s*;;\s*/g, '\n');
+        const lines = normalizedText.split(/\r?\n/);
+        const results = [];
+        let activeCatId = defaultCatId;
+
+        lines.forEach((rawLine) => {
+          let line = rawLine.trim();
+          if (!line) return;
+
+          if (/^[=\-]{4,}$/.test(line) || /^MASTER TODO CHECKLIST/i.test(line) || /^Progress:/i.test(line)) {
+            return;
+          }
+
+          if (/^#+\s*/.test(line) || /^CATEGORY\s+\d+/i.test(line)) {
+            const headerClean = line.replace(/^#+\s*/, '').trim();
+            const numMatch = headerClean.match(/category\s*(\d+)/i);
+            if (numMatch) {
+              activeCatId = resolveCategoryByToken(numMatch[1], activeCatId);
+            } else {
+              activeCatId = resolveCategoryByToken(headerClean, activeCatId);
+            }
+            return;
+          }
+
+          let completed = false;
+          line = line.replace(/^[-*•]\s+/, '');
+          const chkMatch = line.match(/^\[([xX\s])\]\s*(.+)$/);
+          if (chkMatch) {
+            completed = chkMatch[1].toLowerCase() === 'x';
+            line = chkMatch[2].trim();
+          }
+
+          let targetCatId = activeCatId;
+          let title = '';
+          let desc = '';
+
+          if (line.includes('|')) {
+            const parts = line.split('|').map((p) => p.trim());
+            if (parts.length >= 2 && /^(?:cat(?:egory)?[-\s:]*)?\d+$/i.test(parts[0])) {
+              targetCatId = resolveCategoryByToken(parts[0], activeCatId);
+              title = parts[1] || '';
+              desc = parts.slice(2).join(' | ');
+            } else {
+              title = parts[0] || '';
+              desc = parts.slice(1).join(' | ');
+            }
+          } else if (line.includes(' — ')) {
+            const idx = line.indexOf(' — ');
+            title = line.slice(0, idx).trim();
+            desc = line.slice(idx + 3).trim();
+          } else {
+            title = line;
+          }
+
+          if (!title) return;
+
+          const catObj = state.categories.find((c) => c.id === targetCatId) || state.categories[0];
+          results.push({
+            catId: catObj.id,
+            catShort: catObj.title.split(':')[0],
+            title,
+            desc,
+            completed
+          });
+        });
+
+        return results;
+      }
+
+      function commitParsedItems(parsedItems) {
+        parsedItems.forEach((item, idx) => {
+          const cat = state.categories.find((c) => c.id === item.catId);
+          if (!cat) return;
+          cat.tasks.push({
+            id: `ingest-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
+            title: item.title,
+            desc: item.desc,
+            completed: item.completed,
+            custom: true
+          });
+        });
+        saveState();
+      }
+
+      function processUrlQueryIngest() {
+        try {
+          const url = new URL(window.location.href);
+          const addParams = url.searchParams.getAll('add');
+          if (!addParams || addParams.length === 0) return;
+
+          const defaultCatId = state.categories[0] ? state.categories[0].id : 'cat-1';
+          const combinedRaw = addParams.join('\n');
+          const parsed = parseIngestLines(combinedRaw, defaultCatId);
+
+          url.searchParams.delete('add');
+          window.history.replaceState({}, document.title, url.toString());
+
+          if (parsed.length > 0) {
+            commitParsedItems(parsed);
+            showToast(`Ingested ${parsed.length} item${parsed.length === 1 ? '' : 's'} from URL!`);
+          }
+        } catch (err) {
+          console.error('URL query ingest error:', err);
+        }
+      }
+
+      function updateIngestPreview() {
+        const defaultCatId = ingestDefaultCatSelect.value;
+        const parsed = parseIngestLines(ingestTextarea.value, defaultCatId);
+        ingestCountBadge.textContent = `${parsed.length} item${parsed.length === 1 ? '' : 's'} ready`;
+
+        if (parsed.length === 0) {
+          ingestPreviewList.innerHTML =
+            '<span style="color: var(--text-muted);">Type or paste lines above to preview parsed tasks...</span>';
+          return;
+        }
+
+        ingestPreviewList.innerHTML = parsed
+          .map(
+            (item) => `
+            <div class="ingest-preview-item">
+              <span class="preview-cat-pill">${escapeHTML(item.catShort)}</span>
+              <span>
+                <strong>${item.completed ? '[x] ' : ''}${escapeHTML(item.title)}</strong>${
+                  item.desc ? ` — <span style="color: var(--text-muted);">${escapeHTML(item.desc)}</span>` : ''
+                }
+              </span>
+            </div>
+          `
+          )
+          .join('');
+      }
+
+      function openIngestModal() {
+        ingestDefaultCatSelect.innerHTML = state.categories
+          .map((c) => `<option value="${escapeHTML(c.id)}">${escapeHTML(c.title)}</option>`)
+          .join('');
+        updateIngestPreview();
+        ingestModal.classList.add('open');
+        ingestTextarea.focus();
+      }
+
+      document.getElementById('btn-open-ingest').addEventListener('click', openIngestModal);
+
+      document.getElementById('btn-ingest-cancel').addEventListener('click', () => {
+        ingestModal.classList.remove('open');
+      });
+
+      ingestTextarea.addEventListener('input', updateIngestPreview);
+      ingestDefaultCatSelect.addEventListener('change', updateIngestPreview);
+
+      document.getElementById('btn-ingest-sample').addEventListener('click', () => {
+        ingestTextarea.value = [
+          'RTC 30-Day Pass | Renew at Bonneville Transit Center',
+          '2 | WallyCAD /wheel | Verify Ferris wheel DXF export angles',
+          '3 | Klamath Falls | Check winter rail connection notes',
+          '4 | Step 4: Evening | Review Calculus of Pool print proof'
+        ].join('\n');
+        updateIngestPreview();
+      });
+
+      document.getElementById('btn-ingest-load-file').addEventListener('click', () => {
+        fileIngestInput.value = '';
+        fileIngestInput.click();
+      });
+
+      fileIngestInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          ingestTextarea.value = String(ev.target.result || '');
+          updateIngestPreview();
+          showToast(`Loaded "${file.name}" into ingest buffer`);
+        };
+        reader.onerror = () => {
+          showToast('Failed to read text file.', 'error');
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('btn-ingest-commit').addEventListener('click', () => {
+        const defaultCatId = ingestDefaultCatSelect.value;
+        const parsed = parseIngestLines(ingestTextarea.value, defaultCatId);
+
+        if (parsed.length === 0) {
+          showToast('Nothing to ingest — add at least one item line first.', 'error');
+          return;
+        }
+
+        commitParsedItems(parsed);
+        ingestTextarea.value = '';
+        ingestModal.classList.remove('open');
+        render();
+        showToast(`Ingested ${parsed.length} item${parsed.length === 1 ? '' : 's'}!`);
+      });
+
+      /* ========================================================================
+         Toolbar & Existing Controls
+         ======================================================================== */
+      // Print
       document.getElementById('btn-print').addEventListener('click', () => {
         window.print();
       });
 
-      /**
-       * Wire up filter tabs
-       */
+      // Filter Tabs
       document.querySelectorAll('.filter-tab').forEach((tab) => {
         tab.addEventListener('click', () => {
           currentFilter = tab.dataset.filter;
-
           document.querySelectorAll('.filter-tab').forEach((t) => {
-            const isActive = t.dataset.filter === currentFilter;
-            if (isActive) {
-              t.classList.add('bg-white', 'dark:bg-slate-800', 'text-slate-900', 'dark:text-white', 'shadow-xs');
-              t.classList.remove('text-slate-600', 'dark:text-slate-400');
-            } else {
-              t.classList.remove('bg-white', 'dark:bg-slate-800', 'text-slate-900', 'dark:text-white', 'shadow-xs');
-              t.classList.add('text-slate-600', 'dark:text-slate-400');
-            }
+            t.classList.toggle('active', t.dataset.filter === currentFilter);
           });
-
           render();
         });
       });
 
-      /**
-       * Wire up Today's Priority Sequence toggle
-       */
+      // Priority Toggle
       priorityToggleBtn.addEventListener('click', () => {
         priorityOnly = !priorityOnly;
-        if (priorityOnly) {
-          priorityToggleLabel.textContent = "Today's Priority Sequence: ON";
-          priorityToggleBtn.classList.add('ring-2', 'ring-amber-500', 'bg-amber-100', 'dark:bg-amber-900/60');
-        } else {
-          priorityToggleLabel.textContent = "Today's Priority Sequence: OFF";
-          priorityToggleBtn.classList.remove('ring-2', 'ring-amber-500', 'bg-amber-100', 'dark:bg-amber-900/60');
-        }
+        priorityToggleLabel.textContent = priorityOnly
+          ? "Today's Priority Sequence: ON"
+          : "Today's Priority Sequence: OFF";
+        priorityToggleBtn.classList.toggle('active', priorityOnly);
         render();
       });
 
-      /**
-       * Wire up Session Notes auto-save
-       */
+      // Notes Auto-Save
       sessionNotesEl.value = state.notes || '';
       sessionNotesEl.addEventListener('input', () => {
         state.notes = sessionNotesEl.value;
         saveState();
       });
 
-      /**
-       * Export / Copy Checked Status to Clipboard
-       */
+      // Copy Plain-Text Status
       document.getElementById('btn-export-copy').addEventListener('click', () => {
         const lines = [];
         const dateStr = new Date().toLocaleDateString([], {
@@ -769,10 +2101,8 @@
           lines.push(state.notes.trim());
         }
 
-        const exportText = lines.join('
-');
+        const exportText = lines.join('\n');
 
-        // Use reliable textarea + execCommand('copy') fallback for iframe & offline compatibility
         const tempArea = document.createElement('textarea');
         tempArea.value = exportText;
         tempArea.style.position = 'fixed';
@@ -794,13 +2124,81 @@
         }
       });
 
-      /**
-       * Reset All Button with Confirmation Modal
-       */
+      // Backup JSON Download
+      document.getElementById('btn-backup-json').addEventListener('click', () => {
+        try {
+          const payload = {
+            app: 'Master TODO Checklist — Bill Tonnesen',
+            exportedAt: new Date().toISOString(),
+            data: state
+          };
+          const jsonStr = JSON.stringify(payload, null, 2);
+          const blob = new Blob([jsonStr], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+
+          const dateTag = new Date().toISOString().slice(0, 10);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `bill-todo-backup-${dateTag}.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+
+          showToast(`Downloaded bill-todo-backup-${dateTag}.json`);
+        } catch (err) {
+          console.error('Backup export failed:', err);
+          showToast('Failed to export JSON backup.', 'error');
+        }
+      });
+
+      // Restore JSON Trigger
+      document.getElementById('btn-restore-json').addEventListener('click', () => {
+        fileRestoreInput.value = '';
+        fileRestoreInput.click();
+      });
+
+      // Handle Restored File
+      fileRestoreInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          try {
+            const parsed = JSON.parse(event.target.result);
+            const candidate = parsed && parsed.data ? parsed.data : parsed;
+
+            if (!isValidState(candidate)) {
+              showToast('Invalid backup file format. No changes made.', 'error');
+              return;
+            }
+
+            state = {
+              notes: typeof candidate.notes === 'string' ? candidate.notes : '',
+              categories: candidate.categories
+            };
+            sessionNotesEl.value = state.notes;
+            saveState();
+            render();
+            showToast(`Restored checklist from "${file.name}"`);
+          } catch (err) {
+            console.error('JSON restore error:', err);
+            showToast('Could not read JSON file. Check that it is valid JSON.', 'error');
+          }
+        };
+        reader.onerror = () => {
+          showToast('Error reading selected file.', 'error');
+        };
+        reader.readAsText(file);
+      });
+
+      // Reset All
       document.getElementById('btn-reset-all').addEventListener('click', () => {
         showConfirmModal(
           'Reset Entire Checklist?',
           'This will uncheck all items, remove any custom tasks you added, and clear your scratchpad notes back to the default master list.',
+          'Confirm Reset',
           () => {
             state = structuredClone(DEFAULT_DATA);
             sessionNotesEl.value = '';
@@ -811,7 +2209,8 @@
         );
       });
 
-      // Initial render
+      // Process any incoming ?add= query parameters before rendering
+      processUrlQueryIngest();
       render();
     })();
   </script>
