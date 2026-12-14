@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>WIB Game Board — Schematic</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 32px;
+      background: #F6F5F0;
+      color: #232B32;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    svg {
+      max-width: 720px;
+      width: 100%;
+      height: auto;
+      border: 1px solid #D3D8DC;
+      background: #F6F5F0;
+    }
+  </style>
+</head>
+<body>
+  <!-- ViewBox scaled 100px = 1 inch, with padding for dimension labels -->
+  <svg viewBox="-160 -160 1370 1570" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <pattern id="draftGrid" width="50" height="50" patternUnits="userSpaceOnUse">
+        <path d="M 50 0 L 0 0 0 50" fill="none" stroke="#D3D8DC" stroke-width="1" />
+      </pattern>
+    </defs>
+
+    <!-- Background Drafting Grid -->
+    <rect x="-160" y="-160" width="1370" height="1570" fill="url(#draftGrid)" opacity="0.45" />
+
+    <!-- Title Header -->
+    <text x="525" y="-95" text-anchor="middle" font-size="36" font-weight="700" fill="#232B32" letter-spacing="2">
+      WIB GAME BOARD — SCHEMATIC
+    </text>
+    <text x="525" y="-58" text-anchor="middle" font-size="20" font-weight="500" fill="#232B32" opacity="0.8">
+      10.5&quot; (LATITUDE / X) × 12.5&quot; (LONGITUDE / Y) • 2×3 MATRIX
+    </text>
+
+    <!-- Outer Board Perimeter (10.5" x 12.5" -> 1050 x 1250) -->
+    <rect x="0" y="0" width="1050" height="1250" fill="#F6F5F0" stroke="#232B32" stroke-width="5" />
+
+    <!-- Dashed Fold Seams -->
+    <!-- Vertical Columns at x = 3.5" (350) and x = 7.0" (700) -->
+    <line x1="350" y1="0" x2="350" y2="1250" stroke="#232B32" stroke-width="3" stroke-dasharray="14 10" />
+    <line x1="700" y1="0" x2="700" y2="1250" stroke="#232B32" stroke-width="3" stroke-dasharray="14 10" />
+    <!-- Horizontal Centerline at y = 6.25" (SVG y = 625) -->
+    <line x1="0" y1="625" x2="1050" y2="625" stroke="#232B32" stroke-width="3" stroke-dasharray="14 10" />
+
+    <!-- Amber Hinge Nodes & Datum Origin (#E69A42) -->
+    <g fill="#E69A42" stroke="#232B32" stroke-width="3">
+      <circle cx="0" cy="625" r="14" />
+      <circle cx="350" cy="625" r="14" />
+      <circle cx="700" cy="625" r="14" />
+      <circle cx="1050" cy="625" r="14" />
+      <!-- Datum Origin (0,0) at bottom-left -> SVG (0, 1250) -->
+      <circle cx="0" cy="1250" r="14" />
+    </g>
+    <text x="-22" y="1285" text-anchor="end" font-size="20" font-weight="700" fill="#232B32">ϕ (0, 0)</text>
+
+    <!-- Dimension Annotations -->
+    <text x="-45" y="625" text-anchor="middle" transform="rotate(-90 -45 625)" font-size="22" font-weight="700" fill="#232B32">
+      LONGITUDE: 12.5&quot; (6.25&quot; × 2)
+    </text>
+    <text x="525" y="1325" text-anchor="middle" font-size="22" font-weight="700" fill="#232B32">
+      LATITUDE: 10.5&quot; (3.5&quot; × 3)
+    </text>
+
+    <!-- Plotted Cities (SVG Y = 1250 - (y_inches * 100)) -->
+    <g font-family="Inter, sans-serif" fill="#232B32">
+      <!-- SEA: (1.2, 11.4) -> (120, 110) -->
+      <rect x="108" y="98" width="24" height="24" fill="#F6F5F0" stroke="#232B32" stroke-width="3.5" />
+      <text x="144" y="116" font-size="22" font-weight="700">SEA</text>
+      <text x="144" y="140" font-size="16" font-weight="500">Seattle (1.2, 11.4)</text>
+
+      <!-- TFL: (5.4, 10.2) -> (540, 230) -->
+      <rect x="528" y="218" width="24" height="24" fill="#F6F5F0" stroke="#232B32" stroke-width="3.5" />
+      <text x="564" y="236" font-size="22" font-weight="700">TFL</text>
+      <text x="564" y="260" font-size="16" font-weight="500">Twin Falls (5.4, 10.2)</text>
+
+      <!-- RNO: (4.6, 7.6) -> (460, 490) -->
+      <rect x="448" y="478" width="24" height="24" fill="#F6F5F0" stroke="#232B32" stroke-width="3.5" />
+      <text x="484" y="496" font-size="22" font-weight="700">RNO</text>
+      <text x="484" y="520" font-size="16" font-weight="500">Reno (4.6, 7.6)</text>
+
+      <!-- SLC: (8.5, 8.6) -> (850, 390) -->
+      <rect x="838" y="378" width="24" height="24" fill="#F6F5F0" stroke="#232B32" stroke-width="3.5" />
+      <text x="874" y="396" font-size="22" font-weight="700">SLC</text>
+      <text x="874" y="420" font-size="16" font-weight="500">Salt Lake City (8.5, 8.6)</text>
+
+      <!-- LV: (8.4, 3.6) -> (840, 890) -->
+      <rect x="828" y="878" width="24" height="24" fill="#F6F5F0" stroke="#232B32" stroke-width="3.5" />
+      <text x="864" y="896" font-size="22" font-weight="700">LV</text>
+      <text x="864" y="920" font-size="16" font-weight="500">Las Vegas (8.4, 3.6)</text>
+
+      <!-- SYS: (3.1, 0.7) -> (310, 1180) -->
+      <rect x="298" y="1168" width="24" height="24" fill="#F6F5F0" stroke="#232B32" stroke-width="3.5" />
+      <text x="334" y="1186" font-size="22" font-weight="700">SYS</text>
+      <text x="334" y="1210" font-size="16" font-weight="500">San Ysidro (3.1, 0.7)</text>
+    </g>
+  </svg>
+</body>
+</html>
