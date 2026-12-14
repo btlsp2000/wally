@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THE WHEEL — Bill Tonnesen</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Courier New', monospace;
+    background: #111;
+    color: #f4f1ea;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 16px;
+  }
+  h1 {
+    letter-spacing: 4px;
+    font-size: 1.4rem;
+    border-top: 2px solid #f4f1ea;
+    border-bottom: 2px solid #f4f1ea;
+    padding: 6px 24px;
+    margin-bottom: 14px;
+  }
+  canvas {
+    max-width: 100%;
+    height: auto;
+    cursor: pointer;
+  }
+  .controls {
+    margin-top: 14px;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+  button {
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: bold;
+    padding: 8px 20px;
+    background: #f4f1ea;
+    color: #111;
+    border: none;
+    cursor: pointer;
+    letter-spacing: 2px;
+  }
+  button:hover { background: #d8c38a; }
+  #activeLabel {
+    margin-top: 12px;
+    font-size: 1.15rem;
+    color: #e6c875;
+    min-height: 1.5em;
+  }
+</style>
+</head>
+<body>
+
+<h1>THE WHEEL</h1>
+<canvas id="wheel" width="520" height="520"></canvas>
+<div class="controls">
+  <button id="spinBtn">SPIN</button>
+  <button id="nextBtn">NEXT &rarr;</button>
+</div>
+<div id="activeLabel">1. WIB</div>
+
+<script>
+const spokes = [
+  "1. WIB",
+  "2. 2 WEEK",
+  "3. RouteTwo",
+  "4. JOB",
+  "5. CUB / TRAILER",
+  "6. WALLY",
+  "7. ROOM / BED 219",
+  "8. CofP",
+  "9. GT...",
+  "10. GEMINI",
+  "11. SANDRA"
+];
+
+const canvas = document.getElementById("wheel");
+const ctx = canvas.getContext("2d");
+const activeLabel = document.getElementById("activeLabel");
+const cx = canvas.width / 2;
+const cy = canvas.height / 2;
+const radius = 230;
+const n = spokes.length;
+const slice = (Math.PI * 2) / n;
+
+let rotation = -Math.PI / 2; // Start with Spoke 1 at top-right
+let selected = 0;
+let spinning = false;
+
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  for (let i = 0; i < n; i++) {
+    const start = rotation + i * slice;
+    const end = start + slice;
+    const mid = start + slice / 2;
+
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, radius, start, end);
+    ctx.closePath();
+    ctx.fillStyle = (i === selected) ? "#3b3322" : (i % 2 === 0 ? "#1b1b1b" : "#242424");
+    ctx.fill();
+    ctx.strokeStyle = "#f4f1ea";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Radial text
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(mid);
+    ctx.textAlign = "right";
+    ctx.fillStyle = (i === selected) ? "#e6c875" : "#f4f1ea";
+    ctx.font = (i === selected) ? "bold 14px 'Courier New', monospace" : "13px 'Courier New', monospace";
+    ctx.fillText(spokes[i], radius - 14, 5);
+    ctx.restore();
+  }
+
+  // Center hub
+  ctx.beginPath();
+  ctx.arc(cx, cy, 18, 0, Math.PI * 2);
+  ctx.fillStyle = "#111";
+  ctx.fill();
+  ctx.strokeStyle = "#f4f1ea";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Top pointer
+  ctx.beginPath();
+  ctx.moveTo(cx - 10, cy - radius - 16);
+  ctx.lineTo(cx + 10, cy - radius - 16);
+  ctx.lineTo(cx, cy - radius + 4);
+  ctx.closePath();
+  ctx.fillStyle = "#e6c875";
+  ctx.fill();
+}
+
+function updateSelectedFromRotation() {
+  const pointerAngle = -Math.PI / 2;
+  let rel = (pointerAngle - rotation) % (Math.PI * 2);
+  if (rel < 0) rel += Math.PI * 2;
+  selected = Math.floor(rel / slice) % n;
+  activeLabel.textContent = spokes[selected];
+}
+
+document.getElementById("spinBtn").addEventListener("click", () => {
+  if (spinning) return;
+  spinning = true;
+  let velocity = 0.28 + Math.random() * 0.18;
+  function step() {
+    rotation += velocity;
+    velocity *= 0.975;
+    updateSelectedFromRotation();
+    draw();
+    if (velocity > 0.002) {
+      requestAnimationFrame(step);
+    } else {
+      spinning = false;
+    }
+  }
+  requestAnimationFrame(step);
+});
+
+document.getElementById("nextBtn").addEventListener("click", () => {
+  if (spinning) return;
+  selected = (selected + 1) % n;
+  rotation = -Math.PI / 2 - (selected + 0.5) * slice;
+  activeLabel.textContent = spokes[selected];
+  draw();
+});
+
+canvas.addEventListener("click", (e) => {
+  if (spinning) return;
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+  const dx = (e.clientX - rect.left) * scaleX - cx;
+  const dy = (e.clientY - rect.top) * scaleY - cy;
+  if (Math.hypot(dx, dy) > radius) return;
+  let ang = (Math.atan2(dy, dx) - rotation) % (Math.PI * 2);
+  if (ang < 0) ang += Math.PI * 2;
+  selected = Math.floor(ang / slice) % n;
+  activeLabel.textContent = spokes[selected];
+  draw();
+});
+
+draw();
+</script>
+</body>
+</html>
