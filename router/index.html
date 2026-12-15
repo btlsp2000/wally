@@ -3,174 +3,316 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>QC | LNK Router</title>
+    <title>What's New | WallyCAD</title>
     <style>
+        :root {
+            --cad-bg: #121212;
+            --panel-bg: #1e1e1e;
+            --accent: #00ff00;
+            --text-main: #eeeeee;
+            --text-dim: #aaaaaa;
+            --border: #444444;
+            --highlight: #61afef;
+            --dispatch: #e5c07b;
+        }
         body {
-            background-color: #1e1e1e; /* Matches the QC drafting pad */
-            color: #d4d4d4;
-            font-family: 'Courier New', Courier, monospace;
             margin: 0;
-            padding: 20px;
+            padding: 40px 20px;
+            background-color: var(--cad-bg);
+            color: var(--text-main);
+            font-family: 'Consolas', 'Courier New', monospace;
             display: flex;
             flex-direction: column;
-            box-sizing: border-box;
-        }
-        /* --- HEADER & NAVIGATION --- */
-        .header-container {
-            display: flex;
-            justify-content: space-between;
             align-items: center;
-            border-bottom: 1px solid #333;
-            padding-bottom: 10px;
-            margin-bottom: 20px;
         }
-        h2 {
-            color: #4CAF50; /* CAD Green */
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            border-bottom: 2px solid var(--accent);
+            padding-bottom: 15px;
+            width: 100%;
+            max-width: 800px;
+        }
+        .header h1 {
             margin: 0;
+            font-size: 32px;
+            letter-spacing: 2px;
+            color: var(--text-main);
         }
-        .back-btn {
-            background-color: #2d2d2d;
-            color: #e0e0e0;
-            text-decoration: none;
-            padding: 6px 12px;
-            border: 1px solid #555;
-            border-radius: 4px;
+        .header p {
+            color: var(--highlight);
+            margin: 10px 0 0 0;
             font-size: 14px;
+            text-transform: uppercase;
+        }
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            width: 100%;
+            max-width: 800px;
+        }
+        .card {
+            background-color: var(--panel-bg);
+            border: 1px solid var(--border);
+            padding: 20px;
+            transition: all 0.2s ease-in-out;
+            display: flex;
+            flex-direction: column;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+        }
+        .card:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 255, 0, 0.1);
+        }
+        .card-tag {
+            font-size: 10px;
+            color: #000;
+            background-color: var(--accent);
+            padding: 2px 6px;
+            display: inline-block;
+            align-self: flex-start;
+            margin-bottom: 10px;
             font-weight: bold;
         }
-        .back-btn:active {
-            background-color: #555;
+        .card-tag.core { background-color: var(--highlight); }
+        .card-tag.dispatch { background-color: var(--dispatch); }
+        .card h2 {
+            margin: 0 0 10px 0;
+            font-size: 18px;
+            color: var(--accent);
         }
-        /* --- DIRECTORY GROUPS & IPAD GRID --- */
-        .link-group {
-            margin-bottom: 25px;
+        .card p {
+            margin: 0;
+            font-size: 13px;
+            color: var(--text-dim);
+            line-height: 1.5;
+            flex-grow: 1;
         }
-        .group-label {
-            color: #888;
+        .card-url {
+            margin-top: 15px;
+            font-size: 11px;
+            color: #666;
+            border-top: 1px dashed var(--border);
+            padding-top: 10px;
+        }
+        .card:hover .card-url {
+            color: var(--accent);
+        }
+        .footer {
+            margin-top: 50px;
             font-size: 12px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 10px;
-            display: block;
-            border-bottom: 1px dashed #333;
-            padding-bottom: 4px;
-        }
-        .link-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-            gap: 8px;
-        }
-        /* --- IPAD TOUCH TARGETS --- */
-        .vector-link {
-            display: block;
-            background-color: #121212;
-            color: #4CAF50;
-            text-decoration: none;
-            padding: 12px 15px;
-            border: 1px solid #333;
-            border-left: 4px solid #4CAF50;
-            font-size: 15px;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-        .vector-link:active {
-            background-color: #2d2d2d;
-            border-left-color: #fff;
-            color: #fff;
-        }
-        /* Differentiator for external links */
-        .vector-link.external {
-            border-left: 4px solid #d4af37; /* Gold indicator for off-grid links */
-            color: #d4af37;
+            color: var(--border);
+            text-align: center;
         }
     </style>
 </head>
 <body>
-    <div class="header-container">
-        <h2>LNK // ROUTER</h2>
-        <a href="/qc" class="back-btn">&lt;&lt; BACK TO QC</a>
+    <div class="header">
+        <h1>WHAT'S NEW AT WALLYCAD</h1>
+        <p>Latest Protocol Updates, Standalone Modules &amp; Dispatches</p>
     </div>
 
-    <!-- CORE & WORKFLOW -->
-    <div class="link-group">
-        <span class="group-label">Core &amp; Workflow</span>
-        <div class="link-grid">
-            <a href="https://wallycad.com/apps" class="vector-link">APPS</a>
-            <a href="https://wallycad.com/qc/" class="vector-link">QuickClick</a>
-            <a href="https://wallycad.com/routetwo" class="vector-link">R2</a>
-            <a href="https://wallycad.com/slideshow" class="vector-link">SlideShow</a>
-            <a href="https://wallycad.com/time" class="vector-link">TIME...</a>
-            <a href="https://wallycad.com/todo" class="vector-link">TODO</a>
-            <a href="https://wallycad.com/tutor" class="vector-link">TUTOR</a>
-            <a href="https://wallycad.com/" class="vector-link">WAL</a>
-        </div>
-    </div>
+    <div class="grid-container">    
 
-    <!-- CAD GEOMETRY & SURVEYING -->
-    <div class="link-group">
-        <span class="group-label">CAD Geometry &amp; Surveying</span>
-        <div class="link-grid">
-            <a href="https://wallycad.com/arc" class="vector-link">ARC</a>
-            <a href="https://wallycad.com/array-polar" class="vector-link">ARRAY-POLAR</a>
-            <a href="https://wallycad.com/box" class="vector-link">BOX</a>
-            <a href="https://wallycad.com/trig" class="vector-link">TRIG</a>
-            <a href="https://wallycad.com/cofp" class="vector-link">CofP</a>
-            <a href="https://wallycad.com/deck" class="vector-link">Deck</a>
-            <a href="https://wallycad.com/fan" class="vector-link">FAN</a>
-            <a href="https://wallycad.com/mir" class="vector-link">MIR</a>
-            <a href="https://wallycad.com/stair" class="vector-link">STAIR</a>
-            <a href="https://wallycad.com/trans-rot/" class="vector-link">TRANS-ROT</a>
-            <a href="https://wallycad.com/trapezoid" class="vector-link">TRAPEZOID</a>
-            <a href="https://wallycad.com/traverse/" class="vector-link">TRAVERSE</a>
-            <a href="https://wallycad.com/utm" class="vector-link">UTM</a>
-        </div>
-    </div>
+        <!-- THE WIB WHEEL (NEW) -->
+        <a href="https://wallycad.com/wib_wheel" class="card">
+            <span class="card-tag">NEW MODULE</span>
+            <h2>The WIB Wheel (n = 52)</h2>
+            <p>Radial trapezoid ring generator and interactive compass spinner indexing all 52 West Coast corridor nodes counter-clockwise from 12:00 (R = 10, adjustable R2) with clean WallyCAD x y polyline export.</p>
+            <div class="card-url">wallycad.com/wib_wheel</div>
+        </a>
 
-    <!-- DATA & FILE CONVERTERS -->
-    <div class="link-group">
-        <span class="group-label">Data &amp; Converters</span>
-        <div class="link-grid">
-            <a href="https://wallycad.com/jsontowally" class="vector-link">JSONTOWALLY</a>
-            <a href="https://wallycad.com/w2j" class="vector-link">W2J</a>
-        </div>
-    </div>
+        <!-- V17 CORE ENGINE -->
+        <a href="https://wallycad.com/v17" class="card">
+            <span class="card-tag core">CORE ENGINE UPDATE</span>
+            <h2>WallyCAD v1.0.17</h2>
+            <p>Modular Euclidean JS engine featuring principal PASTE/COPY SDJ I/O, VIA mitered WALL offsets, Smart Dimensioning (DIM/DIMH/DIMV), interactive MID &amp; DIST tools, batch SCRIPT runner, R12 ASCII .DXF export, and 110x85 Title Block plotting.</p>
+            <div class="card-url">wallycad.com/v17</div>
+        </a>
 
-    <!-- PROJECTS & ARCHIVES -->
-    <div class="link-group">
-        <span class="group-label">Projects &amp; Reference</span>
-        <div class="link-grid">
-            <a href="https://wallycad.com/deer" class="vector-link">Deer</a>
-            <a href="https://wallycad.com/heritage" class="vector-link">Heritage</a>
-            <a href="https://wallycad.com/pdx" class="vector-link">PDX_LV</a>
-            <a href="https://wallycad.com/sandra" class="vector-link">Sandra</a>
-            <a href="https://wallycad.com/trailer" class="vector-link">Trailer</a>
-            <a href="https://wallycad.com/wib" class="vector-link">WIB</a>
-            <a href="https://wallycad.com/wrightwood" class="vector-link">Wrightwood</a>
-        </div>
-    </div>
+        <!-- S2 MASTER VIEWPORT -->
+        <a href="https://wallycad.com/s2" class="card">
+            <span class="card-tag core">DUAL-PANE WORKSPACE</span>
+            <h2>S2 Master Viewport</h2>
+            <p>Touch-optimized split workstation pairing /router (left pane) with /v17 (right pane) and preset split ratios for tab-free SDJ geometry transfer on iPad and Dell 2-in-1 devices.</p>
+            <div class="card-url">wallycad.com/s2</div>
+        </a>
 
-    <!-- GITHUB REPOSITORIES -->
-    <div class="link-group">
-        <span class="group-label">GitHub // btlsp2000</span>
-        <div class="link-grid">
-            <a href="https://github.com/btlsp2000?tab=repositories" target="_blank" class="vector-link external">All Repos (btlsp2000)</a>
-            <a href="https://btlsp2000.github.io/wally/" target="_blank" class="vector-link external">Pages: /wally</a>
-            <a href="https://github.com/btlsp2000/wally" target="_blank" class="vector-link external">Repo: wally</a>
-            <a href="https://github.com/btlsp2000/wally-v1" target="_blank" class="vector-link external">Repo: wally-v1</a>
-        </div>
-    </div>
+        <!-- UNIVERSAL TRANSLATION MATRIX -->
+        <a href="https://wallycad.com/utm" class="card">
+            <span class="card-tag core">CORE UTILITY v2.1</span>
+            <h2>Universal Translation Matrix</h2>
+            <p>Bi-directional translator across Tuples, SDJ, JSON (with header-row auto-sanitizer), .WALLY, and DXF, now equipped with a Pivot (Px, Py) transform bar (Shift, Rotate, Scale, Mirror) and live 2D preview canvas.</p>
+            <div class="card-url">wallycad.com/utm</div>
+        </a>
 
-    <!-- EXTERNAL UTILITIES -->
-    <div class="link-group">
-        <span class="group-label">External Anchors (Web)</span>
-        <div class="link-grid">
-            <a href="https://chat.google.com" target="_blank" class="vector-link external">Comms / AI</a>
-            <a href="https://www.desmos.com/calculator" target="_blank" class="vector-link external">Desmos Graphing</a>
-            <a href="https://dxfviewer.app/" target="_blank" class="vector-link external">DXF Viewer</a>
-            <a href="https://pinetools.com/invert-image-colors" target="_blank" class="vector-link external">PineTools (Invert Image)</a>
-            <a href="https://www.calculator.net/scientific-calculator.html" target="_blank" class="vector-link external">Scientific Calculator</a>
-        </div>
+        <!-- STRUCTURAL STEEL RAILING GENERATOR -->
+        <a href="https://wallycad.com/rail" class="card">
+            <span class="card-tag">NEW MODULE</span>
+            <h2>Wally Rail Generator</h2>
+            <p>Parametric structural steel railing builder engineered from DT LV field specs (36" H × 52" C-to-C). Generates automated linear-footage cut lists and layered .DXF / .WALLY LINE primitives.</p>
+            <div class="card-url">wallycad.com/rail</div>
+        </a>
+
+        <!-- 2D VECTOR SANDBOX -->
+        <a href="https://wallycad.com/vec" class="card">
+            <span class="card-tag">NEW MODULE</span>
+            <h2>2D Vector Math Sandbox</h2>
+            <p>Interactive Cartesian canvas with grid-snapping drag handles. Computes live vector sums, dot products, 2D cross determinants, orthogonal projections, and unit circle normalization.</p>
+            <div class="card-url">wallycad.com/vec</div>
+        </a>
+
+        <!-- DXF TO SDJ CONVERTER -->
+        <a href="https://wallycad.com/dxf2sdj" class="card">
+            <span class="card-tag core">NEW CONVERTER</span>
+            <h2>DXF to SDJ Converter</h2>
+            <p>Standalone ASCII .DXF parser supporting LINE, LWPOLYLINE, POLYLINE, and POINT entities. Outputs flat, segmented, or columnar SDJ coordinate streams with layer filtering and vertex chaining.</p>
+            <div class="card-url">wallycad.com/dxf2sdj</div>
+        </a>
+
+        <!-- WALLY TO DXF CONVERTER -->
+        <a href="https://wallycad.com/wally2dxf" class="card">
+            <span class="card-tag core">CONVERTER</span>
+            <h2>WALLY2DXF Translator</h2>
+            <p>Bi-directional coordinate translator converting JSON, Canvas JSON, or raw coordinate pairs into Space-Delimited JSON (SDJ), monospace columnar tables, and 2D AutoCAD DXF files.</p>
+            <div class="card-url">wallycad.com/wally2dxf</div>
+        </a>
+
+        <!-- ROUTE 2 DISPATCHES & MINI-ZINES -->
+        <a href="https://wallycad.com/rtwo" class="card">
+            <span class="card-tag dispatch">DISPATCH &amp; PRINT</span>
+            <h2>Route 2 (/rtwo)</h2>
+            <p>Field-to-CAD broadsheet dispatches, presentation decks, and single-sheet 8.5" × 11" landscape 8-page foldable mini-zine impositions documenting the v17 round-trip workflow.</p>
+            <div class="card-url">wallycad.com/rtwo</div>
+        </a>
+
+        <!-- LAS VEGAS VALLEY SPATIAL INDEX -->
+        <a href="https://wallycad.com/lvmap" class="card">
+            <span class="card-tag">SPATIAL UTILITY</span>
+            <h2>LV Valley Region Matrix</h2>
+            <p>Normalized 0–100 North-Up coordinate map indexing Las Vegas Valley municipalities, townships, and I-15 / US-95 / I-215 corridors with direct .DXF and .WALLY export.</p>
+            <div class="card-url">wallycad.com/lvmap</div>
+        </a>
+
+        <!-- FERRIS WHEEL KINEMATICS -->
+        <a href="https://wallycad.com/wheel" class="card">
+            <span class="card-tag">STANDALONE MODULE</span>
+            <h2>Ferris Wheel Kinematics Engine</h2>
+            <p>Parametric wheel generator enforcing plumb gravity orientation (-&theta;) for suspended gondolas. Supports single-detail sketch mode at &theta; = 23&deg; or multi-car circular arrays with live SDJ, DXF, and SVG output.</p>
+            <div class="card-url">wallycad.com/wheel</div>
+        </a>
+
+        <!-- PERIMETER TRAVERSE & SURVEY -->
+        <a href="https://wallycad.com/traverse" class="card">
+            <span class="card-tag">SURVEYING / COGO</span>
+            <h2>Perimeter Traverse Tool</h2>
+            <p>Closed-loop boundary takeoff engine computing site perimeters from bearing and distance tuples, acreage, square footage, and closure tolerances.</p>
+            <div class="card-url">wallycad.com/traverse</div>
+        </a>
+
+        <!-- STAIR & DECK FRAMING -->
+        <a href="https://wallycad.com/stair" class="card">
+            <span class="card-tag">ARCHITECTURAL</span>
+            <h2>Stair Stringer &amp; Deck Modules</h2>
+            <p>Parametric stair stringer rise/run geometry calculator (/stair) paired with 2D structural joist spacing and framing run layouts (/deck).</p>
+            <div class="card-url">wallycad.com/stair</div>
+        </a>
+
+        <!-- ARC & PARABOLA CURVE ENGINES -->
+        <a href="https://wallycad.com/arc" class="card">
+            <span class="card-tag">CURVE ENGINES</span>
+            <h2>Arc, Parabola &amp; Ellipse Suite</h2>
+            <p>Parametric curve generators for Euclidean radial sweeps (/arc), vertex-form arch/sag profiles (/parabola), and rotated conic ellipses (/ellipse) outputting 1D SDJ streams.</p>
+            <div class="card-url">wallycad.com/arc</div>
+        </a>
+
+        <!-- BOX, TRAPEZOID & FINGER JOINT -->
+        <a href="https://wallycad.com/trapezoid" class="card">
+            <span class="card-tag">PROFILE GENERATORS</span>
+            <h2>Box, Trapezoid &amp; Finger Joint</h2>
+            <p>Parametric closed-profile builders for rectangular nets (/box), tapered non-orthogonal trapezoids (/trapezoid), and precision box-joint tooth arrays (/finger).</p>
+            <div class="card-url">wallycad.com/trapezoid</div>
+        </a>
+
+        <!-- TRANSFORMS: MIRROR, ROTATE, OFFSET, POLAR -->
+        <a href="https://wallycad.com/trans-rot" class="card">
+            <span class="card-tag">TRANSFORMS</span>
+            <h2>Trans-Rot, Mirror, Offset &amp; Polar</h2>
+            <p>Dedicated geometry modifiers for origin shifts and pivot rotations (/trans-rot), multi-axis reflection (/mir), parallel wall/perimeter offsets (/offset), and circular arrays (/array-polar).</p>
+            <div class="card-url">wallycad.com/trans-rot</div>
+        </a>
+
+        <!-- PERSONAL HEALTH MANAGER -->
+        <a href="https://wallycad.com/health" class="card">
+            <span class="card-tag">PERSONAL UTILITY</span>
+            <h2>Personal Health Manager</h2>
+            <p>Zero-dependency JSON health tracker managing vitals, daily medications and refill alerts, chronic conditions, and an RTC transit-indexed provider and pharmacy directory.</p>
+            <div class="card-url">wallycad.com/health</div>
+        </a>
+
+        <!-- DASHBOARD -->
+        <a href="https://wallycad.com/home" class="card">
+            <span class="card-tag core">SYSTEM HUB</span>
+            <h2>The Dashboard (CP)</h2>
+            <p>Your centralized Control Panel and dynamic router. Access the core drafting engine and all auxiliary tools from a single, unified interface without cluttering browser tabs.</p>
+            <div class="card-url">wallycad.com/home</div>
+        </a>
+        
+        <!-- TEXTBOOK -->
+        <a href="https://wallycad.com/textbook" class="card">
+            <span class="card-tag">LEARNING RESOURCE</span>
+            <h2>WallyCAD Textbook</h2>
+            <p>The official digital curriculum for mastering the engine. Features beginner and advanced lessons covering structural framing and shop detailing, embedded directly via Google Docs for lab instruction.</p>
+            <div class="card-url">wallycad.com/textbook</div>
+        </a>
+
+        <!-- BORDER/TITLE BLOCK (BTB) -->
+        <a href="https://wallycad.com/btb" class="card">
+            <span class="card-tag core">CORE FEATURE</span>
+            <h2>Border / Title Block (BTB)</h2>
+            <p>Automate your architectural layout prep. Instantly generate a scalable landscape sheet boundary and a pre-configured title block (Project, Client, Date) using the new BORDER command.</p>
+            <div class="card-url">wallycad.com/btb</div>
+        </a>
+
+        <!-- TIMER -->
+        <a href="https://wallycad.com/timer" class="card">
+            <span class="card-tag">UTILITY</span>
+            <h2>Sprint Timer</h2>
+            <p>A minimalist, dark-mode 30-minute interval timer designed for focused drafting sprints. Features dynamic browser tab updates to track time while working in other windows.</p>
+            <div class="card-url">wallycad.com/timer</div>
+        </a>        
+        
+        <!-- SVG GENERATOR -->
+        <a href="https://wallycad.com/svg" class="card">
+            <span class="card-tag">STANDALONE MODULE</span>
+            <h2>SVG Generator</h2>
+            <p>Translate WallyCAD vector matrices into Scalable Vector Graphics. Export clean, resolution-independent paths for web publishing and high-fidelity print integration.</p>
+            <div class="card-url">wallycad.com/svg</div>
+        </a>            
+        
+        <!-- MASTER BOOKLET -->
+        <a href="https://wallycad.com/master-booklet" class="card">
+            <span class="card-tag">DOCUMENTATION</span>
+            <h2>Master Booklet</h2>
+            <p>A standardized 11" x 8.5" landscape print template for physical reference manuals. Utilizes a Q2-3 inside spread layout to efficiently produce foldable, pocket-sized CAD documentation.</p>
+            <div class="card-url">wallycad.com/master-booklet</div>
+        </a>        
+        
+        <!-- JSON TO WALLY -->
+        <a href="https://wallycad.com/jsontowally" class="card">
+            <span class="card-tag">STANDALONE MODULE</span>
+            <h2>JSON to SDJ Converter</h2>
+            <p>Sanitize and flatten raw coordinate data into mathematically perfect Space-Delimited JSON (SDJ) strings. Now equipped with intelligent auto-quoting for multi-word labels.</p>
+            <div class="card-url">wallycad.com/jsontowally</div>
+        </a>        
+    </div>
+    
+    <div class="footer">
+        &copy; 2026 WALLYCAD ENTERPRISE | LKA
     </div>
 </body>
 </html>
