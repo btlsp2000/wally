@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>WallyCAD 2x3.5 QR Calling Cards</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  @page { size: letter landscape; margin: 0.5in; }
+  body {
+    background: #ffffff;
+    color: #000000;
+    font-family: 'Courier New', Courier, monospace;
+    margin: 0;
+    padding: 20px;
+  }
+  .sheet {
+    display: grid;
+    grid-template-columns: repeat(3, 3.5in);
+    gap: 0.25in;
+    justify-content: center;
+  }
+  .card {
+    width: 3.5in;
+    height: 2.0in;
+    border: 1.5px dashed #333;
+    box-sizing: border-box;
+    padding: 0.18in;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #fff;
+  }
+  .info {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+    max-width: 1.85in;
+  }
+  .brand {
+    font-size: 13pt;
+    font-weight: bold;
+    letter-spacing: 0.5px;
+    border-bottom: 1.5px solid #000;
+    padding-bottom: 3px;
+  }
+  .sub {
+    font-size: 8.5pt;
+    line-height: 1.3;
+    margin-top: 6px;
+  }
+  .url {
+    font-size: 9pt;
+    font-weight: bold;
+    background: #000;
+    color: #00ff00;
+    padding: 3px 5px;
+    display: inline-block;
+  }
+  .qr-box {
+    width: 1.25in;
+    height: 1.25in;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #000;
+    padding: 4px;
+  }
+  @media print {
+    body { padding: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="sheet">
+  <!-- Card 1: /mike -->
+  <div class="card">
+    <div class="info">
+      <div>
+        <div class="brand">BTLSP / WALLYCAD</div>
+        <div class="sub"><strong>ARMike</strong><br>Adventure Road Trips &amp; Route 2 Archive</div>
+      </div>
+      <div class="url">wallycad.com/mike</div>
+    </div>
+    <div class="qr-box" id="qr-mike"></div>
+  </div>
+
+  <!-- Card 2: /qr-card -->
+  <div class="card">
+    <div class="info">
+      <div>
+        <div class="brand">BARSTOW BILL</div>
+        <div class="sub"><strong>Digital Calling Card</strong><br>CAD Utilities, Books &amp; Contact Hub</div>
+      </div>
+      <div class="url">wallycad.com/qr-card</div>
+    </div>
+    <div class="qr-box" id="qr-card"></div>
+  </div>
+
+  <!-- Card 3: /time -->
+  <div class="card">
+    <div class="info">
+      <div>
+        <div class="brand">WALLYCAD UTILITY</div>
+        <div class="sub"><strong>Vocal Clock &amp; Time</strong><br>Browser-Native Time &amp; Schedule Tool</div>
+      </div>
+      <div class="url">wallycad.com/time</div>
+    </div>
+    <div class="qr-box" id="qr-time"></div>
+  </div>
+</div>
+
+<script>
+  const targets = [
+    { id: "qr-mike", url: "https://wallycad.com/mike" },
+    { id: "qr-card", url: "https://wallycad.com/qr-card" },
+    { id: "qr-time", url: "https://wallycad.com/time" }
+  ];
+  targets.forEach(t => {
+    new QRCode(document.getElementById(t.id), {
+      text: t.url,
+      width: 112,
+      height: 112,
+      colorDark: "#000000",
+      colorLight: "#ffffff",
+      correctLevel: QRCode.CorrectLevel.M
+    });
+  });
+</script>
+
+</body>
+</html>
