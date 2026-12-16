@@ -6,8 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>WallyCAD | Routing...</title>
     
-    <!-- 1. PRIMARY ROUTER: Meta Refresh (0 seconds) -->
-    <meta http-equiv="refresh" content="0; url=/v17/">
+    <!-- 1. PRIMARY ROUTER: Meta Refresh (1s delay allows double-click intercept) -->
+    <meta http-equiv="refresh" content="1; url=/time/">
     
     <style>
         /* Dark mode styling prevents a white flash during the split-second redirect */
@@ -21,6 +21,8 @@
             align-items: center;
             height: 100vh;
             margin: 0;
+            user-select: none;
+            cursor: pointer;
         }
         .terminal {
             border: 1px solid #444;
@@ -28,6 +30,11 @@
             padding: 30px;
             text-align: center;
             box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+        .sub {
+            color: #4CAF50;
+            font-size: 0.85rem;
+            margin-top: 8px;
         }
         a {
             color: #00ff00;
@@ -45,17 +52,29 @@
 <body>
 
     <div class="terminal">
-        <div>SYS.ROUTING // TARGET: V17</div>
-        <a href="/v17/" id="manual-link">MANUAL OVERRIDE</a>
+        <div>SYS.ROUTING // TARGET: /TIME/</div>
+        <div class="sub">[DOUBLE-CLICK ANYWHERE FOR WALLYCAD.COM/NEW]</div>
+        <a href="/time/" id="manual-link">MANUAL OVERRIDE (/TIME/)</a>
     </div>
 
-    <!-- 2. SECONDARY ROUTER: JavaScript Fallback -->
+    <!-- 2. SECONDARY ROUTER & DOUBLE-CLICK INTERCEPT -->
     <script>
-        // To bump future versions, simply change this string to "/v18/", "/v19/", etc.
-        const targetDirectory = "/time/";
-        
-        // Use replace() so the redirect doesn't clutter the browser's back button history
-        window.location.replace(targetDirectory);
+        const primaryTarget = "/time/";
+        const dblClickTarget = "https://wallycad.com/new";
+
+        // Intercept double-click anywhere on the page to route to wallycad.com/new
+        let routed = false;
+        window.addEventListener("dblclick", () => {
+            routed = true;
+            window.location.replace(dblClickTarget);
+        });
+
+        // Default primary redirect after 1000ms (gives time to double-click)
+        setTimeout(() => {
+            if (!routed) {
+                window.location.replace(primaryTarget);
+            }
+        }, 1000);
     </script>
 
 </body>
