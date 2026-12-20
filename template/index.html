@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WallyCAD · Universal Project Template Generator (WC-TPL-001)</title>
+  <style>
+    :root {
+      --bg: #12161b;
+      --panel: #1b222a;
+      --border: #2e3844;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #3fb950;
+      --highlight: #58a6ff;
+      --warn: #d29922;
+    }
+    * { box-sizing: border-box; font-family: "Courier New", Courier, monospace; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    header h1 { margin: 0; font-size: 18px; color: var(--highlight); }
+    header span { font-size: 12px; color: var(--muted); }
+    .layout {
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 4px; }
+    input[type="text"], input[type="date"], select, textarea {
+      width: 100%;
+      background: #0d1117;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 7px 8px;
+      font-size: 12.5px;
+    }
+    textarea { resize: vertical; line-height: 1.45; }
+    #mdOut { height: 420px; color: var(--accent); font-size: 11.5px; }
+    #routesOut { height: 110px; color: var(--highlight); font-size: 11.5px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .section-tag {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--highlight);
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+      margin-top: 2px;
+    }
+    .btns { display: flex; gap: 8px; flex-wrap: wrap; }
+    button {
+      background: var(--highlight);
+      color: #0d1117;
+      border: none;
+      border-radius: 4px;
+      padding: 7px 12px;
+      font-weight: bold;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    button.apply { background: var(--accent); }
+    button.warn { background: var(--warn); }
+    button.secondary { background: #2e3844; color: var(--text); }
+    button:hover { opacity: 0.9; }
+    .hint { font-size: 11px; color: var(--muted); }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>WallyCAD · Universal Project Template Generator</h1>
+    <span>WC-TPL-001 · 6-Section Blueprint + /new &amp; /router HTML</span>
+  </header>
+
+  <div class="layout">
+    <!-- LEFT: INPUT FORM -->
+    <div class="panel">
+      <div class="section-tag" style="border-top:none; padding-top:0;">Project Identity</div>
+      <div>
+        <label for="titleEl">Project Title</label>
+        <input id="titleEl" type="text" value="Room 219 SDJ Isolator & Resizer">
+      </div>
+      <div class="grid-3">
+        <div>
+          <label for="codeEl">Doc Code</label>
+          <input id="codeEl" type="text" value="MOD">
+        </div>
+        <div>
+          <label for="slugEl">Route Slug</label>
+          <input id="slugEl" type="text" value="modify">
+        </div>
+        <div>
+          <label for="statusEl">Status</label>
+          <select id="statusEl">
+            <option value="Draft">Draft</option>
+            <option value="Active" selected>Active</option>
+            <option value="Complete">Complete</option>
+            <option value="Archived">Archived</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label for="dateEl">Date</label>
+          <input id="dateEl" type="date" value="2026-12-20">
+        </div>
+        <div>
+          <label for="fileEl">Primary HTML File</label>
+          <input id="fileEl" type="text" value="modify/index.html">
+        </div>
+      </div>
+
+      <div class="section-tag">Core Technical Spec</div>
+      <div>
+        <label for="purposeEl">One-Line Purpose</label>
+        <input id="purposeEl" type="text" value="Isolate furniture boxes in SDJ streams and resize estimates to measured dimensions.">
+      </div>
+      <div class="grid-2">
+        <div>
+          <label for="inputSpecEl">Inputs</label>
+          <input id="inputSpecEl" type="text" value="SDJ [LINE] & [TEXT] stream">
+        </div>
+        <div>
+          <label for="outputSpecEl">Outputs</label>
+          <input id="outputSpecEl" type="text" value="Updated SDJ stream">
+        </div>
+      </div>
+      <div>
+        <label for="anchorEl">Core Anchor / Invariant</label>
+        <input id="anchorEl" type="text" value="Corner A(x, y) fixed; rotation θ preserved">
+      </div>
+
+      <div class="section-tag">Context &amp; People</div>
+      <div>
+        <label for="peopleEl">Key People / Venues / Cross-Links</label>
+        <input id="peopleEl" type="text" value="Room 219, Carson View Suites, /routetwo, /cofp">
+      </div>
+      <div>
+        <label for="todoEl">Next Concrete TODO</label>
+        <input id="todoEl" type="text" value="Verify remaining furniture pieces against field measurements">
+      </div>
+
+      <div class="btns">
+        <button id="copyMdBtn" class="apply">Copy Full Markdown</button>
+        <button id="copyRoutesBtn" class="warn">Copy /new + /router HTML</button>
+        <button id="resetBtn" class="secondary">Reset Sample</button>
+      </div>
+      <div class="hint">All outputs update live as you type. Paste the Markdown directly into your master doc and the HTML snippets into <code>/new</code> and <code>/router</code>.</div>
+    </div>
+
+    <!-- RIGHT: GENERATED OUTPUTS -->
+    <div class="panel">
+      <label for="mdOut">Generated 6-Section Project Template (Markdown)</label>
+      <textarea id="mdOut" readonly></textarea>
+
+      <label for="routesOut">Ready-to-Paste /new &amp; /router HTML Entries</label>
+      <textarea id="routesOut" readonly></textarea>
+    </div>
+  </div>
+
+<script>
+  const ids = [
+    'titleEl', 'codeEl', 'slugEl', 'statusEl', 'dateEl', 'fileEl',
+    'purposeEl', 'inputSpecEl', 'outputSpecEl', 'anchorEl', 'peopleEl', 'todoEl'
+  ];
+  const els = Object.fromEntries(ids.map(id => [id, document.getElementById(id)]));
+  const mdOut = document.getElementById('mdOut');
+  const routesOut = document.getElementById('routesOut');
+
+  function cleanSlug(s) {
+    return (s || 'project').trim().replace(/^\/+|\/+$/g, '').toLowerCase().replace(/\s+/g, '-');
+  }
+
+  function cleanCode(s) {
+    return (s || 'PRJ').trim().toUpperCase().replace(/[^A-Z0-9-]/g, '');
+  }
+
+  function build() {
+    const title   = els.titleEl.value.trim() || 'Untitled Project';
+    const code    = cleanCode(els.codeEl.value);
+    const slug    = cleanSlug(els.slugEl.value);
+    const status  = els.statusEl.value;
+    const date    = els.dateEl.value || '2026-12-20';
+    const file    = els.fileEl.value.trim() || `${slug}.html`;
+    const purpose = els.purposeEl.value.trim() || 'Describe exact problem solved.';
+    const inputs  = els.inputSpecEl.value.trim() || 'Raw data';
+    const outputs = els.outputSpecEl.value.trim() || 'Processed output';
+    const anchor  = els.anchorEl.value.trim() || 'Fixed reference point';
+    const people  = els.peopleEl.value.trim() || 'TBD';
+    const todo    = els.todoEl.value.trim() || 'Next step';
+
+    const docId = `WC-${code}-001`;
+
+    const newHtml = `<!-- /new -->
+<li>
+  <strong>${date}</strong> — Added
+  <a href="https://wallycad.com/${slug}">/${slug}</a> (${purpose}),
+  <code>${file}</code>, and <code>/Q2-3</code> spread (${docId}).
+</li>`;
+
+    const routerHtml = `<!-- /router -->
+<li><a href="https://wallycad.com/${slug}">/${slug}</a> — ${title}</li>`;
+
+    routesOut.value = `${newHtml}\n\n${routerHtml}`;
+
+    mdOut.value = `# Project: ${title}
+**ID:** ${docId}  
+**Rev:** 1.0  
+**Date:** ${date}  
+**Primary Route:** \`wallycad.com/${slug}\`  
+**Status:** ${status}  
+
+---
+
+## 1. Source (HTML Standalone / Code)
+* **Primary File:** \`${file}\`
+* **Engine / Dependencies:** Standalone HTML5 + CSS + JS (zero external deps)
+* **Inputs:** ${inputs}
+* **Outputs:** ${outputs}
+* **Core Anchor / Invariant:** ${anchor}
+
+---
+
+## 2. Operating Manual (Concise)
+* **Purpose:** ${purpose}
+* **Quick-Start Workflow:**
+  1. **Input / Capture:** Paste or load source data.
+  2. **Isolate / Configure:** Select target component or set parameters.
+  3. **Verify:** Inspect live preview / canvas output.
+  4. **Commit / Export:** Copy result and stamp source \`[INGESTED ${date}]\`.
+* **Routing / Filing Rule:** One primary home (\`wallycad.com/${slug}\`).
+
+---
+
+## 3. \`/Q2-3\` Printable Spread
+* **File:** \`q2-3-spread-${slug}.html\` (landscape 2-page CSS grid)
+* **Left Page (Q2):** Title, \`${docId}\`, purpose, pipeline diagram, step-by-step procedure.
+* **Right Page (Q3):** Controls table, diagram/output format envelope, worked example, checklist.
+
+---
+
+## 4. \`/new\` & \`/router\` Linkage
+\`\`\`html
+${newHtml}
+
+${routerHtml}
+\`\`\`
+
+---
+
+## 5. Technical Documentation & Data Standards
+* **Format / Schema:** Follow \`WC-DOS-001\` (one entity per block; closed loops; explicit label pairing).
+* **Change / Measurement Log:**
+  | Item / Parameter | Estimated / Old | Actual / New | Delta / Note |
+  | :--- | :--- | :--- | :--- |
+  | \`<Item>\` | \`<Old>\` | \`<New>\` | \`<Delta>\` |
+
+---
+
+## 6. Collaboration Notes & Correspondence
+* **Key People / Context:** ${people}
+* **Dated Milestones / Evidence:** Initiated ${date}
+* **Open TODOs:**
+  - [ ] ${todo}
+`;
+  }
+
+  ids.forEach(id => els[id].addEventListener('input', build));
+
+  document.getElementById('copyMdBtn').addEventListener('click', () => {
+    navigator.clipboard.writeText(mdOut.value);
+  });
+  document.getElementById('copyRoutesBtn').addEventListener('click', () => {
+    navigator.clipboard.writeText(routesOut.value);
+  });
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    els.titleEl.value = 'Room 219 SDJ Isolator & Resizer';
+    els.codeEl.value = 'MOD';
+    els.slugEl.value = 'modify';
+    els.statusEl.value = 'Active';
+    els.dateEl.value = '2026-12-20';
+    els.fileEl.value = 'modify/index.html';
+    els.purposeEl.value = 'Isolate furniture boxes in SDJ streams and resize estimates to measured dimensions.';
+    els.inputSpecEl.value = 'SDJ [LINE] & [TEXT] stream';
+    els.outputSpecEl.value = 'Updated SDJ stream';
+    els.anchorEl.value = 'Corner A(x, y) fixed; rotation θ preserved';
+    els.peopleEl.value = 'Room 219, Carson View Suites, /routetwo, /cofp';
+    els.todoEl.value = 'Verify remaining furniture pieces against field measurements';
+    build();
+  });
+
+  build();
+</script>
+</body>
+</html>
