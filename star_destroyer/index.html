@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WallyCAD — Star Destroyer Parametric Builder</title>
+  <style>
+    * { box-sizing: border-box; font-family: "Courier New", Courier, monospace; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: #12161b;
+      color: #e6edf3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    h1 { margin: 0; font-size: 18px; color: #58a6ff; }
+    .controls {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+      background: #1b222a;
+      border: 1px solid #2e3844;
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+    input[type="number"] {
+      width: 68px;
+      background: #0d1117;
+      color: #e6edf3;
+      border: 1px solid #2e3844;
+      border-radius: 4px;
+      padding: 4px 6px;
+    }
+    button {
+      background: #3fb950;
+      color: #0d1117;
+      border: none;
+      border-radius: 4px;
+      padding: 6px 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    canvas {
+      background: #ffffff;
+      border: 1px solid #2e3844;
+      border-radius: 6px;
+      max-width: 100%;
+    }
+    pre {
+      width: 100%;
+      max-width: 620px;
+      background: #0d1117;
+      border: 1px solid #2e3844;
+      border-radius: 6px;
+      padding: 10px;
+      font-size: 11px;
+      overflow-x: auto;
+      color: #3fb950;
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>WallyCAD · Star Destroyer Parametric Builder</h1>
+
+  <div class="controls">
+    <label>Scale: <input id="scaleInput" type="number" step="0.1" value="1.0" min="0.1"></label>
+    <label>Engine R: <input id="radiusInput" type="number" step="0.5" value="7.5" min="1"></label>
+    <button id="copyBtn">Copy [LINE] SDJ</button>
+  </div>
+
+  <canvas id="sdCanvas" width="600" height="440"></canvas>
+  <pre id="sdjOut"></pre>
+
+<script>
+  const canvas = document.getElementById('sdCanvas');
+  const ctx = canvas.getContext('2d');
+  const scaleEl = document.getElementById('scaleInput');
+  const radiusEl = document.getElementById('radiusInput');
+  const sdjOut = document.getElementById('sdjOut');
+
+  function fmt(n) { return Number(n.toFixed(2)); }
+
+  function render() {
+    const s = parseFloat(scaleEl.value) || 1.0;
+    const r = (parseFloat(radiusEl.value) || 7.5) * s;
+
+    // Parametric points (Cartesian +Y up)
+    const L = { x: -50 * s, y: 0 };
+    const T = { x: 0,       y: 40 * s };
+    const R = { x: 50 * s,  y: 0 };
+    const M = { x: 0,       y: 10 * s };
+    const B = { x: 0,       y: -20 * s };
+    const engines = [
+      { x: -25 * s, y: -1.5 * s },
+      { x: 0,       y: -1.5 * s },
+      { x: 25 * s,  y: -1.5 * s }
+    ];
+
+    // Map to canvas
+    const cx = canvas.width / 2;
+    const cy = canvas.height / 2 + 40;
+    const px = 4.2; // pixels per CAD unit
+    const sx = x => cx + x * px;
+    const sy = y => cy - y * px;
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // 1. Left Hull Facet (Light Blue)
+    ctx.beginPath();
+    ctx.moveTo(sx(L.x), sy(L.y));
+    ctx.lineTo(sx(T.x), sy(T.y));
+    ctx.lineTo(sx(M.x), sy(M.y));
+    ctx.closePath();
+    ctx.fillStyle = '#9ed9ea';
+    ctx.fill();
+    ctx.strokeStyle = '#000';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // 2. Right Hull Facet (Light Gray)
+    ctx.beginPath();
+    ctx.moveTo(sx(T.x), sy(T.y));
+    ctx.lineTo(sx(R.x), sy(R.y));
+    ctx.lineTo(sx(M.x), sy(M.y));
+    ctx.closePath();
+    ctx.fillStyle = '#cccccc';
+    ctx.fill();
+    ctx.stroke();
+
+    // 3. Lower Aft Diamond (Black)
+    ctx.beginPath();
+    ctx.moveTo(sx(L.x), sy(L.y));
+    ctx.lineTo(sx(M.x), sy(M.y));
+    ctx.lineTo(sx(R.x), sy(R.y));
+    ctx.lineTo(sx(B.x), sy(B.y));
+    ctx.closePath();
+    ctx.fillStyle = '#050505';
+    ctx.fill();
+    ctx.stroke();
+
+    // 4. Three Red Engine Glows
+    engines.forEach(e => {
+      ctx.beginPath();
+      ctx.arc(sx(e.x), sy(e.y), r * px, 0, Math.PI * 2);
+      ctx.fillStyle = '#e61919';
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([2, 2]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    });
+
+    // Update WallyCAD [LINE] SDJ string
+    const sdj = `[LINE] ${fmt(L.x)} ${fmt(L.y)} ${fmt(T.x)} ${fmt(T.y)} ${fmt(M.x)} ${fmt(M.y)} ${fmt(L.x)} ${fmt(L.y)} ` +
+                `${fmt(T.x)} ${fmt(T.y)} ${fmt(R.x)} ${fmt(R.y)} ${fmt(M.x)} ${fmt(M.y)} ${fmt(T.x)} ${fmt(T.y)} ` +
+                `${fmt(L.x)} ${fmt(L.y)} ${fmt(M.x)} ${fmt(M.y)} ${fmt(R.x)} ${fmt(R.y)} ${fmt(B.x)} ${fmt(B.y)} ${fmt(L.x)} ${fmt(L.y)} T:0`;
+    sdjOut.textContent = sdj;
+  }
+
+  scaleEl.addEventListener('input', render);
+  radiusEl.addEventListener('input', render);
+  document.getElementById('copyBtn').addEventListener('click', () => {
+    navigator.clipboard.writeText(sdjOut.textContent);
+  });
+
+  render();
+</script>
+</body>
+</html>
