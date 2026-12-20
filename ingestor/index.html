@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WallyCAD · R2 Snippet Ingestor</title>
+  <style>
+    :root {
+      --bg: #12161b;
+      --panel: #1b222a;
+      --border: #2e3844;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #3fb950;
+      --highlight: #58a6ff;
+      --warn: #d29922;
+    }
+    * { box-sizing: border-box; font-family: "Courier New", Courier, monospace; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    header h1 { margin: 0; font-size: 18px; color: var(--highlight); }
+    header span { font-size: 12px; color: var(--muted); }
+    .layout {
+      display: grid;
+      grid-template-columns: 440px 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 4px; }
+    input[type="text"], input[type="date"], textarea {
+      width: 100%;
+      background: #0d1117;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 7px 8px;
+      font-size: 12.5px;
+    }
+    textarea { resize: vertical; }
+    #rawBody { height: 180px; line-height: 1.45; }
+    #htmlOut { height: 220px; color: var(--accent); font-size: 11.5px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .section-tag {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--highlight);
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+      margin-top: 2px;
+    }
+    .btns { display: flex; gap: 8px; flex-wrap: wrap; }
+    button {
+      background: var(--highlight);
+      color: #0d1117;
+      border: none;
+      border-radius: 4px;
+      padding: 7px 12px;
+      font-weight: bold;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    button.apply { background: var(--accent); }
+    button.warn { background: var(--warn); }
+    button.secondary { background: #2e3844; color: var(--text); }
+    button:hover { opacity: 0.9; }
+    .preview-box {
+      background: #0d1117;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px;
+      min-height: 220px;
+      overflow-y: auto;
+    }
+    .stamp-bar {
+      background: #0d1117;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--warn);
+      border-radius: 4px;
+      padding: 8px 10px;
+      font-size: 12px;
+      color: var(--warn);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>wallycad.com/routetwo · R2 Snippet Ingestor</h1>
+    <span>Raw Note → Normalized &lt;article class="r2-dispatch"&gt; HTML</span>
+  </header>
+
+  <div class="layout">
+    <!-- LEFT: INPUT & CONTROLS -->
+    <div class="panel">
+      <div>
+        <label for="titleInput">Dispatch Title</label>
+        <input id="titleInput" type="text" value="Full Circle to Carson View">
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label for="dateInput">Event / Dispatch Date</label>
+          <input id="dateInput" type="text" value="December 20, 2026">
+        </div>
+        <div>
+          <label for="locInput">Location Node</label>
+          <input id="locInput" type="text" value="Downtown Las Vegas, NV (Apt 219)">
+        </div>
+      </div>
+
+      <div>
+        <label for="tagsInput">Tags (comma-separated)</label>
+        <input id="tagsInput" type="text" value="Route 2, Heritage Park, CofP, Las Vegas">
+      </div>
+
+      <div class="section-tag">Raw Snippet Body (Blank line = new paragraph)</div>
+      <div>
+        <textarea id="rawBody" placeholder="Paste raw notes here... Use /cofp or /modify to auto-link."></textarea>
+      </div>
+
+      <div class="btns">
+        <button id="copyHtmlBtn" class="apply">Copy Dispatch HTML</button>
+        <button id="copyStampBtn" class="warn">Copy [INGESTED] Stamp</button>
+        <button id="sampleBtn" class="secondary">Load Sample</button>
+        <button id="clearBtn" class="secondary">Clear</button>
+      </div>
+
+      <div class="stamp-bar">
+        <span id="stampText"></span>
+      </div>
+    </div>
+
+    <!-- RIGHT: LIVE PREVIEW & HTML OUTPUT -->
+    <div class="panel">
+      <label>Live Preview (as rendered on wallycad.com/routetwo)</label>
+      <div id="previewBox" class="preview-box"></div>
+
+      <div class="section-tag">Generated HTML Output</div>
+      <textarea id="htmlOut" readonly></textarea>
+    </div>
+  </div>
+
+<script>
+  const titleEl    = document.getElementById('titleInput');
+  const dateEl     = document.getElementById('dateInput');
+  const locEl      = document.getElementById('locInput');
+  const tagsEl     = document.getElementById('tagsInput');
+  const rawBodyEl  = document.getElementById('rawBody');
+  const previewBox = document.getElementById('previewBox');
+  const htmlOut    = document.getElementById('htmlOut');
+  const stampText  = document.getElementById('stampText');
+
+  function escapeHTML(str) {
+    return str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function autoLink(escaped) {
+    // Convert shorthand WallyCAD routes into clickable links
+    return escaped
+      .replace(/(^|\s)(\/cofp)\b/g, '$1<a href="https://wallycad.com/cofp" style="color: #3fb950;">$2</a>')
+      .replace(/(^|\s)(\/modify)\b/g, '$1<a href="https://wallycad.com/modify" style="color: #3fb950;">$2</a>')
+      .replace(/(^|\s)(\/routetwo|\/rtwo)\b/g, '$1<a href="https://wallycad.com/routetwo" style="color: #3fb950;">$2</a>')
+      .replace(/(^|\s)(\/wib)\b/g, '$1<a href="https://wallycad.com/wib" style="color: #3fb950;">$2</a>');
+  }
+
+  function todayISO() {
+    const d = new Date();
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    return `${yyyy}-${mm}-${dd}`;
+  }
+
+  function build() {
+    const title = titleEl.value.trim() || 'Untitled Dispatch';
+    const date  = dateEl.value.trim() || todayISO();
+    const loc   = locEl.value.trim() || 'Route 2';
+    const tags  = tagsEl.value
+      .split(',')
+      .map(t => t.trim())
+      .filter(Boolean);
+
+    const paragraphs = rawBodyEl.value
+      .trim()
+      .split(/\n\s*\n/)
+      .map(p => p.trim())
+      .filter(Boolean)
+      .map(p => {
+        const safe = autoLink(escapeHTML(p)).replace(/\n/g, '<br>');
+        return `  <p>${safe}</p>`;
+      });
+
+    const tagLine = tags.length
+      ? ` · ${escapeHTML(tags.join(' · '))}`
+      : '';
+
+    const html = `<article class="r2-dispatch" style="font-family: 'Courier New', Courier, monospace; max-width: 720px; margin: 24px auto; padding: 20px; border: 1px solid #2e3844; border-radius: 6px; background: #12161b; color: #e6edf3; line-height: 1.6;">
+  <header style="border-bottom: 1px solid #2e3844; padding-bottom: 10px; margin-bottom: 16px;">
+    <div style="font-size: 11px; color: #8b949e; text-transform: uppercase; letter-spacing: 0.06em;">
+      Route 2 Dispatch · ${escapeHTML(date)} · ${escapeHTML(loc)}${tagLine}
+    </div>
+    <h2 style="margin: 6px 0 0 0; font-size: 20px; color: #58a6ff;">${escapeHTML(title)}</h2>
+  </header>
+
+${paragraphs.join('\n\n') || '  <p style="color:#8b949e;"><em>(Empty snippet)</em></p>'}
+
+  <footer style="border-top: 1px solid #2e3844; padding-top: 10px; margin-top: 18px; font-size: 11px; color: #8b949e; display: flex; justify-content: space-between;">
+    <span>wallycad.com/routetwo</span>
+    <span><a href="https://wallycad.com/cofp" style="color: #58a6ff;">Read /cofp</a></span>
+  </footer>
+</article>`;
+
+    htmlOut.value = html;
+    previewBox.innerHTML = html;
+    stampText.textContent = `[INGESTED ${todayISO()}] → /routetwo :: "${title}"`;
+  }
+
+  function loadSample() {
+    titleEl.value = 'Full Circle to Carson View';
+    dateEl.value  = 'December 20, 2026';
+    locEl.value   = 'Downtown Las Vegas, NV (Apt 219)';
+    tagsEl.value  = 'Route 2, Heritage Park, CofP, Las Vegas';
+    rawBodyEl.value =
+`Three years later, the Portland chapter is closed and I am settled into Room 219 at Carson View Suites, mapping the furniture in /modify.
+
+Yesterday at Heritage Park, Orlando asked how /cofp is coming. I told him the truth: making progress, just not fast enough.`;
+    build();
+  }
+
+  [titleEl, dateEl, locEl, tagsEl, rawBodyEl].forEach(el =>
+    el.addEventListener('input', build)
+  );
+
+  document.getElementById('copyHtmlBtn').addEventListener('click', () => {
+    navigator.clipboard.writeText(htmlOut.value);
+  });
+  document.getElementById('copyStampBtn').addEventListener('click', () => {
+    navigator.clipboard.writeText(stampText.textContent);
+  });
+  document.getElementById('sampleBtn').addEventListener('click', loadSample);
+  document.getElementById('clearBtn').addEventListener('click', () => {
+    rawBodyEl.value = '';
+    build();
+  });
+
+  loadSample();
+</script>
+</body>
+</html>
