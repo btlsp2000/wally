@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>WallyCAD — Room 219 Full SDJ ([LINE] + [TEXT]) Isolator & Resizer</title>
+  <title>WallyCAD · wallycad.com/modify — Room 219 SDJ Isolator & Resizer</title>
   <style>
     :root {
       --bg: #12161b;
@@ -52,7 +52,7 @@
     label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 4px; }
     textarea {
       width: 100%;
-      height: 140px;
+      height: 130px;
       background: #0d1117;
       color: var(--text);
       border: 1px solid var(--border);
@@ -61,9 +61,7 @@
       font-size: 12px;
       resize: vertical;
     }
-    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    input[type="number"] {
+    select, input[type="number"] {
       width: 100%;
       background: #0d1117;
       color: var(--text);
@@ -72,6 +70,8 @@
       padding: 6px;
       font-size: 13px;
     }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .section-tag {
       font-size: 11px;
       text-transform: uppercase;
@@ -93,16 +93,18 @@
       cursor: pointer;
     }
     button.apply { background: var(--accent); }
+    button.warn { background: var(--warn); }
     button.secondary { background: #2e3844; color: var(--text); }
-    button:hover { opacity: 0.9; }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    button:hover:not(:disabled) { opacity: 0.9; }
     .output {
       background: #0d1117;
       border: 1px solid var(--border);
       border-radius: 4px;
       padding: 8px;
       font-size: 12px;
-      min-height: 130px;
-      max-height: 220px;
+      min-height: 125px;
+      max-height: 210px;
       overflow: auto;
       white-space: pre-wrap;
       color: var(--accent);
@@ -113,7 +115,7 @@
       border: 1px solid var(--border);
       border-radius: 6px;
       overflow: hidden;
-      min-height: 500px;
+      min-height: 510px;
     }
     canvas { display: block; width: 100%; height: 100%; }
     .legend { font-size: 11px; color: var(--muted); display: flex; gap: 14px; flex-wrap: wrap; }
@@ -123,18 +125,25 @@
 <body>
 
   <header>
-    <h1>WallyCAD · Room 219 Full SDJ ([LINE] + [TEXT]) Isolator &amp; Resizer</h1>
-    <span>Multi-entity stream parser | Anchor Point A</span>
+    <h1>wallycad.com/modify · Room 219 SDJ Isolator &amp; Resizer</h1>
+    <span>Select by [TEXT] label or (w, h) · Anchor Point A · Undo stack</span>
   </header>
 
   <div class="layout">
     <div class="panel">
       <div>
-        <label for="sdjInput">Room 219 SDJ String (paste full [LINE] &amp; [TEXT] stream)</label>
+        <label for="sdjInput">Room 219 SDJ String ([LINE] &amp; [TEXT] stream)</label>
         <textarea id="sdjInput">[LINE] 80 8 120 8 120 11 80 11 80 8 T:0 [LINE] 138 2 158 2 158 22 138 22 138 2 T:0 [LINE] 62 76 116 76 116 108 62 108 62 76 T:0 [LINE] -3 -3 195 -3 195 111 -3 111 -3 -3 T:0 [LINE] 76 68 91 68 91 83 76 83 76 68 T:0 [TEXT] -6 116 T:0.5 "ROOM 219" [TEXT] 80 12 T:0.5 "TV" [TEXT] 0 56 T:0.5 "BED" [TEXT] 172 110 T:0.5 "DRESSER" [TEXT] 62 110 T:0.5 "DESK" [TEXT] 76 85 T:0.5 "CHAIR" [TEXT] 138 24 T:0.5 "FRIG"</textarea>
       </div>
 
-      <div class="section-tag">1. Isolate by Estimated Size</div>
+      <div class="section-tag">1. Quick Select by [TEXT] Label</div>
+      <div>
+        <select id="labelSelect">
+          <option value="">-- Choose a furniture label --</option>
+        </select>
+      </div>
+
+      <div class="section-tag">2. Isolate by Estimated Size</div>
       <div class="grid-3">
         <div>
           <label for="estW">Est. w</label>
@@ -150,7 +159,7 @@
         </div>
       </div>
 
-      <div class="section-tag">2. Modify to Measured Size (Anchors at A)</div>
+      <div class="section-tag">3. Modify to Measured Size (Anchors at A)</div>
       <div class="grid-2">
         <div>
           <label for="measW">Measured w′</label>
@@ -165,6 +174,7 @@
       <div class="btns">
         <button id="previewBtn">Scan &amp; Preview</button>
         <button id="applyBtn" class="apply">Commit to SDJ</button>
+        <button id="undoBtn" class="warn" disabled>Undo (0)</button>
         <button id="copyBtn" class="secondary">Copy SDJ</button>
       </div>
 
@@ -188,18 +198,21 @@
   </div>
 
 <script>
-  const sdjInput  = document.getElementById('sdjInput');
-  const estWEl    = document.getElementById('estW');
-  const estHEl    = document.getElementById('estH');
-  const tolEl     = document.getElementById('tolInput');
-  const measWEl   = document.getElementById('measW');
-  const measHEl   = document.getElementById('measH');
-  const resultBox = document.getElementById('resultBox');
-  const canvas    = document.getElementById('cadCanvas');
-  const ctx       = canvas.getContext('2d');
+  const sdjInput    = document.getElementById('sdjInput');
+  const labelSelect = document.getElementById('labelSelect');
+  const estWEl      = document.getElementById('estW');
+  const estHEl      = document.getElementById('estH');
+  const tolEl       = document.getElementById('tolInput');
+  const measWEl     = document.getElementById('measW');
+  const measHEl     = document.getElementById('measH');
+  const undoBtn     = document.getElementById('undoBtn');
+  const resultBox   = document.getElementById('resultBox');
+  const canvas      = document.getElementById('cadCanvas');
+  const ctx         = canvas.getContext('2d');
 
   let parsedEntities = [];
   let analyzedBoxes  = [];
+  const undoStack    = [];
 
   function fmt(n) {
     return Number.isInteger(n) ? String(n) : String(Number(n.toFixed(4)));
@@ -207,8 +220,11 @@
   function dist(a, b) {
     return Math.hypot(b.x - a.x, b.y - a.y);
   }
+  function updateUndoUI() {
+    undoBtn.disabled = undoStack.length === 0;
+    undoBtn.textContent = `Undo (${undoStack.length})`;
+  }
 
-  // Split raw SDJ stream into sequential [TAG] ... entities
   function parseSDJEntities(raw) {
     const text = raw.replace(/\r?\n/g, ' ').trim();
     if (!text) return [];
@@ -294,7 +310,42 @@
     return [nA, nB, nC, nD];
   }
 
-  function analyze() {
+  // Pair each box with its nearest [TEXT] label (distance from label to box center/corners)
+  function attachLabelsToBoxes(boxes, entities) {
+    const texts = entities.filter(e => e.type === 'TEXT');
+    return boxes.map(b => {
+      const cx = (b.pts[0].x + b.pts[2].x) / 2;
+      const cy = (b.pts[0].y + b.pts[2].y) / 2;
+      let bestLabel = null;
+      let bestDist  = Infinity;
+      texts.forEach(t => {
+        // Distance to nearest corner or center
+        const dCenter = Math.hypot(t.x - cx, t.y - cy);
+        const dCorner = Math.min(...b.pts.map(p => Math.hypot(t.x - p.x, t.y - p.y)));
+        const d = Math.min(dCenter, dCorner);
+        if (d < bestDist) {
+          bestDist = d;
+          bestLabel = t.label;
+        }
+      });
+      return { ...b, nearestLabel: bestLabel };
+    });
+  }
+
+  function populateLabelDropdown(boxes) {
+    const prev = labelSelect.value;
+    labelSelect.innerHTML = '<option value="">-- Choose a furniture label --</option>';
+    boxes.forEach((b, idx) => {
+      const opt = document.createElement('option');
+      opt.value = `${idx}`;
+      const tag = b.nearestLabel ? `[${b.nearestLabel}] ` : '';
+      opt.textContent = `${tag}Box #${idx + 1}: ${fmt(b.w)} × ${fmt(b.h)} @ A(${fmt(b.pts[0].x)}, ${fmt(b.pts[0].y)})`;
+      labelSelect.appendChild(opt);
+    });
+    if (prev && prev < boxes.length) labelSelect.value = prev;
+  }
+
+  function analyze(rebuildDropdown = true) {
     parsedEntities = parseSDJEntities(sdjInput.value);
     const tW  = parseFloat(estWEl.value);
     const tH  = parseFloat(estHEl.value);
@@ -302,14 +353,17 @@
     const mH  = parseFloat(measHEl.value);
     const tol = Math.max(0, parseFloat(tolEl.value) || 0.05);
 
-    const allBoxes = [];
+    const rawBoxes = [];
     parsedEntities.forEach(ent => {
       if (ent.type === 'LINE') {
-        detectBoxesInLine(ent).forEach(b => allBoxes.push(b));
+        detectBoxesInLine(ent).forEach(b => rawBoxes.push(b));
       }
     });
 
-    analyzedBoxes = allBoxes.map((b, idx) => {
+    const labeledBoxes = attachLabelsToBoxes(rawBoxes, parsedEntities);
+    if (rebuildDropdown) populateLabelDropdown(labeledBoxes);
+
+    analyzedBoxes = labeledBoxes.map((b, idx) => {
       const exact   = Math.abs(b.w - tW) <= tol && Math.abs(b.h - tH) <= tol;
       const swapped = Math.abs(b.w - tH) <= tol && Math.abs(b.h - tW) <= tol;
       const match   = exact || swapped;
@@ -323,19 +377,21 @@
     });
 
     const matches = analyzedBoxes.filter(b => b.match);
-    const listStr = analyzedBoxes.map(b =>
-      `  #${b.idx + 1}: ${fmt(b.w)} × ${fmt(b.h)} @ A(${fmt(b.pts[0].x)}, ${fmt(b.pts[0].y)})${b.match ? '  <-- MATCH' : ''}`
-    ).join('\n');
+    const listStr = analyzedBoxes.map(b => {
+      const lbl = b.nearestLabel ? ` [${b.nearestLabel}]` : '';
+      return `  #${b.idx + 1}${lbl}: ${fmt(b.w)} × ${fmt(b.h)} @ A(${fmt(b.pts[0].x)}, ${fmt(b.pts[0].y)})${b.match ? '  <-- MATCH' : ''}`;
+    }).join('\n');
 
     if (!matches.length) {
       resultBox.style.color = '#d29922';
       resultBox.textContent = `No item matched est (${tW}, ${tH}) ±${tol} across ${analyzedBoxes.length} box(es).\n\nDetected:\n${listStr}`;
     } else {
       resultBox.style.color = '#3fb950';
-      resultBox.textContent = matches.map(m =>
-        `MATCH #${m.idx + 1}: ${fmt(m.w)} × ${fmt(m.h)} → ${fmt(mW)} × ${fmt(mH)} (Anchored at A)\n` +
-        `  New pts: ${m.resized.map(p => `${fmt(p.x)},${fmt(p.y)}`).join('  ')}`
-      ).join('\n\n') + `\n\nDetected (${analyzedBoxes.length} boxes):\n${listStr}`;
+      resultBox.textContent = matches.map(m => {
+        const lbl = m.nearestLabel ? ` [${m.nearestLabel}]` : '';
+        return `MATCH #${m.idx + 1}${lbl}: ${fmt(m.w)} × ${fmt(m.h)} → ${fmt(mW)} × ${fmt(mH)} (Anchor A)\n` +
+               `  New pts: ${m.resized.map(p => `${fmt(p.x)},${fmt(p.y)}`).join('  ')}`;
+      }).join('\n\n') + `\n\nDetected (${analyzedBoxes.length} boxes):\n${listStr}`;
     }
 
     draw();
@@ -345,11 +401,11 @@
     const rect = canvas.parentElement.getBoundingClientRect();
     const dpr = window.devicePixelRatio || 1;
     canvas.width  = rect.width * dpr;
-    canvas.height = Math.max(500, rect.height) * dpr;
+    canvas.height = Math.max(510, rect.height) * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const W = rect.width;
-    const H = Math.max(500, rect.height);
+    const H = Math.max(510, rect.height);
     ctx.clearRect(0, 0, W, H);
 
     let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
@@ -371,7 +427,6 @@
     const toSX = x => pad + (x - minX) * scale;
     const toSY = y => H - pad - (y - minY) * scale;
 
-    // Draw all [LINE] entities
     parsedEntities.forEach(ent => {
       if (ent.type === 'LINE' && ent.pts.length > 1) {
         ctx.beginPath();
@@ -382,7 +437,6 @@
       }
     });
 
-    // Draw all [TEXT] labels
     parsedEntities.forEach(ent => {
       if (ent.type === 'TEXT') {
         ctx.fillStyle = '#8b949e';
@@ -391,7 +445,6 @@
       }
     });
 
-    // Overlay matches & resized boxes
     analyzedBoxes.filter(b => b.match).forEach(b => {
       ctx.beginPath();
       b.pts.forEach((p, i) => i === 0 ? ctx.moveTo(toSX(p.x), toSY(p.y)) : ctx.lineTo(toSX(p.x), toSY(p.y)));
@@ -428,13 +481,24 @@
   }
 
   function commitToSDJ() {
-    analyzedBoxes.filter(b => b.match && b.resized).forEach(b => {
+    const matches = analyzedBoxes.filter(b => b.match && b.resized);
+    if (!matches.length) return;
+
+    // Save current state to undo stack before modifying
+    undoStack.push({
+      sdj: sdjInput.value,
+      estW: estWEl.value,
+      estH: estHEl.value
+    });
+    updateUndoUI();
+
+    matches.forEach(b => {
       const ent = parsedEntities[b.entIdx];
       for (let k = 0; k < 4; k++) ent.pts[b.startIdx + k] = b.resized[k];
       if (b.closed) ent.pts[b.startIdx + 4] = b.resized[0];
     });
 
-    const rebuilt = parsedEntities.map(ent => {
+    sdjInput.value = parsedEntities.map(ent => {
       if (ent.type === 'LINE') {
         const coords = ent.pts.map(p => `${fmt(p.x)} ${fmt(p.y)}`).join(' ');
         return `[LINE] ${coords}${ent.suffix ? ' ' + ent.suffix : ''}`;
@@ -442,19 +506,38 @@
       return ent.raw;
     }).join(' ');
 
-    sdjInput.value = rebuilt;
     estWEl.value = measWEl.value;
     estHEl.value = measHEl.value;
-    analyze();
+    analyze(true);
   }
 
-  document.getElementById('previewBtn').addEventListener('click', analyze);
+  function undoLast() {
+    if (!undoStack.length) return;
+    const prev = undoStack.pop();
+    sdjInput.value = prev.sdj;
+    estWEl.value   = prev.estW;
+    estHEl.value   = prev.estH;
+    updateUndoUI();
+    analyze(true);
+  }
+
+  labelSelect.addEventListener('change', () => {
+    const idx = parseInt(labelSelect.value, 10);
+    if (isNaN(idx) || !analyzedBoxes[idx]) return;
+    const b = analyzedBoxes[idx];
+    estWEl.value = fmt(b.w);
+    estHEl.value = fmt(b.h);
+    analyze(false);
+  });
+
+  document.getElementById('previewBtn').addEventListener('click', () => analyze(true));
   document.getElementById('applyBtn').addEventListener('click', commitToSDJ);
+  undoBtn.addEventListener('click', undoLast);
   document.getElementById('copyBtn').addEventListener('click', () => {
     navigator.clipboard.writeText(sdjInput.value);
   });
   window.addEventListener('resize', draw);
-  analyze();
+  analyze(true);
 </script>
 </body>
 </html>
