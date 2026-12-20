@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>WallyCAD — Room 219 Furniture SDJ Isolator & Resizer</title>
+  <title>WallyCAD — Room 219 Full SDJ ([LINE] + [TEXT]) Isolator & Resizer</title>
   <style>
     :root {
       --bg: #12161b;
@@ -36,10 +36,10 @@
     header span { font-size: 12px; color: var(--muted); }
     .layout {
       display: grid;
-      grid-template-columns: 420px 1fr;
+      grid-template-columns: 440px 1fr;
       gap: 14px;
     }
-    @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+    @media (max-width: 880px) { .layout { grid-template-columns: 1fr; } }
     .panel {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -52,7 +52,7 @@
     label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 4px; }
     textarea {
       width: 100%;
-      height: 115px;
+      height: 140px;
       background: #0d1117;
       color: var(--text);
       border: 1px solid var(--border);
@@ -101,9 +101,10 @@
       border-radius: 4px;
       padding: 8px;
       font-size: 12px;
-      min-height: 95px;
+      min-height: 130px;
+      max-height: 220px;
+      overflow: auto;
       white-space: pre-wrap;
-      overflow-x: auto;
       color: var(--accent);
     }
     .canvas-wrap {
@@ -112,39 +113,36 @@
       border: 1px solid var(--border);
       border-radius: 6px;
       overflow: hidden;
-      min-height: 460px;
+      min-height: 500px;
     }
     canvas { display: block; width: 100%; height: 100%; }
-    .legend { font-size: 11px; color: var(--muted); display: flex; gap: 14px; }
+    .legend { font-size: 11px; color: var(--muted); display: flex; gap: 14px; flex-wrap: wrap; }
     .dot { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
   </style>
 </head>
 <body>
 
   <header>
-    <h1>WallyCAD · Room 219 Furniture SDJ Isolator &amp; Resizer</h1>
-    <span>Estimate (w, h) → Measured (w′, h′) | Anchor Point A</span>
+    <h1>WallyCAD · Room 219 Full SDJ ([LINE] + [TEXT]) Isolator &amp; Resizer</h1>
+    <span>Multi-entity stream parser | Anchor Point A</span>
   </header>
 
   <div class="layout">
     <div class="panel">
       <div>
-        <label for="sdjInput">Room 219 SDJ Furniture Set (xA,yA, xB,yB, xC,yC, xD,yD per line)</label>
-        <textarea id="sdjInput">0,0, 0,30, 60,30, 60,0
-72,0, 72,24, 96,24, 96,0
-10,60, 10,96, 48,96, 48,60
-70,60, 70,78, 106,78, 106,60</textarea>
+        <label for="sdjInput">Room 219 SDJ String (paste full [LINE] &amp; [TEXT] stream)</label>
+        <textarea id="sdjInput">[LINE] 80 8 120 8 120 11 80 11 80 8 T:0 [LINE] 138 2 158 2 158 22 138 22 138 2 T:0 [LINE] 62 76 116 76 116 108 62 108 62 76 T:0 [LINE] -3 -3 195 -3 195 111 -3 111 -3 -3 T:0 [LINE] 76 68 91 68 91 83 76 83 76 68 T:0 [TEXT] -6 116 T:0.5 "ROOM 219" [TEXT] 80 12 T:0.5 "TV" [TEXT] 0 56 T:0.5 "BED" [TEXT] 172 110 T:0.5 "DRESSER" [TEXT] 62 110 T:0.5 "DESK" [TEXT] 76 85 T:0.5 "CHAIR" [TEXT] 138 24 T:0.5 "FRIG"</textarea>
       </div>
 
       <div class="section-tag">1. Isolate by Estimated Size</div>
       <div class="grid-3">
         <div>
           <label for="estW">Est. w</label>
-          <input id="estW" type="number" step="any" value="60">
+          <input id="estW" type="number" step="any" value="54">
         </div>
         <div>
           <label for="estH">Est. h</label>
-          <input id="estH" type="number" step="any" value="30">
+          <input id="estH" type="number" step="any" value="32">
         </div>
         <div>
           <label for="tolInput">Tol (ε)</label>
@@ -165,21 +163,22 @@
       </div>
 
       <div class="btns">
-        <button id="previewBtn">Preview Match &amp; Resize</button>
+        <button id="previewBtn">Scan &amp; Preview</button>
         <button id="applyBtn" class="apply">Commit to SDJ</button>
-        <button id="copyBtn" class="secondary">Copy Updated SDJ</button>
+        <button id="copyBtn" class="secondary">Copy SDJ</button>
       </div>
 
       <div>
-        <label>Isolation &amp; Modification Log</label>
+        <label>Detected Boxes &amp; Modification Log</label>
         <div id="resultBox" class="output"></div>
       </div>
     </div>
 
     <div class="panel">
       <div class="legend">
-        <span><span class="dot" style="background:#485666"></span>Other Room 219 items</span>
-        <span><span class="dot" style="background:#d29922"></span>Estimated (old)</span>
+        <span><span class="dot" style="background:#485666"></span>All [LINE] geometry</span>
+        <span><span class="dot" style="background:#8b949e"></span>[TEXT] labels</span>
+        <span><span class="dot" style="background:#d29922"></span>Estimated match (old)</span>
         <span><span class="dot" style="background:#3fb950"></span>Measured (new, anchored at A)</span>
       </div>
       <div class="canvas-wrap">
@@ -199,85 +198,144 @@
   const canvas    = document.getElementById('cadCanvas');
   const ctx       = canvas.getContext('2d');
 
-  let lastAnalyzed = [];
+  let parsedEntities = [];
+  let analyzedBoxes  = [];
 
   function fmt(n) {
-    return Number.isInteger(n) ? n : Number(n.toFixed(3));
+    return Number.isInteger(n) ? String(n) : String(Number(n.toFixed(4)));
+  }
+  function dist(a, b) {
+    return Math.hypot(b.x - a.x, b.y - a.y);
   }
 
-  function parseSDJ(raw) {
-    return raw.trim()
-      .split(/\r?\n/)
-      .map(l => l.trim())
-      .filter(Boolean)
-      .map(line => {
-        const nums = line.match(/-?\d*\.?\d+(?:e[-+]?\d+)?/gi);
-        if (!nums || nums.length < 8) return null;
-        const v = nums.map(Number);
-        return [
-          { x: v[0], y: v[1] }, // A
-          { x: v[2], y: v[3] }, // B
-          { x: v[4], y: v[5] }, // C
-          { x: v[6], y: v[7] }  // D
-        ];
-      })
-      .filter(Boolean);
+  // Split raw SDJ stream into sequential [TAG] ... entities
+  function parseSDJEntities(raw) {
+    const text = raw.replace(/\r?\n/g, ' ').trim();
+    if (!text) return [];
+    const chunks = text.split(/(?=\[[A-Z0-9_]+\])/i).map(s => s.trim()).filter(Boolean);
+
+    return chunks.map((chunk, entIdx) => {
+      const tagMatch = chunk.match(/^\[([A-Z0-9_]+)\]\s*(.*)$/i);
+      if (!tagMatch) return { entIdx, type: 'RAW', raw: chunk };
+
+      const type = tagMatch[1].toUpperCase();
+      const rest = tagMatch[2].trim();
+
+      if (type === 'LINE') {
+        const suffixMatch = rest.match(/\s*(T:\S+)$/i);
+        const suffix = suffixMatch ? suffixMatch[1] : '';
+        const coordStr = suffixMatch ? rest.slice(0, rest.length - suffixMatch[0].length) : rest;
+        const nums = coordStr.match(/-?\d*\.?\d+(?:e[-+]?\d+)?/gi) || [];
+        const pts = [];
+        for (let i = 0; i + 1 < nums.length; i += 2) {
+          pts.push({ x: parseFloat(nums[i]), y: parseFloat(nums[i + 1]) });
+        }
+        return { entIdx, type: 'LINE', pts, suffix, raw: chunk };
+      }
+
+      if (type === 'TEXT') {
+        const m = rest.match(/^(-?\d*\.?\d+)\s+(-?\d*\.?\d+)\s+(T:\S+)\s+"([^"]*)"/i);
+        if (m) {
+          return {
+            entIdx,
+            type: 'TEXT',
+            x: parseFloat(m[1]),
+            y: parseFloat(m[2]),
+            tag: m[3],
+            label: m[4],
+            raw: chunk
+          };
+        }
+      }
+
+      return { entIdx, type, raw: chunk };
+    });
+  }
+
+  function detectBoxesInLine(ent) {
+    const pts = ent.pts;
+    const boxes = [];
+    for (let i = 0; i <= pts.length - 4; i++) {
+      const A = pts[i], B = pts[i + 1], C = pts[i + 2], D = pts[i + 3];
+      const dAB = dist(A, B), dBC = dist(B, C), dCD = dist(C, D), dDA = dist(D, A);
+
+      if (dAB > 0.01 && dBC > 0.01 &&
+          Math.abs(dAB - dCD) <= 0.1 &&
+          Math.abs(dBC - dDA) <= 0.1) {
+        const dot = (B.x - A.x) * (C.x - B.x) + (B.y - A.y) * (C.y - B.y);
+        if (Math.abs(dot) / (dAB * dBC) < 0.05) {
+          const closed = (i + 4 < pts.length) && dist(pts[i + 4], A) <= 0.1;
+          boxes.push({
+            entIdx: ent.entIdx,
+            startIdx: i,
+            closed,
+            pts: [A, B, C, D],
+            w: dAB,
+            h: dBC
+          });
+          i += closed ? 4 : 3;
+        }
+      }
+    }
+    return boxes;
   }
 
   function resizeFromAnchorA(pts, newW, newH) {
-    const [A, , , D] = pts;
-    const theta = Math.atan2(D.y - A.y, D.x - A.x);
-    const cosT = Math.cos(theta);
-    const sinT = Math.sin(theta);
+    const [A, B, , D] = pts;
+    const lenAB = dist(A, B) || 1;
+    const lenAD = dist(A, D) || 1;
+    const ux = (B.x - A.x) / lenAB, uy = (B.y - A.y) / lenAB;
+    const vx = (D.x - A.x) / lenAD, vy = (D.y - A.y) / lenAD;
 
     const nA = { x: A.x, y: A.y };
-    const nD = { x: A.x + newW * cosT, y: A.y + newW * sinT };
-    const nB = { x: A.x - newH * sinT, y: A.y + newH * cosT };
-    const nC = { x: nD.x - newH * sinT, y: nD.y + newH * cosT };
-    return { pts: [nA, nB, nC, nD], thetaDeg: theta * 180 / Math.PI };
+    const nB = { x: A.x + ux * newW, y: A.y + uy * newW };
+    const nD = { x: A.x + vx * newH, y: A.y + vy * newH };
+    const nC = { x: nB.x + vx * newH, y: nB.y + vy * newH };
+    return [nA, nB, nC, nD];
   }
 
   function analyze() {
-    const boxes = parseSDJ(sdjInput.value);
-    const tW = parseFloat(estWEl.value);
-    const tH = parseFloat(estHEl.value);
-    const mW = parseFloat(measWEl.value);
-    const mH = parseFloat(measHEl.value);
+    parsedEntities = parseSDJEntities(sdjInput.value);
+    const tW  = parseFloat(estWEl.value);
+    const tH  = parseFloat(estHEl.value);
+    const mW  = parseFloat(measWEl.value);
+    const mH  = parseFloat(measHEl.value);
     const tol = Math.max(0, parseFloat(tolEl.value) || 0.05);
 
-    lastAnalyzed = boxes.map((pts, index) => {
-      const [A, B, , D] = pts;
-      const w = Math.hypot(D.x - A.x, D.y - A.y);
-      const h = Math.hypot(B.x - A.x, B.y - A.y);
-      const exact   = Math.abs(w - tW) <= tol && Math.abs(h - tH) <= tol;
-      const swapped = Math.abs(w - tH) <= tol && Math.abs(h - tW) <= tol;
-      const match   = exact || swapped;
-
-      let resized = null;
-      if (match && isFinite(mW) && isFinite(mH)) {
-        resized = swapped
-          ? resizeFromAnchorA(pts, mH, mW)
-          : resizeFromAnchorA(pts, mW, mH);
+    const allBoxes = [];
+    parsedEntities.forEach(ent => {
+      if (ent.type === 'LINE') {
+        detectBoxesInLine(ent).forEach(b => allBoxes.push(b));
       }
-      return { index, pts, w, h, match, swapped, resized };
     });
 
-    const matches = lastAnalyzed.filter(b => b.match);
+    analyzedBoxes = allBoxes.map((b, idx) => {
+      const exact   = Math.abs(b.w - tW) <= tol && Math.abs(b.h - tH) <= tol;
+      const swapped = Math.abs(b.w - tH) <= tol && Math.abs(b.h - tW) <= tol;
+      const match   = exact || swapped;
+      let resized   = null;
+      if (match && isFinite(mW) && isFinite(mH)) {
+        resized = swapped
+          ? resizeFromAnchorA(b.pts, mH, mW)
+          : resizeFromAnchorA(b.pts, mW, mH);
+      }
+      return { ...b, idx, match, swapped, resized };
+    });
+
+    const matches = analyzedBoxes.filter(b => b.match);
+    const listStr = analyzedBoxes.map(b =>
+      `  #${b.idx + 1}: ${fmt(b.w)} × ${fmt(b.h)} @ A(${fmt(b.pts[0].x)}, ${fmt(b.pts[0].y)})${b.match ? '  <-- MATCH' : ''}`
+    ).join('\n');
+
     if (!matches.length) {
       resultBox.style.color = '#d29922';
-      resultBox.textContent = `No item matched est (${tW}, ${tH}) ±${tol} across ${boxes.length} box(es).`;
+      resultBox.textContent = `No item matched est (${tW}, ${tH}) ±${tol} across ${analyzedBoxes.length} box(es).\n\nDetected:\n${listStr}`;
     } else {
       resultBox.style.color = '#3fb950';
-      resultBox.textContent = matches.map(m => {
-        const [nA, nB, nC, nD] = m.resized ? m.resized.pts : m.pts;
-        const angle = m.resized ? `${fmt(m.resized.thetaDeg)}°` : '0°';
-        return (
-          `Box #${m.index + 1} | θ=${angle}${m.swapped ? ' [swapped]' : ''}\n` +
-          `  Est:  ${fmt(m.w)} × ${fmt(m.h)}\n` +
-          `  Meas: ${fmt(mW)} × ${fmt(mH)}  (Anchored at A)\n` +
-          `  New SDJ: ${fmt(nA.x)},${fmt(nA.y)}, ${fmt(nB.x)},${fmt(nB.y)}, ${fmt(nC.x)},${fmt(nC.y)}, ${fmt(nD.x)},${fmt(nD.y)}`
-        );
-      }).join('\n\n');
+      resultBox.textContent = matches.map(m =>
+        `MATCH #${m.idx + 1}: ${fmt(m.w)} × ${fmt(m.h)} → ${fmt(mW)} × ${fmt(mH)} (Anchored at A)\n` +
+        `  New pts: ${m.resized.map(p => `${fmt(p.x)},${fmt(p.y)}`).join('  ')}`
+      ).join('\n\n') + `\n\nDetected (${analyzedBoxes.length} boxes):\n${listStr}`;
     }
 
     draw();
@@ -287,73 +345,75 @@
     const rect = canvas.parentElement.getBoundingClientRect();
     const dpr = window.devicePixelRatio || 1;
     canvas.width  = rect.width * dpr;
-    canvas.height = Math.max(460, rect.height) * dpr;
+    canvas.height = Math.max(500, rect.height) * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const W = rect.width;
-    const H = Math.max(460, rect.height);
+    const H = Math.max(500, rect.height);
     ctx.clearRect(0, 0, W, H);
 
-    let minX = 0, maxX = 10, minY = 0, maxY = 10;
-    lastAnalyzed.forEach(b => {
-      b.pts.forEach(p => {
-        minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x);
-        minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y);
-      });
-      if (b.resized) {
-        b.resized.pts.forEach(p => {
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    parsedEntities.forEach(ent => {
+      if (ent.type === 'LINE') {
+        ent.pts.forEach(p => {
           minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x);
           minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y);
         });
+      } else if (ent.type === 'TEXT') {
+        minX = Math.min(minX, ent.x); maxX = Math.max(maxX, ent.x);
+        minY = Math.min(minY, ent.y); maxY = Math.max(maxY, ent.y);
       }
     });
+    if (!isFinite(minX)) { minX = 0; maxX = 10; minY = 0; maxY = 10; }
 
-    const pad = 42;
+    const pad = 40;
     const scale = Math.min((W - pad * 2) / Math.max(maxX - minX, 1), (H - pad * 2) / Math.max(maxY - minY, 1));
     const toSX = x => pad + (x - minX) * scale;
     const toSY = y => H - pad - (y - minY) * scale;
 
-    // Axes
-    const ox = toSX(0), oy = toSY(0);
-    ctx.strokeStyle = '#2e3844';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(0, oy); ctx.lineTo(W, oy);
-    ctx.moveTo(ox, 0); ctx.lineTo(ox, H);
-    ctx.stroke();
-
-    lastAnalyzed.forEach(b => {
-      // Original box
-      ctx.beginPath();
-      b.pts.forEach((p, i) => i === 0 ? ctx.moveTo(toSX(p.x), toSY(p.y)) : ctx.lineTo(toSX(p.x), toSY(p.y)));
-      ctx.closePath();
-
-      if (b.match) {
-        ctx.save();
-        ctx.setLineDash([6, 4]);
-        ctx.strokeStyle = '#d29922';
-        ctx.lineWidth = 2;
-        ctx.stroke();
-        ctx.restore();
-      } else {
+    // Draw all [LINE] entities
+    parsedEntities.forEach(ent => {
+      if (ent.type === 'LINE' && ent.pts.length > 1) {
+        ctx.beginPath();
+        ent.pts.forEach((p, i) => i === 0 ? ctx.moveTo(toSX(p.x), toSY(p.y)) : ctx.lineTo(toSX(p.x), toSY(p.y)));
         ctx.strokeStyle = '#485666';
         ctx.lineWidth = 1.25;
         ctx.stroke();
       }
+    });
 
-      // Updated measured box
-      if (b.match && b.resized) {
-        const np = b.resized.pts;
+    // Draw all [TEXT] labels
+    parsedEntities.forEach(ent => {
+      if (ent.type === 'TEXT') {
+        ctx.fillStyle = '#8b949e';
+        ctx.font = '11px Courier New';
+        ctx.fillText(ent.label, toSX(ent.x), toSY(ent.y));
+      }
+    });
+
+    // Overlay matches & resized boxes
+    analyzedBoxes.filter(b => b.match).forEach(b => {
+      ctx.beginPath();
+      b.pts.forEach((p, i) => i === 0 ? ctx.moveTo(toSX(p.x), toSY(p.y)) : ctx.lineTo(toSX(p.x), toSY(p.y)));
+      ctx.closePath();
+      ctx.save();
+      ctx.setLineDash([6, 4]);
+      ctx.strokeStyle = '#d29922';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+
+      if (b.resized) {
+        const np = b.resized;
         ctx.beginPath();
         np.forEach((p, i) => i === 0 ? ctx.moveTo(toSX(p.x), toSY(p.y)) : ctx.lineTo(toSX(p.x), toSY(p.y)));
         ctx.closePath();
-        ctx.fillStyle = 'rgba(63, 185, 80, 0.18)';
+        ctx.fillStyle = 'rgba(63, 185, 80, 0.16)';
         ctx.fill();
         ctx.strokeStyle = '#3fb950';
         ctx.lineWidth = 2.5;
         ctx.stroke();
 
-        // Corner labels A, B, C, D
         ['A', 'B', 'C', 'D'].forEach((lbl, i) => {
           ctx.beginPath();
           ctx.arc(toSX(np[i].x), toSY(np[i].y), 3, 0, Math.PI * 2);
@@ -368,12 +428,21 @@
   }
 
   function commitToSDJ() {
-    if (!lastAnalyzed.length) return;
-    const lines = lastAnalyzed.map(b => {
-      const p = (b.match && b.resized) ? b.resized.pts : b.pts;
-      return `${fmt(p[0].x)},${fmt(p[0].y)}, ${fmt(p[1].x)},${fmt(p[1].y)}, ${fmt(p[2].x)},${fmt(p[2].y)}, ${fmt(p[3].x)},${fmt(p[3].y)}`;
+    analyzedBoxes.filter(b => b.match && b.resized).forEach(b => {
+      const ent = parsedEntities[b.entIdx];
+      for (let k = 0; k < 4; k++) ent.pts[b.startIdx + k] = b.resized[k];
+      if (b.closed) ent.pts[b.startIdx + 4] = b.resized[0];
     });
-    sdjInput.value = lines.join('\n');
+
+    const rebuilt = parsedEntities.map(ent => {
+      if (ent.type === 'LINE') {
+        const coords = ent.pts.map(p => `${fmt(p.x)} ${fmt(p.y)}`).join(' ');
+        return `[LINE] ${coords}${ent.suffix ? ' ' + ent.suffix : ''}`;
+      }
+      return ent.raw;
+    }).join(' ');
+
+    sdjInput.value = rebuilt;
     estWEl.value = measWEl.value;
     estHEl.value = measHEl.value;
     analyze();
