@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>WallyCAD | Box + Trans-Rot Matrix</title>
+    <style>
+        body { font-family: 'Courier New', monospace; background: #121212; color: #0f0; padding: 15px; margin: 0; }
+        .panel { max-width: 600px; margin: auto; border: 1px solid #333; padding: 20px; background: #1a1a1a; }
+        h2 { border-bottom: 1px solid #0f0; font-size: 14px; margin: 0 0 12px 0; padding-bottom: 4px; color: #fff; }
+        .section { margin-bottom: 20px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); gap: 10px; margin-bottom: 10px; }
+        .field { display: flex; flex-direction: column; gap: 4px; }
+        .field label { font-size: 11px; color: #888; }
+        input[type="number"] { background: #000; color: #0f0; border: 1px solid #0f0; padding: 6px; text-align: center; font-family: inherit; }
+        textarea { width: 100%; height: 180px; background: #000; color: #fff; border: 1px solid #444; font-family: inherit; font-size: 11px; padding: 8px; box-sizing: border-box; margin-top: 5px; resize: vertical; }
+        .btn-row { display: flex; gap: 10px; margin-top: 10px; }
+        button { flex: 1; background: #0f0; color: #000; border: none; padding: 10px; cursor: pointer; font-weight: bold; font-family: inherit; font-size: 12px; }
+        button.secondary { background: #262626; color: #0f0; border: 1px solid #0f0; }
+        button:hover { opacity: 0.9; }
+        .opt { font-size: 11px; color: #ccc; display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
+        .status { font-size: 11px; color: #888; margin-top: 6px; min-height: 14px; }
+    </style>
+</head>
+<body>
+
+<div class="panel">
+    <!-- 1. BOX GENERATOR -->
+    <div class="section">
+        <h2>1. DUAL-LINE + HATCH BOX (/box)</h2>
+        <div class="grid">
+            <div class="field"><label>Width (W)</label><input type="number" id="W" value="48.0" step="any"></div>
+            <div class="field"><label>Height (H)</label><input type="number" id="H" value="24.0" step="any"></div>
+            <div class="field"><label>Thick (T)</label><input type="number" id="T" value="2.0" step="any"></div>
+            <div class="field"><label>Datum X</label><input type="number" id="DX" value="0.0" step="any"></div>
+            <div class="field"><label>Datum Y</label><input type="number" id="DY" value="0.0" step="any"></div>
+        </div>
+        <div class="opt">
+            <input type="checkbox" id="includeHatch" checked>
+            <label for="includeHatch">Append <code>HATCH_SOLID</code> trigger (v1.0.10)</label>
+        </div>
+        <div class="btn-row">
+            <button onclick="generateHatchBox(false)">GENERATE → INPUT</button>
+            <button class="secondary" onclick="generateHatchBox(true)">GENERATE &amp; TRANSFORM</button>
+        </div>
+    </div>
+
+    <!-- 2. TRANS-ROT MATRIX -->
+    <div class="section">
+        <h2>2. TRANS-ROT MATRIX ENGINE (/trans-rot)</h2>
+        <div class="grid">
+            <div class="field"><label>Translate dX</label><input type="number" id="dx" value="50" step="any"></div>
+            <div class="field"><label>Translate dY</label><input type="number" id="dy" value="50" step="any"></div>
+            <div class="field"><label>Rotate Deg (&theta;)</label><input type="number" id="deg" value="45" step="any"></div>
+        </div>
+
+        <label style="font-size:11px; color:#888;">INPUT TUPLES (from Box, Stair, or Orion):</label>
+        <textarea id="input" placeholder="0 0&#10;48 0&#10;...&#10;&#10;HATCH_SOLID"></textarea>
+
+        <div class="btn-row">
+            <button onclick="applyMatrix()">EXECUTE TRANSFORM</button>
+            <button class="secondary" onclick="copyOutput()">COPY OUTPUT</button>
+            <button class="secondary" onclick="clearAll()">CLEAR</button>
+        </div>
+
+        <label style="font-size:11px; color:#888; display:block; margin-top:12px;">TRANSFORMED OUTPUT:</label>
+        <textarea id="output" readonly placeholder="Transformed coordinates will appear here..."></textarea>
+        <div class="status" id="status"></div>
+    </div>
+</div>
+
+<script>
+function generateHatchBox(autoTransform) {
+    const w = parseFloat(document.getElementById('W').value) || 0;
+    const h = parseFloat(document.getElementById('H').value) || 0;
+    const t = parseFloat(document.getElementById('T').value) || 0;
+    const dx = parseFloat(document.getElementById('DX').value) || 0;
+    const dy = parseFloat(document.getElementById('DY').value) || 0;
+    const useHatch = document.getElementById('includeHatch').checked;
+
+    // Outer Path (Clockwise)
+    const out = [
+        `${dx} ${dy}`,
+        `${dx + w} ${dy}`,
+        `${dx + w} ${dy + h}`,
+        `${dx} ${dy + h}`,
+        `${dx} ${dy}`
+    ].join('\n');
+
+    // Inner Path (Counter-Clockwise for Fill logic)
+    const inn = [
+        `${dx + t} ${dy + t}`,
+        `${dx + t} ${dy + h - t}`,
+        `${dx + w - t} ${dy + h - t}`,
+        `${dx + w - t} ${dy + t}`,
+        `${dx + t} ${dy + t}`
+    ].join('\n');
+
+    let payload = `${out}\n\n${inn}`;
+    if (useHatch) {
+        payload += `\n\nHATCH_SOLID`;
+    }
+
+    document.getElementById('input').value = payload;
+    setStatus('Box generated in input buffer.');
+
+    if (autoTransform) {
+        applyMatrix();
+    }
+}
+
+function applyMatrix() {
+    const dx = parseFloat(document.getElementById('dx').value) || 0;
+    const dy = parseFloat(document.getElementById('dy').value) || 0;
+    const deg = parseFloat(document.getElementById('deg').value) || 0;
+    const rad = deg * (Math.PI / 180);
+    const cos = Math.cos(rad);
+    const sin = Math.sin(rad);
+
+    const rawText = document.getElementById('input').value;
+    const lines = rawText.split(/\r?\n/);
+    const outLines = [];
+    let count = 0;
+
+    for (let rawLine of lines) {
+        const line = rawLine.trim();
+
+        // Preserve blank lines separating outer/inner loops
+        if (line === '') {
+            outLines.push('');
+            continue;
+        }
+
+        const tokens = line.split(/\s+/);
+        const allNumeric = tokens.every(tok => tok !== '' && !isNaN(Number(tok)));
+
+        // Preserve command directives like HATCH_SOLID intact
+        if (!allNumeric) {
+            outLines.push(line);
+            continue;
+        }
+
+        const nums = tokens.map(Number);
+        for (let i = 0; i < nums.length; i += 2) {
+            const x = nums[i];
+            const y = nums[i + 1];
+            if (y === undefined || isNaN(x) || isNaN(y)) continue;
+
+            // Rotate around origin (0,0)
+            const rx = x * cos - y * sin;
+            const ry = x * sin + y * cos;
+
+            // Translate
+            const nx = (rx + dx).toFixed(4);
+            const ny = (ry + dy).toFixed(4);
+
+            outLines.push(`${nx} ${ny}`);
+            count++;
+        }
+    }
+
+    document.getElementById('output').value = outLines.join('\n').trim();
+    setStatus(`Transformed ${count} point(s): dX=${dx}, dY=${dy}, θ=${deg}°.`);
+}
+
+function copyOutput() {
+    const outEl = document.getElementById('output');
+    if (!outEl.value) {
+        setStatus('Nothing to copy.');
+        return;
+    }
+    outEl.select();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(outEl.value).then(() => setStatus('Output copied to clipboard.'));
+    } else {
+        document.execCommand('copy');
+        setStatus('Output copied to clipboard.');
+    }
+}
+
+function clearAll() {
+    document.getElementById('input').value = '';
+    document.getElementById('output').value = '';
+    setStatus('Cleared.');
+}
+
+function setStatus(msg) {
+    document.getElementById('status').textContent = msg;
+}
+</script>
+</body>
+</html>
