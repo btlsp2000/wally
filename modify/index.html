@@ -14,6 +14,7 @@
       --accent: #3fb950;
       --highlight: #58a6ff;
       --warn: #d29922;
+      --danger: #f85149;
     }
     * { box-sizing: border-box; font-family: "Courier New", Courier, monospace; }
     body {
@@ -31,6 +32,8 @@
       align-items: baseline;
       border-bottom: 1px solid var(--border);
       padding-bottom: 8px;
+      flex-wrap: wrap;
+      gap: 8px;
     }
     header h1 { margin: 0; font-size: 18px; color: var(--highlight); }
     header span { font-size: 12px; color: var(--muted); }
@@ -61,7 +64,7 @@
       font-size: 12px;
       resize: vertical;
     }
-    select, input[type="number"] {
+    select, input[type="number"], input[type="text"] {
       width: 100%;
       background: #0d1117;
       color: var(--text);
@@ -70,6 +73,7 @@
       padding: 6px;
       font-size: 13px;
     }
+    .grid-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 6px; }
     .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .section-tag {
@@ -94,6 +98,7 @@
     }
     button.apply { background: var(--accent); }
     button.warn { background: var(--warn); }
+    button.danger { background: var(--danger); color: #fff; }
     button.secondary { background: #2e3844; color: var(--text); }
     button:disabled { opacity: 0.4; cursor: not-allowed; }
     button:hover:not(:disabled) { opacity: 0.9; }
@@ -115,7 +120,7 @@
       border: 1px solid var(--border);
       border-radius: 6px;
       overflow: hidden;
-      min-height: 510px;
+      min-height: 540px;
     }
     canvas { display: block; width: 100%; height: 100%; }
     .legend { font-size: 11px; color: var(--muted); display: flex; gap: 14px; flex-wrap: wrap; }
@@ -126,7 +131,7 @@
 
   <header>
     <h1>wallycad.com/modify · Room 219 SDJ Isolator &amp; Resizer</h1>
-    <span>Select by [TEXT] label or (w, h) · Anchor Point A · Undo stack</span>
+    <span>Select by [TEXT] or (w, h) · Add/Delete 5-pt box · Anchor A · Undo</span>
   </header>
 
   <div class="layout">
@@ -174,8 +179,38 @@
       <div class="btns">
         <button id="previewBtn">Scan &amp; Preview</button>
         <button id="applyBtn" class="apply">Commit to SDJ</button>
+        <button id="deleteBtn" class="danger">Delete Selected</button>
         <button id="undoBtn" class="warn" disabled>Undo (0)</button>
         <button id="copyBtn" class="secondary">Copy SDJ</button>
+      </div>
+
+      <div class="section-tag">4. Add 5-Point Element (CCW: A→B→C→D→A)</div>
+      <div class="grid-4">
+        <div>
+          <label for="addX">A.x</label>
+          <input id="addX" type="number" step="any" value="0">
+        </div>
+        <div>
+          <label for="addY">A.y</label>
+          <input id="addY" type="number" step="any" value="6">
+        </div>
+        <div>
+          <label for="addW">Width (w)</label>
+          <input id="addW" type="number" step="any" value="66">
+        </div>
+        <div>
+          <label for="addH">Height (h)</label>
+          <input id="addH" type="number" step="any" value="38">
+        </div>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label for="addLabel">[TEXT] Label (optional)</label>
+          <input id="addLabel" type="text" value="BED">
+        </div>
+        <div style="display:flex; align-items:flex-end;">
+          <button id="addBtn" class="apply" style="width:100%;">+ Add 5-Pt Element</button>
+        </div>
       </div>
 
       <div>
@@ -205,7 +240,13 @@
   const tolEl       = document.getElementById('tolInput');
   const measWEl     = document.getElementById('measW');
   const measHEl     = document.getElementById('measH');
+  const addXEl      = document.getElementById('addX');
+  const addYEl      = document.getElementById('addY');
+  const addWEl      = document.getElementById('addW');
+  const addHEl      = document.getElementById('addH');
+  const addLabelEl  = document.getElementById('addLabel');
   const undoBtn     = document.getElementById('undoBtn');
+  const deleteBtn   = document.getElementById('deleteBtn');
   const resultBox   = document.getElementById('resultBox');
   const canvas      = document.getElementById('cadCanvas');
   const ctx         = canvas.getContext('2d');
@@ -219,6 +260,14 @@
   }
   function dist(a, b) {
     return Math.hypot(b.x - a.x, b.y - a.y);
+  }
+  function pushUndo() {
+    undoStack.push({
+      sdj: sdjInput.value,
+      estW: estWEl.value,
+      estH: estHEl.value
+    });
+    updateUndoUI();
   }
   function updateUndoUI() {
     undoBtn.disabled = undoStack.length === 0;
@@ -310,7 +359,6 @@
     return [nA, nB, nC, nD];
   }
 
-  // Pair each box with its nearest [TEXT] label (distance from label to box center/corners)
   function attachLabelsToBoxes(boxes, entities) {
     const texts = entities.filter(e => e.type === 'TEXT');
     return boxes.map(b => {
@@ -319,7 +367,6 @@
       let bestLabel = null;
       let bestDist  = Infinity;
       texts.forEach(t => {
-        // Distance to nearest corner or center
         const dCenter = Math.hypot(t.x - cx, t.y - cy);
         const dCorner = Math.min(...b.pts.map(p => Math.hypot(t.x - p.x, t.y - p.y)));
         const d = Math.min(dCenter, dCorner);
@@ -343,6 +390,19 @@
       labelSelect.appendChild(opt);
     });
     if (prev && prev < boxes.length) labelSelect.value = prev;
+  }
+
+  function serializeEntities(entities) {
+    return entities
+      .filter(Boolean)
+      .map(ent => {
+        if (ent.type === 'LINE') {
+          const coords = ent.pts.map(p => `${fmt(p.x)} ${fmt(p.y)}`).join(' ');
+          return `[LINE] ${coords}${ent.suffix ? ' ' + ent.suffix : ''}`;
+        }
+        return ent.raw;
+      })
+      .join(' ');
   }
 
   function analyze(rebuildDropdown = true) {
@@ -377,6 +437,8 @@
     });
 
     const matches = analyzedBoxes.filter(b => b.match);
+    deleteBtn.disabled = matches.length === 0;
+
     const listStr = analyzedBoxes.map(b => {
       const lbl = b.nearestLabel ? ` [${b.nearestLabel}]` : '';
       return `  #${b.idx + 1}${lbl}: ${fmt(b.w)} × ${fmt(b.h)} @ A(${fmt(b.pts[0].x)}, ${fmt(b.pts[0].y)})${b.match ? '  <-- MATCH' : ''}`;
@@ -401,11 +463,11 @@
     const rect = canvas.parentElement.getBoundingClientRect();
     const dpr = window.devicePixelRatio || 1;
     canvas.width  = rect.width * dpr;
-    canvas.height = Math.max(510, rect.height) * dpr;
+    canvas.height = Math.max(540, rect.height) * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const W = rect.width;
-    const H = Math.max(510, rect.height);
+    const H = Math.max(540, rect.height);
     ctx.clearRect(0, 0, W, H);
 
     let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
@@ -484,13 +546,7 @@
     const matches = analyzedBoxes.filter(b => b.match && b.resized);
     if (!matches.length) return;
 
-    // Save current state to undo stack before modifying
-    undoStack.push({
-      sdj: sdjInput.value,
-      estW: estWEl.value,
-      estH: estHEl.value
-    });
-    updateUndoUI();
+    pushUndo();
 
     matches.forEach(b => {
       const ent = parsedEntities[b.entIdx];
@@ -498,16 +554,46 @@
       if (b.closed) ent.pts[b.startIdx + 4] = b.resized[0];
     });
 
-    sdjInput.value = parsedEntities.map(ent => {
-      if (ent.type === 'LINE') {
-        const coords = ent.pts.map(p => `${fmt(p.x)} ${fmt(p.y)}`).join(' ');
-        return `[LINE] ${coords}${ent.suffix ? ' ' + ent.suffix : ''}`;
-      }
-      return ent.raw;
-    }).join(' ');
-
+    sdjInput.value = serializeEntities(parsedEntities);
     estWEl.value = measWEl.value;
     estHEl.value = measHEl.value;
+    analyze(true);
+  }
+
+  function deleteSelected() {
+    const matches = analyzedBoxes.filter(b => b.match);
+    if (!matches.length) return;
+
+    pushUndo();
+
+    const entIdxsToDelete = new Set(matches.map(b => b.entIdx));
+    const remaining = parsedEntities.filter(ent => !entIdxsToDelete.has(ent.entIdx));
+
+    sdjInput.value = serializeEntities(remaining);
+    labelSelect.value = '';
+    analyze(true);
+  }
+
+  function addFivePointElement() {
+    const x = parseFloat(addXEl.value);
+    const y = parseFloat(addYEl.value);
+    const w = parseFloat(addWEl.value);
+    const h = parseFloat(addHEl.value);
+    if (![x, y, w, h].every(isFinite) || w <= 0 || h <= 0) return;
+
+    pushUndo();
+
+    const xB = x + w;
+    const yC = y + h;
+    const lbl = addLabelEl.value.trim();
+    const linePart = `[LINE] ${fmt(x)} ${fmt(y)} ${fmt(xB)} ${fmt(y)} ${fmt(xB)} ${fmt(yC)} ${fmt(x)} ${fmt(yC)} ${fmt(x)} ${fmt(y)} T:0`;
+    const textPart = lbl ? ` [TEXT] ${fmt(x + 2)} ${fmt(y + h / 2)} T:0.5 "${lbl}"` : '';
+
+    const current = sdjInput.value.trim();
+    sdjInput.value = current ? `${current} ${linePart}${textPart}` : `${linePart}${textPart}`;
+
+    estWEl.value = fmt(w);
+    estHEl.value = fmt(h);
     analyze(true);
   }
 
@@ -532,6 +618,8 @@
 
   document.getElementById('previewBtn').addEventListener('click', () => analyze(true));
   document.getElementById('applyBtn').addEventListener('click', commitToSDJ);
+  deleteBtn.addEventListener('click', deleteSelected);
+  document.getElementById('addBtn').addEventListener('click', addFivePointElement);
   undoBtn.addEventListener('click', undoLast);
   document.getElementById('copyBtn').addEventListener('click', () => {
     navigator.clipboard.writeText(sdjInput.value);
