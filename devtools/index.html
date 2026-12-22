@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WallyCAD · DEV TOOLS Flowchart (wallycad.com/devtools)</title>
+  <style>
+    :root {
+      --ink: #161b22;
+      --muted: #57606a;
+      --rule: #d0d7de;
+      --accent: #0969da;
+      --green: #1a7f37;
+      --warn: #9a6700;
+      --paper: #ffffff;
+      --desk: #e9ecef;
+    }
+    * { box-sizing: border-box; font-family: "Courier New", Courier, monospace; }
+    body {
+      margin: 0;
+      padding: 20px;
+      background: var(--desk);
+      display: flex;
+      justify-content: center;
+    }
+    .sheet {
+      width: 100%;
+      max-width: 1080px;
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      box-shadow: 0 10px 28px rgba(0,0,0,0.14);
+      padding: 24px 28px;
+    }
+    .running-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+      border-bottom: 1.5px solid var(--ink);
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    h1 {
+      margin: 0 0 4px 0;
+      font-size: 18px;
+      color: var(--ink);
+    }
+    .sub {
+      margin: 0 0 14px 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .svg-wrap {
+      width: 100%;
+      overflow-x: auto;
+      text-align: center;
+    }
+    .legend {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--rule);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      font-size: 11px;
+      color: var(--ink);
+    }
+    .leg-item {
+      border-left: 3px solid var(--accent);
+      padding-left: 7px;
+      line-height: 1.35;
+    }
+    .leg-item.green { border-color: var(--green); }
+    .leg-item.warn { border-color: var(--warn); }
+    @media (max-width: 780px) {
+      .legend { grid-template-columns: 1fr; }
+    }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .sheet { box-shadow: none; border: none; max-width: 100%; padding: 10px 14px; }
+      @page { size: landscape; margin: 0.35in; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="sheet">
+    <div class="running-head">
+      <span>WallyCAD · DEV TOOLS Pipeline</span>
+      <span>Ref: wallycad.com/devtools · WC-DEV-001</span>
+    </div>
+
+    <h1>DEV TOOLS — Dual-Track Build Flowchart</h1>
+    <p class="sub">Parallel planning track (Pseudo-Code &rarr; Flowchart) feeding the main build track (Concept &rarr; HTML Source &rarr; Page Rendered &rarr; Publish).</p>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 900 470" width="900" height="470" xmlns="http://www.w3.org/2000/svg" font-family="Courier New, monospace">
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#161b22"/>
+          </marker>
+          <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#0969da"/>
+          </marker>
+        </defs>
+
+        <!-- TRACK LABELS -->
+        <text x="165" y="26" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#9a6700" letter-spacing="1">PLANNING TRACK</text>
+        <text x="580" y="26" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#0969da" letter-spacing="1">MAIN BUILD TRACK</text>
+
+        <!-- Divider -->
+        <line x1="330" y1="16" x2="330" y2="450" stroke="#d0d7de" stroke-width="1" stroke-dasharray="5 5"/>
+
+        <!-- TOP ARROW: MAIN TRACK -->
+        <line x1="580" y1="36" x2="580" y2="62" stroke="#161b22" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+        <!-- BOX 1: CONCEPT / SPEC -->
+        <rect x="400" y="64" width="360" height="64" rx="6" fill="#f0f6fc" stroke="#0969da" stroke-width="2"/>
+        <text x="580" y="91" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#0969da">1. CONCEPT / SPEC</text>
+        <text x="580" y="111" text-anchor="middle" font-size="11" fill="#57606a">Intent · Route Slug (/slug) · Anchor Rule</text>
+
+        <line x1="580" y1="128" x2="580" y2="162" stroke="#161b22" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+        <!-- LEFT TRACK: PSEUDO-CODE -->
+        <line x1="165" y1="128" x2="165" y2="162" stroke="#9a6700" stroke-width="1.6" marker-end="url(#arrow)"/>
+        <rect x="45" y="164" width="240" height="64" rx="6" fill="#fff8c5" stroke="#9a6700" stroke-width="1.8"/>
+        <text x="165" y="191" text-anchor="middle" font-size="13" font-weight="bold" fill="#9a6700">PSEUDO-CODE</text>
+        <text x="165" y="211" text-anchor="middle" font-size="11" fill="#57606a">Logic · Inputs · Outputs</text>
+
+        <!-- Cross-feed: Pseudo-Code -> HTML-CODE -->
+        <line x1="285" y1="196" x2="398" y2="196" stroke="#0969da" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arrowBlue)"/>
+
+        <!-- BOX 2: HTML-CODE (SOURCE) -->
+        <rect x="400" y="164" width="360" height="64" rx="6" fill="#e6f4ea" stroke="#1a7f37" stroke-width="2"/>
+        <text x="580" y="191" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#1a7f37">2. HTML-CODE (SOURCE)</text>
+        <text x="580" y="211" text-anchor="middle" font-size="11" fill="#161b22">Standalone .html / CSS / JS (Zero deps)</text>
+
+        <line x1="580" y1="228" x2="580" y2="262" stroke="#161b22" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+        <!-- LEFT TRACK: FLOWCHART -->
+        <line x1="165" y1="228" x2="165" y2="262" stroke="#9a6700" stroke-width="1.6" marker-end="url(#arrow)"/>
+        <rect x="45" y="264" width="240" height="64" rx="6" fill="#fff8c5" stroke="#9a6700" stroke-width="1.8"/>
+        <text x="165" y="291" text-anchor="middle" font-size="13" font-weight="bold" fill="#9a6700">FLOWCHART</text>
+        <text x="165" y="311" text-anchor="middle" font-size="11" fill="#57606a">State Flow &amp; Edge Cases</text>
+
+        <!-- Cross-feed: Flowchart -> Page Rendered -->
+        <line x1="285" y1="296" x2="398" y2="296" stroke="#0969da" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arrowBlue)"/>
+
+        <!-- BOX 3: PAGE RENDERED -->
+        <rect x="400" y="264" width="360" height="64" rx="6" fill="#f6f8fa" stroke="#161b22" stroke-width="2"/>
+        <text x="580" y="291" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#161b22">3. PAGE RENDERED</text>
+        <text x="580" y="311" text-anchor="middle" font-size="11" fill="#57606a">Live Browser Test · Canvas / SDJ Verify</text>
+
+        <!-- Bottom left arrow out of Flowchart -->
+        <line x1="165" y1="328" x2="165" y2="362" stroke="#9a6700" stroke-width="1.6" marker-end="url(#arrow)"/>
+        <text x="165" y="382" text-anchor="middle" font-size="10.5" fill="#57606a">Print / Archive in</text>
+        <text x="165" y="396" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#57606a">/Q2-3 Binder</text>
+
+        <line x1="580" y1="328" x2="580" y2="362" stroke="#161b22" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+        <!-- BOX 4: PUBLISH & ARCHIVE -->
+        <rect x="400" y="364" width="360" height="64" rx="6" fill="#f0f6fc" stroke="#0969da" stroke-width="2"/>
+        <text x="580" y="391" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#0969da">4. PUBLISH &amp; ARCHIVE</text>
+        <text x="580" y="411" text-anchor="middle" font-size="11" fill="#57606a">/new · /router · /Q2-3 · [INGESTED]</text>
+
+        <!-- Exit arrow -->
+        <line x1="580" y1="428" x2="580" y2="458" stroke="#161b22" stroke-width="1.8" marker-end="url(#arrow)"/>
+      </svg>
+    </div>
+
+    <div class="legend">
+      <div class="leg-item warn"><strong>Left Track (Plan):</strong> Draft pseudo-code and flowchart before or alongside coding to lock invariants.</div>
+      <div class="leg-item green"><strong>Source (Center):</strong> Single-file HTML5/CSS/JS with zero external dependencies for portability.</div>
+      <div class="leg-item"><strong>Publish (Bottom):</strong> Register every finished page in <code>/new</code>, <code>/router</code>, and stamp raw notes <code>[INGESTED]</code>.</div>
+    </div>
+  </div>
+
+</body>
+</html>
