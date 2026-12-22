@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WallyCAD · COFP Illustration Table / Shots Generator (Bank + Ghost Ball)</title>
+  <style>
+    :root {
+      --bg: #12161b;
+      --panel: #1b222a;
+      --border: #2e3844;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #3fb950;
+      --highlight: #58a6ff;
+      --warn: #d29922;
+      --felt: #144d38;
+      --rail: #2b1d14;
+    }
+    * { box-sizing: border-box; font-family: "Courier New", Courier, monospace; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    header h1 { margin: 0; font-size: 18px; color: var(--highlight); }
+    header span { font-size: 12px; color: var(--muted); }
+    .layout {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    label { font-size: 11.5px; color: var(--muted); display: block; margin-bottom: 4px; }
+    input[type="number"], input[type="text"], textarea, select {
+      width: 100%;
+      background: #0d1117;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 6px 8px;
+      font-size: 12px;
+    }
+    textarea { resize: vertical; min-height: 78px; line-height: 1.45; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text);
+    }
+    .check-row input { width: auto; }
+    .section-tag {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--highlight);
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+    }
+    .metrics {
+      background: #0d1117;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 8px;
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: var(--accent);
+    }
+    .btns { display: flex; gap: 8px; flex-wrap: wrap; }
+    button {
+      background: var(--highlight);
+      color: #0d1117;
+      border: none;
+      border-radius: 4px;
+      padding: 7px 12px;
+      font-weight: bold;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    button.apply { background: var(--accent); }
+    button.warn { background: var(--warn); }
+    button.secondary { background: #2e3844; color: var(--text); }
+    .table-card {
+      background: #0d1117;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .caption-box {
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--text);
+    }
+    .caption-title {
+      font-size: 12px;
+      font-weight: bold;
+      color: var(--highlight);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    @media print {
+      body { background: #fff; color: #000; padding: 0; }
+      .no-print { display: none !important; }
+      .layout { grid-template-columns: 1fr; }
+      .panel, .table-card { background: #fff; border: 1px solid #ccc; color: #000; }
+      .caption-box { color: #000; border-color: #999; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="no-print">
+    <h1>wallycad.com/pi · Illustration Table / Shots Generator</h1>
+    <span>2:1 Pool Table · Direct &amp; 1-Rail Bank · Ghost Ball (GB) · SVG Export</span>
+  </header>
+
+  <div class="layout">
+    <!-- LEFT: CONTROLS -->
+    <div class="panel no-print">
+      <div class="section-tag" style="border-top:none; padding-top:0;">Shot Title &amp; Table Coords (0–100 × 0–50)</div>
+      <div>
+        <label for="titleEl">Illustration Title / Figure #</label>
+        <input id="titleEl" type="text" value="FIG 2 — Cross-Side Bank Shot">
+      </div>
+
+      <div class="section-tag">Cue Ball (CB)</div>
+      <div class="grid-2">
+        <div><label for="cbX">CB X (0–100)</label><input id="cbX" type="number" step="1" value="32"></div>
+        <div><label for="cbY">CB Y (0–50)</label><input id="cbY" type="number" step="1" value="28"></div>
+      </div>
+
+      <div class="section-tag">Object Ball (OB)</div>
+      <div class="grid-2">
+        <div><label for="obX">OB X (0–100)</label><input id="obX" type="number" step="1" value="54"></div>
+        <div><label for="obY">OB Y (0–50)</label><input id="obY" type="number" step="1" value="22"></div>
+      </div>
+
+      <div class="section-tag">Target Pocket &amp; Bank Rail</div>
+      <div class="grid-2">
+        <div>
+          <label for="pocketEl">Target Pocket</label>
+          <select id="pocketEl">
+            <option value="98,48">Bottom-Right (98,48)</option>
+            <option value="98,2">Top-Right (98,2)</option>
+            <option value="2,48">Bottom-Left (2,48)</option>
+            <option value="2,2">Top-Left (2,2)</option>
+            <option value="50,48" selected>Bottom Side (50,48)</option>
+            <option value="50,2">Top Side (50,2)</option>
+          </select>
+        </div>
+        <div>
+          <label for="bankEl">Bank Off Rail</label>
+          <select id="bankEl">
+            <option value="none">Direct (No Bank)</option>
+            <option value="top" selected>Top Rail</option>
+            <option value="bottom">Bottom Rail</option>
+            <option value="left">Left Rail</option>
+            <option value="right">Right Rail</option>
+          </select>
+        </div>
+      </div>
+
+      <label class="check-row">
+        <input id="showTangent" type="checkbox" checked>
+        Show 90° Stun / Tangent Line at GB
+      </label>
+      <label class="check-row">
+        <input id="showMirror" type="checkbox" checked>
+        Show Mirror-Pocket Sightline
+      </label>
+
+      <div id="metricsBox" class="metrics"></div>
+
+      <div class="section-tag">Caption / Story</div>
+      <div>
+        <textarea id="storyEl">Cross-side bank: mirror the bottom side pocket across the top rail, sight OB through the bounce point (BP), and aim CB into the Ghost Ball (GB).</textarea>
+      </div>
+
+      <div class="btns">
+        <button id="copySvgBtn" class="apply">Copy SVG</button>
+        <button id="printBtn" class="secondary">Print Card</button>
+      </div>
+    </div>
+
+    <!-- RIGHT: LIVE ILLUSTRATION CARD -->
+    <div class="panel">
+      <div class="table-card">
+        <svg id="tableSvg" viewBox="0 0 800 440" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Courier New, monospace"></svg>
+        <div class="caption-box">
+          <div class="caption-title" id="capTitle"></div>
+          <div id="capStory"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const els = {
+    title:       document.getElementById('titleEl'),
+    cbX:         document.getElementById('cbX'),
+    cbY:         document.getElementById('cbY'),
+    obX:         document.getElementById('obX'),
+    obY:         document.getElementById('obY'),
+    pocket:      document.getElementById('pocketEl'),
+    bank:        document.getElementById('bankEl'),
+    showTangent: document.getElementById('showTangent'),
+    showMirror:  document.getElementById('showMirror'),
+    story:       document.getElementById('storyEl')
+  };
+  const svg        = document.getElementById('tableSvg');
+  const metricsBox = document.getElementById('metricsBox');
+  const capTitle   = document.getElementById('capTitle');
+  const capStory   = document.getElementById('capStory');
+
+  // Map 0..100 x 0..50 table units into SVG felt area (x:40..760, y:40..400)
+  const X0 = 40, Y0 = 40, W = 720, H = 360;
+  const R_SVG = 13; // Ball radius in SVG pixels
+  const tx = x => X0 + (x / 100) * W;
+  const ty = y => Y0 + (y / 50) * H;
+  const invX = sx => ((sx - X0) / W) * 100;
+  const invY = sy => ((sy - Y0) / H) * 50;
+
+  function fmt(n) { return Number(n.toFixed(1)); }
+
+  function render() {
+    const cbX = parseFloat(els.cbX.value) || 0;
+    const cbY = parseFloat(els.cbY.value) || 0;
+    const obX = parseFloat(els.obX.value) || 0;
+    const obY = parseFloat(els.obY.value) || 0;
+    const [pkX, pkY] = els.pocket.value.split(',').map(Number);
+    const bank = els.bank.value;
+
+    const sCbX = tx(cbX), sCbY = ty(cbY);
+    const sObX = tx(obX), sObY = ty(obY);
+    const sPkX = tx(pkX), sPkY = ty(pkY);
+
+    // Effective bounce rail lines (shifted inward by R_SVG for ball-center contact)
+    const rTop = Y0 + R_SVG;
+    const rBot = Y0 + H - R_SVG;
+    const rLeft = X0 + R_SVG;
+    const rRight = X0 + W - R_SVG;
+
+    let aimX = sPkX, aimY = sPkY;
+    let bp = null;
+    let mirPk = null;
+
+    if (bank !== 'none') {
+      if (bank === 'top') {
+        mirPk = { x: sPkX, y: 2 * rTop - sPkY };
+        const t = (rTop - sObY) / ((mirPk.y - sObY) || 1e-6);
+        bp = { x: sObX + t * (mirPk.x - sObX), y: rTop };
+      } else if (bank === 'bottom') {
+        mirPk = { x: sPkX, y: 2 * rBot - sPkY };
+        const t = (rBot - sObY) / ((mirPk.y - sObY) || 1e-6);
+        bp = { x: sObX + t * (mirPk.x - sObX), y: rBot };
+      } else if (bank === 'left') {
+        mirPk = { x: 2 * rLeft - sPkX, y: sPkY };
+        const t = (rLeft - sObX) / ((mirPk.x - sObX) || 1e-6);
+        bp = { x: rLeft, y: sObY + t * (mirPk.y - sObY) };
+      } else if (bank === 'right') {
+        mirPk = { x: 2 * rRight - sPkX, y: sPkY };
+        const t = (rRight - sObX) / ((mirPk.x - sObX) || 1e-6);
+        bp = { x: rRight, y: sObY + t * (mirPk.y - sObY) };
+      }
+      aimX = bp.x;
+      aimY = bp.y;
+    }
+
+    // Unit vector from OB -> initial aim target (Pocket or Bounce Point)
+    const dxOA = aimX - sObX;
+    const dyOA = aimY - sObY;
+    const lenOA = Math.hypot(dxOA, dyOA) || 1;
+    const uxOA = dxOA / lenOA;
+    const uyOA = dyOA / lenOA;
+
+    // Ghost Ball center sits exactly 1 diameter (2 * R_SVG) behind OB
+    const sGbX = sObX - uxOA * (2 * R_SVG);
+    const sGbY = sObY - uyOA * (2 * R_SVG);
+
+    // Vector CB -> GB
+    const dxCG = sGbX - sCbX;
+    const dyCG = sGbY - sCbY;
+    const lenCG = Math.hypot(dxCG, dyCG) || 1;
+    const uxCG = dxCG / lenCG;
+    const uyCG = dyCG / lenCG;
+
+    // Cut angle between CB->GB and OB->aim
+    const dot = Math.max(-1, Math.min(1, uxCG * uxOA + uyCG * uyOA));
+    const cutDeg = Math.acos(dot) * (180 / Math.PI);
+
+    // 90° tangent line through GB perpendicular to OB->aim
+    const cross = uxCG * uyOA - uyCG * uxOA;
+    const side = cross >= 0 ? 1 : -1;
+    const txT = -uyOA * side;
+    const tyT = uxOA * side;
+    const tanLen = 90;
+    const sTanX = sGbX + txT * tanLen;
+    const sTanY = sGbY + tyT * tanLen;
+
+    metricsBox.innerHTML =
+      `GB Coords: (${fmt(invX(sGbX))}, ${fmt(invY(sGbY))})` +
+      (bp ? `<br>Bounce Point (BP): (${fmt(invX(bp.x))}, ${fmt(invY(bp.y))}) off ${bank} rail` : '') +
+      `<br>Cut Angle: ${fmt(cutDeg)}° · ${cutDeg < 1 ? 'Straight in' : cutDeg > 89 ? 'Too thin / Back-cut' : 'Makeable cut'}`;
+
+    const tangentMarkup = els.showTangent.checked
+      ? `<line x1="${sGbX}" y1="${sGbY}" x2="${sTanX}" y2="${sTanY}" stroke="#58a6ff" stroke-width="2" stroke-dasharray="4 4" marker-end="url(#arrB)"/>`
+      : '';
+
+    const obPathMarkup = bp
+      ? `<line x1="${sObX}" y1="${sObY}" x2="${bp.x}" y2="${bp.y}" stroke="#f5c542" stroke-width="2.5" marker-end="url(#arrY)"/>
+         <line x1="${bp.x}" y1="${bp.y}" x2="${sPkX}" y2="${sPkY}" stroke="#f5c542" stroke-width="2.5" marker-end="url(#arrY)"/>
+         <circle cx="${bp.x}" cy="${bp.y}" r="5" fill="#d29922" stroke="#161b22" stroke-width="1.2"/>
+         <text x="${bp.x + 8}" y="${bp.y + (bank === 'top' ? 14 : -8)}" fill="#d29922" font-size="11" font-weight="bold">BP</text>`
+      : `<line x1="${sObX}" y1="${sObY}" x2="${sPkX}" y2="${sPkY}" stroke="#f5c542" stroke-width="2.5" marker-end="url(#arrY)"/>`;
+
+    const mirrorMarkup = (bp && mirPk && els.showMirror.checked)
+      ? `<line x1="${bp.x}" y1="${bp.y}" x2="${mirPk.x}" y2="${mirPk.y}" stroke="#f5c542" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="5 5"/>
+         <line x1="${sPkX}" y1="${sPkY}" x2="${mirPk.x}" y2="${mirPk.y}" stroke="#8b949e" stroke-opacity="0.4" stroke-width="1.2" stroke-dasharray="3 4"/>`
+      : '';
+
+    svg.innerHTML = `
+      <defs>
+        <marker id="arrW" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#ffffff"/>
+        </marker>
+        <marker id="arrY" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#f5c542"/>
+        </marker>
+        <marker id="arrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#58a6ff"/>
+        </marker>
+      </defs>
+
+      <!-- Outer rail & felt -->
+      <rect x="16" y="16" width="768" height="408" rx="14" fill="#2b1d14" stroke="#5c4033" stroke-width="4"/>
+      <rect x="${X0}" y="${Y0}" width="${W}" height="${H}" fill="#144d38" stroke="#0d3325" stroke-width="2"/>
+
+      <!-- 6 Pockets -->
+      ${[
+        [X0, Y0], [X0 + W/2, Y0 - 2], [X0 + W, Y0],
+        [X0, Y0 + H], [X0 + W/2, Y0 + H + 2], [X0 + W, Y0 + H]
+      ].map(([px, py]) => `<circle cx="${px}" cy="${py}" r="18" fill="#0d1117"/>`).join('')}
+
+      <!-- Reference Crosshairs (Left 25, Center 50, Right 75) -->
+      ${[25, 50, 75].map(gx => `
+        <line x1="${tx(gx)-14}" y1="${ty(25)}" x2="${tx(gx)+14}" y2="${ty(25)}" stroke="#e6edf3" stroke-opacity="0.35" stroke-width="1.5"/>
+        <line x1="${tx(gx)}" y1="${ty(25)-14}" x2="${tx(gx)}" y2="${ty(25)+14}" stroke="#e6edf3" stroke-opacity="0.35" stroke-width="1.5"/>
+      `).join('')}
+
+      <!-- Mirror-Pocket Sightline -->
+      ${mirrorMarkup}
+
+      <!-- CB -> GB Path (Aim Line) -->
+      <line x1="${sCbX}" y1="${sCbY}" x2="${sGbX}" y2="${sGbY}" stroke="#ffffff" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#arrW)"/>
+
+      <!-- Optional 90° Stun / Tangent Line -->
+      ${tangentMarkup}
+
+      <!-- OB -> (BP ->) Pocket Path -->
+      ${obPathMarkup}
+
+      <!-- Ghost Ball (GB) -->
+      <circle cx="${sGbX}" cy="${sGbY}" r="${R_SVG}" fill="rgba(255,255,255,0.12)" stroke="#ffffff" stroke-width="1.8" stroke-dasharray="4 3"/>
+      <text x="${sGbX - 24}" y="${sGbY + 26}" fill="#e6edf3" font-size="11" font-weight="bold">GB</text>
+
+      <!-- Cue Ball (CB) -->
+      <circle cx="${sCbX}" cy="${sCbY}" r="${R_SVG}" fill="#ffffff" stroke="#161b22" stroke-width="1.5"/>
+      <text x="${sCbX - 24}" y="${sCbY - 18}" fill="#ffffff" font-size="13" font-weight="bold">CB</text>
+
+      <!-- Object Ball (OB) -->
+      <circle cx="${sObX}" cy="${sObY}" r="${R_SVG}" fill="#f5c542" stroke="#161b22" stroke-width="1.5"/>
+      <text x="${sObX + 16}" y="${sObY - 10}" fill="#f5c542" font-size="13" font-weight="bold">OB</text>
+    `;
+
+    capTitle.textContent = els.title.value.trim() || 'COFP Shot Diagram';
+    capStory.textContent = els.story.value.trim();
+  }
+
+  Object.values(els).forEach(el => {
+    el.addEventListener('input', render);
+    el.addEventListener('change', render);
+  });
+  document.getElementById('copySvgBtn').addEventListener('click', () => {
+    navigator.clipboard.writeText(svg.outerHTML);
+  });
+  document.getElementById('printBtn').addEventListener('click', () => window.print());
+  render();
+</script>
+</body>
+</html>
