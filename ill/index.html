@@ -65,6 +65,14 @@
     }
     textarea { resize: vertical; min-height: 78px; line-height: 1.45; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text);
+    }
+    .check-row input { width: auto; }
     .section-tag {
       font-size: 11px;
       text-transform: uppercase;
@@ -72,6 +80,15 @@
       color: var(--highlight);
       border-top: 1px solid var(--border);
       padding-top: 8px;
+    }
+    .metrics {
+      background: #0d1117;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 8px;
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: var(--accent);
     }
     .btns { display: flex; gap: 8px; flex-wrap: wrap; }
     button {
@@ -123,8 +140,8 @@
 <body>
 
   <header class="no-print">
-    <h1>wallycad.com/cofp · Illustration Table / Shots Generator</h1>
-    <span>2:1 Pool Table · CB / OB Vector Paths · Caption &amp; Story · SVG Export</span>
+    <h1>wallycad.com/pi · Illustration Table / Shots Generator</h1>
+    <span>2:1 Pool Table · CB → Ghost Ball (GB) → OB → Pocket · SVG Export</span>
   </header>
 
   <div class="layout">
@@ -136,7 +153,7 @@
         <input id="titleEl" type="text" value="FIG 1 — Cut Shot to Corner Pocket">
       </div>
 
-      <div class="section-tag">Cue Ball (CB) &amp; Aim Target</div>
+      <div class="section-tag">Cue Ball (CB)</div>
       <div class="grid-2">
         <div><label for="cbX">CB X (0–100)</label><input id="cbX" type="number" step="1" value="50"></div>
         <div><label for="cbY">CB Y (0–50)</label><input id="cbY" type="number" step="1" value="25"></div>
@@ -158,9 +175,16 @@
         <option value="50,2">Top Side (50, 2)</option>
       </select>
 
+      <label class="check-row">
+        <input id="showTangent" type="checkbox" checked>
+        Show 90° Stun / Tangent Line at GB
+      </label>
+
+      <div id="metricsBox" class="metrics"></div>
+
       <div class="section-tag">Caption / Story</div>
       <div>
-        <textarea id="storyEl">Cue ball at center table (50, 25) sends the object ball from (72, 36) straight into the bottom-right corner pocket. Check the cut angle and natural tangent line before locking in speed.</textarea>
+        <textarea id="storyEl">Cue ball at center table (50, 25) aims into the Ghost Ball (GB) to send the object ball from (72, 36) into the bottom-right corner pocket. Check the cut angle and natural tangent line before locking in speed.</textarea>
       </div>
 
       <div class="btns">
@@ -183,22 +207,29 @@
 
 <script>
   const els = {
-    title:  document.getElementById('titleEl'),
-    cbX:    document.getElementById('cbX'),
-    cbY:    document.getElementById('cbY'),
-    obX:    document.getElementById('obX'),
-    obY:    document.getElementById('obY'),
-    pocket: document.getElementById('pocketEl'),
-    story:  document.getElementById('storyEl')
+    title:       document.getElementById('titleEl'),
+    cbX:         document.getElementById('cbX'),
+    cbY:         document.getElementById('cbY'),
+    obX:         document.getElementById('obX'),
+    obY:         document.getElementById('obY'),
+    pocket:      document.getElementById('pocketEl'),
+    showTangent: document.getElementById('showTangent'),
+    story:       document.getElementById('storyEl')
   };
-  const svg      = document.getElementById('tableSvg');
-  const capTitle = document.getElementById('capTitle');
-  const capStory = document.getElementById('capStory');
+  const svg        = document.getElementById('tableSvg');
+  const metricsBox = document.getElementById('metricsBox');
+  const capTitle   = document.getElementById('capTitle');
+  const capStory   = document.getElementById('capStory');
 
   // Map 0..100 x 0..50 table units into SVG felt area (x:40..760, y:40..400)
   const X0 = 40, Y0 = 40, W = 720, H = 360;
+  const R_SVG = 13; // Ball radius in SVG pixels
   const tx = x => X0 + (x / 100) * W;
   const ty = y => Y0 + (y / 50) * H;
+  const invX = sx => ((sx - X0) / W) * 100;
+  const invY = sy => ((sy - Y0) / H) * 50;
+
+  function fmt(n) { return Number(n.toFixed(1)); }
 
   function render() {
     const cbX = parseFloat(els.cbX.value) || 0;
@@ -211,6 +242,45 @@
     const sObX = tx(obX), sObY = ty(obY);
     const sPkX = tx(pkX), sPkY = ty(pkY);
 
+    // Unit vector from OB -> Pocket
+    const dxOP = sPkX - sObX;
+    const dyOP = sPkY - sObY;
+    const lenOP = Math.hypot(dxOP, dyOP) || 1;
+    const uxOP = dxOP / lenOP;
+    const uyOP = dyOP / lenOP;
+
+    // Ghost Ball center sits exactly 1 diameter (2 * R_SVG) behind OB along Pocket -> OB
+    const sGbX = sObX - uxOP * (2 * R_SVG);
+    const sGbY = sObY - uyOP * (2 * R_SVG);
+
+    // Vector CB -> GB
+    const dxCG = sGbX - sCbX;
+    const dyCG = sGbY - sCbY;
+    const lenCG = Math.hypot(dxCG, dyCG) || 1;
+    const uxCG = dxCG / lenCG;
+    const uyCG = dyCG / lenCG;
+
+    // Cut angle between CB->GB and OB->Pocket
+    const dot = Math.max(-1, Math.min(1, uxCG * uxOP + uyCG * uyOP));
+    const cutDeg = Math.acos(dot) * (180 / Math.PI);
+
+    // 90° tangent line through GB perpendicular to OB->Pocket
+    const cross = uxCG * uyOP - uyCG * uxOP;
+    const side = cross >= 0 ? 1 : -1;
+    const txT = -uyOP * side;
+    const tyT = uxOP * side;
+    const tanLen = 90;
+    const sTanX = sGbX + txT * tanLen;
+    const sTanY = sGbY + tyT * tanLen;
+
+    metricsBox.innerHTML =
+      `GB Coords: (${fmt(invX(sGbX))}, ${fmt(invY(sGbY))})<br>` +
+      `Cut Angle: ${fmt(cutDeg)}° · ${cutDeg < 1 ? 'Straight in' : cutDeg > 89 ? 'Too thin / Back-cut' : 'Makeable cut'}`;
+
+    const tangentMarkup = els.showTangent.checked
+      ? `<line x1="${sGbX}" y1="${sGbY}" x2="${sTanX}" y2="${sTanY}" stroke="#58a6ff" stroke-width="2" stroke-dasharray="4 4" marker-end="url(#arrB)"/>`
+      : '';
+
     svg.innerHTML = `
       <defs>
         <marker id="arrW" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
@@ -218,6 +288,9 @@
         </marker>
         <marker id="arrY" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
           <path d="M 0 1 L 10 5 L 0 9 z" fill="#f5c542"/>
+        </marker>
+        <marker id="arrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#58a6ff"/>
         </marker>
       </defs>
 
@@ -237,18 +310,25 @@
         <line x1="${tx(gx)}" y1="${ty(25)-14}" x2="${tx(gx)}" y2="${ty(25)+14}" stroke="#e6edf3" stroke-opacity="0.35" stroke-width="1.5"/>
       `).join('')}
 
-      <!-- CB -> OB Path -->
-      <line x1="${sCbX}" y1="${sCbY}" x2="${sObX}" y2="${sObY}" stroke="#ffffff" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#arrW)"/>
+      <!-- CB -> GB Path (Aim Line) -->
+      <line x1="${sCbX}" y1="${sCbY}" x2="${sGbX}" y2="${sGbY}" stroke="#ffffff" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#arrW)"/>
+
+      <!-- Optional 90° Stun / Tangent Line -->
+      ${tangentMarkup}
 
       <!-- OB -> Pocket Path -->
       <line x1="${sObX}" y1="${sObY}" x2="${sPkX}" y2="${sPkY}" stroke="#f5c542" stroke-width="2.5" marker-end="url(#arrY)"/>
 
+      <!-- Ghost Ball (GB) -->
+      <circle cx="${sGbX}" cy="${sGbY}" r="${R_SVG}" fill="rgba(255,255,255,0.12)" stroke="#ffffff" stroke-width="1.8" stroke-dasharray="4 3"/>
+      <text x="${sGbX - 24}" y="${sGbY + 26}" fill="#e6edf3" font-size="11" font-weight="bold">GB</text>
+
       <!-- Cue Ball (CB) -->
-      <circle cx="${sCbX}" cy="${sCbY}" r="13" fill="#ffffff" stroke="#161b22" stroke-width="1.5"/>
+      <circle cx="${sCbX}" cy="${sCbY}" r="${R_SVG}" fill="#ffffff" stroke="#161b22" stroke-width="1.5"/>
       <text x="${sCbX - 24}" y="${sCbY - 18}" fill="#ffffff" font-size="13" font-weight="bold">CB</text>
 
       <!-- Object Ball (OB) -->
-      <circle cx="${sObX}" cy="${sObY}" r="13" fill="#f5c542" stroke="#161b22" stroke-width="1.5"/>
+      <circle cx="${sObX}" cy="${sObY}" r="${R_SVG}" fill="#f5c542" stroke="#161b22" stroke-width="1.5"/>
       <text x="${sObX + 16}" y="${sObY - 10}" fill="#f5c542" font-size="13" font-weight="bold">OB</text>
     `;
 
@@ -256,7 +336,10 @@
     capStory.textContent = els.story.value.trim();
   }
 
-  Object.values(els).forEach(el => el.addEventListener('input', render));
+  Object.values(els).forEach(el => {
+    el.addEventListener('input', render);
+    el.addEventListener('change', render);
+  });
   document.getElementById('copySvgBtn').addEventListener('click', () => {
     navigator.clipboard.writeText(svg.outerHTML);
   });
