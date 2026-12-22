@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WallyCAD · wallycad.com/hardware — 7-Part Hardware & Framing Generator</title>
+  <style>
+    :root {
+      --bg: #12161b;
+      --panel: #1b222a;
+      --border: #2e3844;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #3fb950;
+      --highlight: #58a6ff;
+      --warn: #d29922;
+      --danger: #f85149;
+    }
+    * { box-sizing: border-box; font-family: "Courier New", Courier, monospace; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    header h1 { margin: 0; font-size: 18px; color: var(--highlight); }
+    header span { font-size: 12px; color: var(--muted); }
+    .layout {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 880px) { .layout { grid-template-columns: 1fr; } }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 4px; }
+    select, input[type="number"], input[type="text"], textarea {
+      width: 100%;
+      background: #0d1117;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 6px 8px;
+      font-size: 12.5px;
+    }
+    textarea { resize: vertical; height: 92px; color: var(--accent); font-size: 11.5px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .section-tag {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--highlight);
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+    }
+    .btns { display: flex; gap: 8px; flex-wrap: wrap; }
+    button {
+      background: var(--highlight);
+      color: #0d1117;
+      border: none;
+      border-radius: 4px;
+      padding: 7px 11px;
+      font-weight: bold;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    button.apply { background: var(--accent); }
+    button.danger { background: var(--danger); color: #fff; }
+    button.secondary { background: #2e3844; color: var(--text); }
+    .canvas-wrap {
+      position: relative;
+      background: #0d1117;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      min-height: 360px;
+    }
+    canvas { display: block; width: 100%; height: 100%; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>wallycad.com/hardware · Hardware &amp; Framing Elements</h1>
+    <span>Cleat · Post · Screw · Splice Plate · Hinge · Angle · Catch (SDJ Export)</span>
+  </header>
+
+  <div class="layout">
+    <!-- LEFT: PART PICKER & PARAMS -->
+    <div class="panel">
+      <div>
+        <label for="partEl">Element Type</label>
+        <select id="partEl">
+          <option value="cleat">Cleat (Front + Bevel Profile)</option>
+          <option value="post">Post (Vertical + End Section)</option>
+          <option value="screw">Screw (Flat-Head Tapered Profile)</option>
+          <option value="splice">Splice Plate (4 Staggered Holes)</option>
+          <option value="hinge">Hinge (Butt Leaves + Pin)</option>
+          <option value="angle">Angle (90° L-Bracket)</option>
+          <option value="catch">Catch (Door Catch Bar + Section)</option>
+        </select>
+      </div>
+
+      <div class="grid-3">
+        <div><label for="ox">Origin X</label><input id="ox" type="number" step="any" value="0"></div>
+        <div><label for="oy">Origin Y</label><input id="oy" type="number" step="any" value="0"></div>
+        <div><label for="lblEl">Label</label><input id="lblEl" type="text" value="CLEAT-1"></div>
+      </div>
+
+      <div class="grid-3">
+        <div><label for="wEl">Width (w)</label><input id="wEl" type="number" step="any" value="1.5"></div>
+        <div><label for="hEl">Height / Len (h)</label><input id="hEl" type="number" step="any" value="4"></div>
+        <div><label for="tEl">Thick (t)</label><input id="tEl" type="number" step="any" value="0.5"></div>
+      </div>
+
+      <div class="btns">
+        <button id="addLogBtn" class="apply">+ Register to Log</button>
+        <button id="copyCurBtn">Copy Current SDJ</button>
+      </div>
+
+      <div class="section-tag">Current Element SDJ</div>
+      <textarea id="curSdj" readonly></textarea>
+    </div>
+
+    <!-- RIGHT: LIVE PREVIEW & SESSION LOG -->
+    <div class="panel">
+      <label>Live Wireframe Preview (Blue = Origin · Green = SDJ [LINE] Loops)</label>
+      <div class="canvas-wrap">
+        <canvas id="cadCanvas"></canvas>
+      </div>
+
+      <div class="section-tag">Registered Hardware SDJ Log (<span id="logCount">0</span> parts)</div>
+      <textarea id="logSdj" readonly placeholder="Click '+ Register to Log' to append parts into one SDJ stream..."></textarea>
+      <div class="btns">
+        <button id="copyLogBtn" class="apply">Copy Full Log SDJ</button>
+        <button id="clearLogBtn" class="danger">Clear Log</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const partEl   = document.getElementById('partEl');
+  const oxEl     = document.getElementById('ox');
+  const oyEl     = document.getElementById('oy');
+  const lblEl    = document.getElementById('lblEl');
+  const wEl      = document.getElementById('wEl');
+  const hEl      = document.getElementById('hEl');
+  const tEl      = document.getElementById('tEl');
+  const curSdj   = document.getElementById('curSdj');
+  const logSdj   = document.getElementById('logSdj');
+  const logCount = document.getElementById('logCount');
+  const canvas   = document.getElementById('cadCanvas');
+  const ctx      = canvas.getContext('2d');
+
+  const registered = [];
+
+  const DEFAULTS = {
+    cleat:  { w: 1.5, h: 4,   t: 0.5,  lbl: 'CLEAT-1' },
+    post:   { w: 1.5, h: 12,  t: 1.5,  lbl: 'POST-1' },
+    screw:  { w: 0.35, h: 2,  t: 0.12, lbl: 'SCREW-1' },
+    splice: { w: 1.5, h: 6,   t: 0.18, lbl: 'SPLICE-1' },
+    hinge:  { w: 3,   h: 2,   t: 0.12, lbl: 'HINGE-1' },
+    angle:  { w: 2,   h: 2,   t: 0.25, lbl: 'ANGLE-1' },
+    catch:  { w: 0.75, h: 5,  t: 0.25, lbl: 'CATCH-1' }
+  };
+
+  function fmt(n) {
+    return Number.isInteger(n) ? String(n) : String(Number(n.toFixed(4)));
+  }
+  function rectLoop(x, y, w, h) {
+    return [[x,y], [x+w,y], [x+w,y+h], [x,y+h], [x,y]];
+  }
+  function diamondHole(cx, cy, r) {
+    return [[cx-r,cy], [cx,cy-r], [cx+r,cy], [cx,cy+r], [cx-r,cy]];
+  }
+
+  function buildGeometry(part, x, y, w, h, t) {
+    const loops = [];
+    if (part === 'cleat') {
+      // Front face + 2 holes
+      loops.push(rectLoop(x, y, w, h));
+      loops.push(diamondHole(x + w/2, y + h*0.33, Math.min(w,h)*0.08));
+      loops.push(diamondHole(x + w/2, y + h*0.67, Math.min(w,h)*0.08));
+      // Bevel side profile offset right
+      const sx = x + w * 1.6;
+      loops.push([[sx,y], [sx+t,y+t], [sx+t,y+h-t], [sx,y+h], [sx,y]]);
+    } else if (part === 'post') {
+      // Vertical post + square end section above
+      loops.push(rectLoop(x, y, w, h));
+      loops.push(rectLoop(x, y + h + w*0.5, w, w));
+    } else if (part === 'screw') {
+      // Tapered wood screw with flat head
+      const cx = x + w/2;
+      loops.push([[x, y+h], [x+w, y+h], [cx+t*0.6, y+h-t*2], [cx, y], [cx-t*0.6, y+h-t*2], [x, y+h]]);
+    } else if (part === 'splice') {
+      // Flat joining strap + 4 staggered holes + end profile
+      loops.push(rectLoop(x, y, w, h));
+      const r = Math.min(w,h) * 0.08;
+      loops.push(diamondHole(x + w*0.32, y + h*0.2, r));
+      loops.push(diamondHole(x + w*0.68, y + h*0.4, r));
+      loops.push(diamondHole(x + w*0.32, y + h*0.6, r));
+      loops.push(diamondHole(x + w*0.68, y + h*0.8, r));
+      loops.push(rectLoop(x, y + h + w*0.4, w, t));
+    } else if (part === 'hinge') {
+      // Left & right leaves + barrel pin
+      const lw = w / 2;
+      loops.push(rectLoop(x, y, lw, h));
+      loops.push(rectLoop(x + lw, y, lw, h));
+      loops.push([[x+lw, y-h*0.1], [x+lw, y+h*1.1]]);
+      const r = Math.min(lw,h) * 0.08;
+      loops.push(diamondHole(x + lw*0.4, y + h*0.3, r));
+      loops.push(diamondHole(x + lw*0.4, y + h*0.7, r));
+      loops.push(diamondHole(x + lw*1.6, y + h*0.3, r));
+      loops.push(diamondHole(x + lw*1.6, y + h*0.7, r));
+    } else if (part === 'angle') {
+      // 90 deg L-bracket
+      loops.push([[x,y], [x+w,y], [x+w,y+t], [x+t,y+t], [x+t,y+h], [x,y+h], [x,y]]);
+      // Top-view mounting bar
+      const ty = y + h + t*2;
+      loops.push(rectLoop(x, ty, w, t*2));
+      loops.push(diamondHole(x + w*0.35, ty + t, t*0.35));
+      loops.push(diamondHole(x + w*0.72, ty + t, t*0.35));
+    } else if (part === 'catch') {
+      // Vertical catch bar + end section below
+      loops.push(rectLoop(x, y, w, h));
+      loops.push(rectLoop(x, y - w*0.8, w, t));
+    }
+    return loops;
+  }
+
+  function render() {
+    const part = partEl.value;
+    const x = parseFloat(oxEl.value) || 0;
+    const y = parseFloat(oyEl.value) || 0;
+    const w = Math.max(0.05, parseFloat(wEl.value) || 1);
+    const h = Math.max(0.05, parseFloat(hEl.value) || 1);
+    const t = Math.max(0.02, parseFloat(tEl.value) || 0.2);
+    const lbl = lblEl.value.trim();
+
+    const loops = buildGeometry(part, x, y, w, h, t);
+    const lineParts = loops.map(lp =>
+      `[LINE] ${lp.map(p => `${fmt(p[0])} ${fmt(p[1])}`).join(' ')} T:0`
+    );
+    const textPart = lbl ? ` [TEXT] ${fmt(x)} ${fmt(y + h + t*2)} T:0.5 "${lbl}"` : '';
+    curSdj.value = lineParts.join(' ') + textPart;
+
+    draw(loops, x, y, lbl);
+  }
+
+  function draw(loops, ox, oy, lbl) {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width  = rect.width * dpr;
+    canvas.height = Math.max(360, rect.height) * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const W = rect.width;
+    const H = Math.max(360, rect.height);
+    ctx.clearRect(0, 0, W, H);
+
+    let minX = ox, maxX = ox, minY = oy, maxY = oy;
+    loops.forEach(lp => lp.forEach(([px, py]) => {
+      minX = Math.min(minX, px); maxX = Math.max(maxX, px);
+      minY = Math.min(minY, py); maxY = Math.max(maxY, py);
+    }));
+    const pad = 48;
+    const scale = Math.min(
+      (W - pad*2) / Math.max(maxX - minX, 0.5),
+      (H - pad*2) / Math.max(maxY - minY, 0.5)
+    );
+    const toSX = px => pad + (px - minX) * scale;
+    const toSY = py => H - pad - (py - minY) * scale;
+
+    ctx.strokeStyle = '#3fb950';
+    ctx.lineWidth = 2;
+    loops.forEach(lp => {
+      ctx.beginPath();
+      lp.forEach(([px, py], i) => i === 0 ? ctx.moveTo(toSX(px), toSY(py)) : ctx.lineTo(toSX(px), toSY(py)));
+      ctx.stroke();
+    });
+
+    // Origin marker
+    ctx.beginPath();
+    ctx.arc(toSX(ox), toSY(oy), 4.5, 0, Math.PI * 2);
+    ctx.fillStyle = '#58a6ff';
+    ctx.fill();
+
+    if (lbl) {
+      ctx.fillStyle = '#d29922';
+      ctx.font = 'bold 12px Courier New';
+      ctx.fillText(lbl, toSX(ox), 24);
+    }
+  }
+
+  partEl.addEventListener('change', () => {
+    const d = DEFAULTS[partEl.value];
+    if (d) {
+      wEl.value = d.w;
+      hEl.value = d.h;
+      tEl.value = d.t;
+      lblEl.value = d.lbl;
+    }
+    render();
+  });
+
+  [oxEl, oyEl, lblEl, wEl, hEl, tEl].forEach(el => el.addEventListener('input', render));
+
+  document.getElementById('addLogBtn').addEventListener('click', () => {
+    registered.push(curSdj.value);
+    logSdj.value = registered.join('\n');
+    logCount.textContent = registered.length;
+  });
+  document.getElementById('copyCurBtn').addEventListener('click', () => navigator.clipboard.writeText(curSdj.value));
+  document.getElementById('copyLogBtn').addEventListener('click', () => navigator.clipboard.writeText(logSdj.value));
+  document.getElementById('clearLogBtn').addEventListener('click', () => {
+    registered.length = 0;
+    logSdj.value = '';
+    logCount.textContent = '0';
+  });
+  window.addEventListener('resize', render);
+  render();
+</script>
+</body>
+</html>
