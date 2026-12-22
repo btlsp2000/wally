@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WallyCAD · wallycad.com/four — 4-Line Figure Constructor & SDJ Register</title>
+  <style>
+    :root {
+      --bg: #12161b;
+      --panel: #1b222a;
+      --border: #2e3844;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #3fb950;
+      --highlight: #58a6ff;
+      --warn: #d29922;
+      --danger: #f85149;
+    }
+    * { box-sizing: border-box; font-family: "Courier New", Courier, monospace; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    header h1 { margin: 0; font-size: 18px; color: var(--highlight); }
+    header span { font-size: 12px; color: var(--muted); }
+    .layout {
+      display: grid;
+      grid-template-columns: 430px 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 880px) { .layout { grid-template-columns: 1fr; } }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 4px; }
+    input[type="number"], input[type="text"], select, textarea {
+      width: 100%;
+      background: #0d1117;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 6px;
+      font-size: 12.5px;
+    }
+    textarea { resize: vertical; height: 110px; color: var(--accent); font-size: 11.5px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .pt-row {
+      display: grid;
+      grid-template-columns: 34px 1fr 1fr;
+      gap: 6px;
+      align-items: center;
+    }
+    .pt-tag {
+      font-size: 12px;
+      font-weight: bold;
+      color: var(--highlight);
+      text-align: center;
+    }
+    .section-tag {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--highlight);
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+      margin-top: 2px;
+    }
+    .btns { display: flex; gap: 8px; flex-wrap: wrap; }
+    button {
+      background: var(--highlight);
+      color: #0d1117;
+      border: none;
+      border-radius: 4px;
+      padding: 7px 11px;
+      font-weight: bold;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    button.apply { background: var(--accent); }
+    button.warn { background: var(--warn); }
+    button.danger { background: var(--danger); color: #fff; }
+    button.secondary { background: #2e3844; color: var(--text); }
+    button:hover { opacity: 0.9; }
+    .metrics {
+      background: #0d1117;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 8px;
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: var(--text);
+    }
+    .canvas-wrap {
+      position: relative;
+      background: #0d1117;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      min-height: 410px;
+    }
+    canvas { display: block; width: 100%; height: 100%; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>wallycad.com/four · WALLY FOUR</h1>
+    <span>Construct · Log · Register · SDJ Output (4-Line Figures incl. Triangle L=0)</span>
+  </header>
+
+  <div class="layout">
+    <!-- LEFT PANEL: CONSTRUCTOR & REGISTER -->
+    <div class="panel">
+      <div class="grid-2">
+        <div>
+          <label for="presetEl">Figure Preset</label>
+          <select id="presetEl">
+            <option value="quad" selected>General Quad (Sketched)</option>
+            <option value="trapezoid">Trapezoid</option>
+            <option value="rhombus">Rhombus</option>
+            <option value="rect">Rectangle</option>
+            <option value="triangle">Triangle (Edge CD = 0)</option>
+          </select>
+        </div>
+        <div>
+          <label for="labelEl">[TEXT] Label</label>
+          <input id="labelEl" type="text" value="FOUR-1">
+        </div>
+      </div>
+
+      <div class="section-tag">Vertices (5-Pt Closed Loop: A → B → C → D → A)</div>
+      <div class="pt-row"><span class="pt-tag" style="color:#58a6ff;">A</span><input id="ax" type="number" step="any" value="0"><input id="ay" type="number" step="any" value="0"></div>
+      <div class="pt-row"><span class="pt-tag">B</span><input id="bx" type="number" step="any" value="40"><input id="by" type="number" step="any" value="0"></div>
+      <div class="pt-row"><span class="pt-tag">C</span><input id="cx" type="number" step="any" value="38"><input id="cy" type="number" step="any" value="28"></div>
+      <div class="pt-row"><span class="pt-tag">D</span><input id="dx" type="number" step="any" value="10"><input id="dy" type="number" step="any" value="24"></div>
+
+      <div class="btns">
+        <button id="collapseBtn" class="warn">Collapse C=D (Triangle)</button>
+        <button id="registerBtn" class="apply">+ Register to Log</button>
+      </div>
+
+      <div class="section-tag">Live Edge Lengths &amp; Classification</div>
+      <div id="metricsBox" class="metrics"></div>
+
+      <div class="section-tag">Current Figure SDJ</div>
+      <textarea id="curSdj" readonly style="height:68px;"></textarea>
+    </div>
+
+    <!-- RIGHT PANEL: CANVAS & SESSION LOG -->
+    <div class="panel">
+      <label>Live Preview (Blue = Anchor A · Green = Closed 4-Line Loop)</label>
+      <div class="canvas-wrap">
+        <canvas id="cadCanvas"></canvas>
+      </div>
+
+      <div class="section-tag">Registered SDJ Log (<span id="logCount">0</span> figures)</div>
+      <textarea id="logSdj" readonly placeholder="Click '+ Register to Log' to append figures into one SDJ stream..."></textarea>
+      <div class="btns">
+        <button id="copyCurBtn">Copy Current SDJ</button>
+        <button id="copyLogBtn" class="apply">Copy Full Log SDJ</button>
+        <button id="clearLogBtn" class="danger">Clear Log</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const ids = ['ax','ay','bx','by','cx','cy','dx','dy'];
+  const ptsEl = Object.fromEntries(ids.map(id => [id, document.getElementById(id)]));
+  const presetEl   = document.getElementById('presetEl');
+  const labelEl    = document.getElementById('labelEl');
+  const metricsBox = document.getElementById('metricsBox');
+  const curSdj     = document.getElementById('curSdj');
+  const logSdj     = document.getElementById('logSdj');
+  const logCount   = document.getElementById('logCount');
+  const canvas     = document.getElementById('cadCanvas');
+  const ctx        = canvas.getContext('2d');
+
+  const registered = [];
+
+  const PRESETS = {
+    quad:      { ax:0, ay:0, bx:40, by:0, cx:38, cy:28, dx:10, dy:24 },
+    trapezoid: { ax:0, ay:0, bx:40, by:0, cx:32, cy:24, dx:8,  dy:24 },
+    rhombus:   { ax:0, ay:0, bx:26, by:0, cx:38, cy:20, dx:12, dy:20 },
+    rect:      { ax:0, ay:0, bx:40, by:0, cx:40, cy:24, dx:0,  dy:24 },
+    triangle:  { ax:0, ay:0, bx:40, by:0, cx:20, cy:28, dx:20, dy:28 }
+  };
+
+  function fmt(n) {
+    return Number.isInteger(n) ? String(n) : String(Number(n.toFixed(4)));
+  }
+  function dist(p, q) {
+    return Math.hypot(q.x - p.x, q.y - p.y);
+  }
+  function getPts() {
+    return [
+      { x: parseFloat(ptsEl.ax.value) || 0, y: parseFloat(ptsEl.ay.value) || 0 },
+      { x: parseFloat(ptsEl.bx.value) || 0, y: parseFloat(ptsEl.by.value) || 0 },
+      { x: parseFloat(ptsEl.cx.value) || 0, y: parseFloat(ptsEl.cy.value) || 0 },
+      { x: parseFloat(ptsEl.dx.value) || 0, y: parseFloat(ptsEl.dy.value) || 0 }
+    ];
+  }
+  function polyArea(pts) {
+    let sum = 0;
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i], b = pts[(i + 1) % pts.length];
+      sum += (a.x * b.y - b.x * a.y);
+    }
+    return Math.abs(sum) / 2;
+  }
+
+  function render() {
+    const [A, B, C, D] = getPts();
+    const dAB = dist(A, B), dBC = dist(B, C), dCD = dist(C, D), dDA = dist(D, A);
+    const zeroEdges = [dAB, dBC, dCD, dDA].filter(d => d < 0.001).length;
+    const area = polyArea([A, B, C, D]);
+
+    let kind = '4-Line Quadrilateral';
+    if (zeroEdges === 1) kind = 'Triangle (degenerate 4-line: one edge = 0)';
+    else if (zeroEdges >= 2) kind = 'Degenerate / Segment';
+    else if (Math.abs(dAB - dBC) < 0.05 && Math.abs(dBC - dCD) < 0.05 && Math.abs(dCD - dDA) < 0.05) {
+      kind = 'Rhombus / Square';
+    }
+
+    metricsBox.innerHTML =
+      `<strong>Type:</strong> ${kind}<br>` +
+      `<strong>Edges:</strong> AB=${fmt(dAB)} · BC=${fmt(dBC)} · CD=${fmt(dCD)} · DA=${fmt(dDA)}<br>` +
+      `<strong>Perimeter:</strong> ${fmt(dAB + dBC + dCD + dDA)} · <strong>Area:</strong> ${fmt(area)}`;
+
+    const lbl = labelEl.value.trim();
+    const cx = (A.x + B.x + C.x + D.x) / 4;
+    const cy = (A.y + B.y + C.y + D.y) / 4;
+    const linePart = `[LINE] ${fmt(A.x)} ${fmt(A.y)} ${fmt(B.x)} ${fmt(B.y)} ${fmt(C.x)} ${fmt(C.y)} ${fmt(D.x)} ${fmt(D.y)} ${fmt(A.x)} ${fmt(A.y)} T:0`;
+    const textPart = lbl ? ` [TEXT] ${fmt(cx)} ${fmt(cy)} T:0.5 "${lbl}"` : '';
+    curSdj.value = linePart + textPart;
+
+    draw([A, B, C, D], lbl);
+  }
+
+  function draw(pts, lbl) {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width  = rect.width * dpr;
+    canvas.height = Math.max(410, rect.height) * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const W = rect.width;
+    const H = Math.max(410, rect.height);
+    ctx.clearRect(0, 0, W, H);
+
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    pts.forEach(p => {
+      minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x);
+      minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y);
+    });
+    const pad = 54;
+    const scale = Math.min(
+      (W - pad * 2) / Math.max(maxX - minX, 1),
+      (H - pad * 2) / Math.max(maxY - minY, 1)
+    );
+    const toSX = x => pad + (x - minX) * scale;
+    const toSY = y => H - pad - (y - minY) * scale;
+
+    // Axes lines through origin if visible
+    ctx.strokeStyle = '#2e3844';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, toSY(0)); ctx.lineTo(W, toSY(0));
+    ctx.moveTo(toSX(0), 0); ctx.lineTo(toSX(0), H);
+    ctx.stroke();
+
+    // Polygon
+    ctx.beginPath();
+    pts.forEach((p, i) => i === 0 ? ctx.moveTo(toSX(p.x), toSY(p.y)) : ctx.lineTo(toSX(p.x), toSY(p.y)));
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(63, 185, 80, 0.16)';
+    ctx.fill();
+    ctx.strokeStyle = '#3fb950';
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+
+    // Vertices
+    const names = ['A', 'B', 'C', 'D'];
+    pts.forEach((p, i) => {
+      ctx.beginPath();
+      ctx.arc(toSX(p.x), toSY(p.y), i === 0 ? 5 : 3.5, 0, Math.PI * 2);
+      ctx.fillStyle = i === 0 ? '#58a6ff' : '#3fb950';
+      ctx.fill();
+      ctx.fillStyle = '#e6edf3';
+      ctx.font = 'bold 12px Courier New';
+      ctx.fillText(names[i], toSX(p.x) + 7, toSY(p.y) - 7);
+    });
+
+    if (lbl) {
+      const cx = pts.reduce((s, p) => s + p.x, 0) / 4;
+      const cy = pts.reduce((s, p) => s + p.y, 0) / 4;
+      ctx.fillStyle = '#d29922';
+      ctx.font = 'bold 12px Courier New';
+      ctx.textAlign = 'center';
+      ctx.fillText(lbl, toSX(cx), toSY(cy) + 4);
+      ctx.textAlign = 'left';
+    }
+  }
+
+  presetEl.addEventListener('change', () => {
+    const p = PRESETS[presetEl.value];
+    if (!p) return;
+    Object.entries(p).forEach(([k, v]) => ptsEl[k].value = v);
+    render();
+  });
+
+  ids.forEach(id => ptsEl[id].addEventListener('input', render));
+  labelEl.addEventListener('input', render);
+
+  document.getElementById('collapseBtn').addEventListener('click', () => {
+    ptsEl.dx.value = ptsEl.cx.value;
+    ptsEl.dy.value = ptsEl.cy.value;
+    presetEl.value = 'triangle';
+    render();
+  });
+
+  document.getElementById('registerBtn').addEventListener('click', () => {
+    registered.push(curSdj.value);
+    logSdj.value = registered.join('\n');
+    logCount.textContent = registered.length;
+  });
+
+  document.getElementById('copyCurBtn').addEventListener('click', () => {
+    navigator.clipboard.writeText(curSdj.value);
+  });
+  document.getElementById('copyLogBtn').addEventListener('click', () => {
+    navigator.clipboard.writeText(logSdj.value);
+  });
+  document.getElementById('clearLogBtn').addEventListener('click', () => {
+    registered.length = 0;
+    logSdj.value = '';
+    logCount.textContent = '0';
+  });
+
+  window.addEventListener('resize', render);
+  render();
+</script>
+</body>
+</html>
