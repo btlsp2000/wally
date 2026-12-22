@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WallyCAD · wallycad.com/health — Personal Health Log</title>
+  <style>
+    :root {
+      --bg: #12161b;
+      --panel: #1b222a;
+      --border: #2e3844;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #3fb950;
+      --highlight: #58a6ff;
+      --warn: #d29922;
+      --danger: #f85149;
+    }
+    * { box-sizing: border-box; font-family: "Courier New", Courier, monospace; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-width: 1080px;
+      margin-inline: auto;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    header h1 { margin: 0; font-size: 18px; color: var(--highlight); }
+    header span { font-size: 12px; color: var(--muted); }
+    .intro {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--highlight);
+      border-radius: 6px;
+      padding: 10px 14px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--text);
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    label { font-size: 11.5px; color: var(--muted); display: block; margin-bottom: 4px; }
+    input, textarea, select {
+      width: 100%;
+      background: #0d1117;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 6px 8px;
+      font-size: 12.5px;
+    }
+    textarea { resize: vertical; min-height: 76px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .section-tag {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--highlight);
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+    }
+    .btns { display: flex; gap: 8px; flex-wrap: wrap; }
+    button {
+      background: var(--highlight);
+      color: #0d1117;
+      border: none;
+      border-radius: 4px;
+      padding: 7px 12px;
+      font-weight: bold;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    button.apply { background: var(--accent); }
+    button.warn { background: var(--warn); }
+    button.danger { background: var(--danger); color: #fff; }
+    button.secondary { background: #2e3844; color: var(--text); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 6px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: #0d1117; color: var(--highlight); }
+    .empty { color: var(--muted); font-size: 12px; font-style: italic; }
+    @media print {
+      body { background: #fff; color: #000; padding: 0; }
+      .panel, .intro { background: #fff; border-color: #ccc; color: #000; }
+      .no-print { display: none; }
+      th { background: #eee; color: #000; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>wallycad.com/health · Personal Health Log</h1>
+    <span>Bill Leendert Tonnesen · Local Browser Storage (WC-HLT-001)</span>
+  </header>
+
+  <div class="intro">
+    <strong>Note:</strong> Built to keep a clear, date-stamped handle on health trends, readings, medications, and questions for medical visits. Stored locally in this browser unless exported.
+  </div>
+
+  <div class="layout">
+    <!-- LEFT: CHECK-IN ENTRY -->
+    <div class="panel no-print">
+      <div class="section-tag" style="border-top:none; padding-top:0;">New Check-In Entry</div>
+      <div class="grid-2">
+        <div>
+          <label for="dateEl">Date</label>
+          <input id="dateEl" type="date">
+        </div>
+        <div>
+          <label for="weightEl">Weight (lbs)</label>
+          <input id="weightEl" type="number" step="0.1" placeholder="e.g. 185">
+        </div>
+      </div>
+      <div class="grid-3">
+        <div>
+          <label for="bpEl">BP (sys/dia)</label>
+          <input id="bpEl" type="text" placeholder="125/78">
+        </div>
+        <div>
+          <label for="hrEl">Pulse (bpm)</label>
+          <input id="hrEl" type="number" placeholder="68">
+        </div>
+        <div>
+          <label for="energyEl">Energy (1–10)</label>
+          <input id="energyEl" type="number" min="1" max="10" placeholder="7">
+        </div>
+      </div>
+      <div>
+        <label for="notesEl">Symptoms, Sleep, Diet, or Observations</label>
+        <textarea id="notesEl" placeholder="Log any symptoms, meds taken, walks, or questions..."></textarea>
+      </div>
+      <div class="btns">
+        <button id="addBtn" class="apply">+ Save Check-In</button>
+        <button id="printBtn" class="secondary">Print Summary</button>
+        <button id="exportBtn" class="warn">Copy JSON</button>
+      </div>
+
+      <div class="section-tag">Doctor / Visit Questions</div>
+      <div>
+        <textarea id="questionsEl" placeholder="List questions for your next appointment (auto-saved)..."></textarea>
+      </div>
+    </div>
+
+    <!-- RIGHT: LOG TABLE -->
+    <div class="panel">
+      <div class="section-tag" style="border-top:none; padding-top:0;">Check-In History</div>
+      <div id="tableWrap"></div>
+    </div>
+  </div>
+
+<script>
+  const STORAGE_LOG = 'wally_health_log_v1';
+  const STORAGE_QS  = 'wally_health_qs_v1';
+
+  const dateEl   = document.getElementById('dateEl');
+  const weightEl = document.getElementById('weightEl');
+  const bpEl     = document.getElementById('bpEl');
+  const hrEl     = document.getElementById('hrEl');
+  const energyEl = document.getElementById('energyEl');
+  const notesEl  = document.getElementById('notesEl');
+  const qsEl     = document.getElementById('questionsEl');
+  const tableWrap = document.getElementById('tableWrap');
+
+  dateEl.value = new Date().toISOString().slice(0, 10);
+  qsEl.value = localStorage.getItem(STORAGE_QS) || '';
+
+  function loadLog() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_LOG)) || []; }
+    catch { return []; }
+  }
+  function saveLog(entries) {
+    localStorage.setItem(STORAGE_LOG, JSON.stringify(entries));
+  }
+
+  function render() {
+    const entries = loadLog();
+    if (!entries.length) {
+      tableWrap.innerHTML = '<p class="empty">No entries logged yet. Add a check-in on the left to start tracking.</p>';
+      return;
+    }
+    const rows = entries.map((e, i) => `
+      <tr>
+        <td><strong>${e.date}</strong></td>
+        <td>${e.weight || '—'}</td>
+        <td>${e.bp || '—'}</td>
+        <td>${e.hr || '—'}</td>
+        <td>${e.energy || '—'}</td>
+        <td>${(e.notes || '').replace(/</g, '&lt;')}</td>
+        <td class="no-print"><button class="danger" style="padding:3px 7px;font-size:11px;" onclick="delEntry(${i})">×</button></td>
+      </tr>
+    `).join('');
+    tableWrap.innerHTML = `
+      <table>
+        <thead>
+          <tr><th>Date</th><th>Wt</th><th>BP</th><th>HR</th><th>En</th><th>Notes</th><th class="no-print"></th></tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+    `;
+  }
+
+  window.delEntry = function(idx) {
+    const entries = loadLog();
+    entries.splice(idx, 1);
+    saveLog(entries);
+    render();
+  };
+
+  document.getElementById('addBtn').addEventListener('click', () => {
+    const entries = loadLog();
+    entries.unshift({
+      date: dateEl.value,
+      weight: weightEl.value.trim(),
+      bp: bpEl.value.trim(),
+      hr: hrEl.value.trim(),
+      energy: energyEl.value.trim(),
+      notes: notesEl.value.trim()
+    });
+    saveLog(entries);
+    notesEl.value = '';
+    render();
+  });
+
+  qsEl.addEventListener('input', () => {
+    localStorage.setItem(STORAGE_QS, qsEl.value);
+  });
+
+  document.getElementById('printBtn').addEventListener('click', () => window.print());
+  document.getElementById('exportBtn').addEventListener('click', () => {
+    navigator.clipboard.writeText(JSON.stringify({
+      questions: qsEl.value,
+      entries: loadLog()
+    }, null, 2));
+  });
+
+  render();
+</script>
+</body>
+</html>
