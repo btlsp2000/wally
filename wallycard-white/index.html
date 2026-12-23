@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WallyCAD · 10-Up Calling Card Sheet (8.5" × 11" · White Background)</title>
+  <style>
+    * { box-sizing: border-box; font-family: "Courier New", Courier, monospace; }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #ffffff;
+      color: #161b22;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .toolbar {
+      background: #f6f8fa;
+      color: #161b22;
+      border: 1px solid #d0d7de;
+      padding: 10px 16px;
+      border-radius: 6px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .toolbar button {
+      background: #0969da;
+      color: #ffffff;
+      border: none;
+      border-radius: 4px;
+      padding: 6px 12px;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    /* 8.5" x 11" Sheet */
+    .sheet {
+      width: 8.5in;
+      height: 11in;
+      background: #ffffff;
+      padding: 0.5in 0.75in;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+      display: grid;
+      grid-template-columns: repeat(2, 3.5in);
+      grid-template-rows: repeat(5, 2in);
+      gap: 0;
+      page-break-after: always;
+    }
+    .sheet:last-of-type { page-break-after: auto; }
+
+    /* Individual 3.5" x 2" Card with dashed cut line */
+    .card {
+      width: 3.5in;
+      height: 2in;
+      background: #ffffff;
+      color: #161b22;
+      border: 0.75pt dashed #8b949e;
+      padding: 0.18in 0.2in;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .front-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .front-info {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex: 1;
+      min-width: 0;
+    }
+    .brand {
+      font-size: 15.5pt;
+      font-weight: bold;
+      color: #0969da;
+      letter-spacing: 0.04em;
+      line-height: 1.05;
+    }
+    .tag {
+      font-size: 6.5pt;
+      color: #1a7f37;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-top: 2px;
+      font-weight: bold;
+    }
+    .name {
+      font-size: 8.8pt;
+      font-weight: bold;
+      color: #161b22;
+      margin-top: 8px;
+    }
+    .role {
+      font-size: 6.2pt;
+      color: #57606a;
+      margin-top: 1px;
+      line-height: 1.25;
+    }
+
+    .qr-box {
+      background: #ffffff;
+      border: 1px solid #d0d7de;
+      padding: 3px;
+      border-radius: 3px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .qr-box img {
+      width: 0.84in;
+      height: 0.84in;
+      display: block;
+    }
+    .qr-label {
+      font-size: 5pt;
+      color: #161b22;
+      font-weight: bold;
+      margin-top: 2px;
+      letter-spacing: 0.03em;
+    }
+
+    .contact {
+      font-size: 6.8pt;
+      line-height: 1.38;
+      color: #161b22;
+      border-top: 1px solid #d0d7de;
+      padding-top: 4px;
+    }
+
+    .back-head {
+      font-size: 7.8pt;
+      font-weight: bold;
+      text-transform: uppercase;
+      border-bottom: 1.5px solid #161b22;
+      padding-bottom: 3px;
+      letter-spacing: 0.05em;
+    }
+    .back-list {
+      margin: 5px 0;
+      padding-left: 14px;
+      font-size: 7pt;
+      line-height: 1.48;
+    }
+    .back-foot {
+      font-size: 6.6pt;
+      color: #57606a;
+      border-top: 1px solid #d0d7de;
+      padding-top: 4px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    @page {
+      size: letter portrait;
+      margin: 0;
+    }
+    @media print {
+      body {
+        background: #fff;
+        padding: 0;
+        gap: 0;
+      }
+      .toolbar { display: none !important; }
+      .sheet {
+        box-shadow: none;
+        margin: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="toolbar">
+    <span><strong>10-Up Sheet (8.5" × 11") · White Background</strong> · Print at <strong>100% scale</strong> (Margins: None)</span>
+    <button onclick="window.print()">Print Sheet</button>
+  </div>
+
+  <!-- PAGE 1: 10 FRONTS -->
+  <div class="sheet" id="frontSheet"></div>
+
+  <!-- PAGE 2: 10 BACKS (Optional double-sided flip on long edge) -->
+  <div class="sheet" id="backSheet"></div>
+
+<script>
+  const frontHTML = `
+    <div class="card">
+      <div class="front-top">
+        <div class="front-info">
+          <div>
+            <div class="brand">WallyCAD</div>
+            <div class="tag">Browser-Native 2D Drafting</div>
+          </div>
+          <div>
+            <div class="name">Bill Leendert Tonnesen</div>
+            <div class="role">Structural Steel Detailer ·<br>Architectural Draftsman · Author</div>
+          </div>
+        </div>
+        <div class="qr-box">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=0&data=https://wallycad.com/router" alt="QR code for wallycad.com/router">
+          <div class="qr-label">SCAN /ROUTER</div>
+        </div>
+      </div>
+      <div class="contact">
+        Web: <strong>wallycad.com</strong> &nbsp;|&nbsp; GitHub: <strong>btlsp2000</strong><br>
+        Email: <strong>btlsp2000@wallycad.com</strong><br>
+        Downtown Las Vegas, NV
+      </div>
+    </div>
+  `;
+
+  const backHTML = `
+    <div class="card">
+      <div class="back-head">Zero-Dependency CAD Tools &amp; Services</div>
+      <ul class="back-list">
+        <li><strong>WallyCAD Suite:</strong> 2D drafting, SDJ tools, stair, deck &amp; framing kits</li>
+        <li><strong>Drafting Made to Order:</strong> Decks, remodels, iron &amp; property bounds</li>
+        <li><strong>Education &amp; Books:</strong> <em>The Calculus of Pool</em> (<code>/cofp</code>) · <code>/textbook</code></li>
+      </ul>
+      <div class="back-foot">
+        <span>wallycad.com/router</span>
+        <span>BTLSP Productions · LKA</span>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('frontSheet').innerHTML = frontHTML.repeat(10);
+  document.getElementById('backSheet').innerHTML  = backHTML.repeat(10);
+</script>
+</body>
+</html>
