@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>WallyCAD · 1-Page Promotional Flyer</title>
+  <title>WallyCAD · 1-Page Promotional Flyer (+ QR)</title>
   <style>
     * { box-sizing: border-box; font-family: "Courier New", Courier, monospace; }
     body {
@@ -83,13 +83,41 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 16px;
       font-size: 9.5pt;
+    }
+    .footer-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
     }
     .footer .cta {
       background: #12161b;
       color: #e6edf3;
       padding: 8px 14px;
       font-weight: bold;
+    }
+    .qr-box {
+      background: #ffffff;
+      border: 1px solid #d0d7de;
+      padding: 4px;
+      border-radius: 3px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .qr-box img {
+      width: 0.9in;
+      height: 0.9in;
+      display: block;
+    }
+    .qr-label {
+      font-size: 5.5pt;
+      color: #161b22;
+      font-weight: bold;
+      margin-top: 2px;
+      letter-spacing: 0.04em;
     }
     @media print {
       body { background: #fff; padding: 0; }
@@ -153,7 +181,13 @@
         <strong>Bill Leendert Tonnesen</strong><br>
         btlsp2000@wallycad.com · Downtown Las Vegas, NV
       </div>
-      <div class="cta">wallycad.com/router</div>
+      <div class="footer-right">
+        <div class="cta">wallycad.com/router</div>
+        <div class="qr-box">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=0&data=https://wallycad.com/router" alt="QR code for wallycad.com/router">
+          <div class="qr-label">SCAN /ROUTER</div>
+        </div>
+      </div>
     </div>
   </div>
 
