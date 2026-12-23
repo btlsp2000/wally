@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WallyCAD · 1-Page Promotional Flyer</title>
+  <style>
+    * { box-sizing: border-box; font-family: "Courier New", Courier, monospace; }
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #e9ecef;
+      display: flex;
+      justify-content: center;
+    }
+    .page {
+      width: 8.5in;
+      min-height: 11in;
+      background: #ffffff;
+      color: #161b22;
+      padding: 0.6in 0.65in;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.14);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .top-strip {
+      border-bottom: 3px solid #0969da;
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+    }
+    .kicker {
+      font-size: 9pt;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #0969da;
+      font-weight: bold;
+    }
+    h1 {
+      margin: 6px 0 6px 0;
+      font-size: 28pt;
+      line-height: 1.05;
+      color: #161b22;
+    }
+    .lead {
+      font-size: 11pt;
+      color: #57606a;
+      margin: 0;
+      line-height: 1.45;
+    }
+    h2 {
+      font-size: 11pt;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #161b22;
+      border-left: 4px solid #0969da;
+      padding-left: 8px;
+      margin: 20px 0 10px 0;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .box {
+      border: 1px solid #d0d7de;
+      background: #f6f8fa;
+      padding: 12px 14px;
+      font-size: 9.5pt;
+      line-height: 1.5;
+    }
+    .box strong { color: #0969da; }
+    ul {
+      margin: 6px 0 0 0;
+      padding-left: 18px;
+      font-size: 9.5pt;
+      line-height: 1.55;
+    }
+    .footer {
+      margin-top: 28px;
+      border-top: 2px solid #161b22;
+      padding-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 9.5pt;
+    }
+    .footer .cta {
+      background: #12161b;
+      color: #e6edf3;
+      padding: 8px 14px;
+      font-weight: bold;
+    }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .page { box-shadow: none; width: 100%; min-height: auto; padding: 0.45in 0.5in; }
+      @page { size: letter portrait; margin: 0.25in; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="page">
+    <div>
+      <div class="top-strip">
+        <div class="kicker">BTLSP Productions · LKA · Structural Drafting &amp; Software</div>
+        <h1>WallyCAD</h1>
+        <p class="lead">Zero-dependency, browser-native 2D geometric drafting utilities — built by a working structural steel detailer and architectural draftsman for schools, architects, shops, and independent builders.</p>
+      </div>
+
+      <h2>Who It's For</h2>
+      <div class="grid-2">
+        <div class="box">
+          <strong>Schools &amp; Students</strong><br>
+          Runs in any web browser with no software installs, no subscriptions, and no locked file formats. Ideal for learning 2D coordinates, closed loops, and drafting logic.
+        </div>
+        <div class="box">
+          <strong>Architects &amp; Builders</strong><br>
+          Fast conceptual geometry, modular hardware kits, and custom plans made to order covering decks, remodels, structural iron, and property bounds.
+        </div>
+      </div>
+
+      <h2>Featured Tools on wallycad.com</h2>
+      <div class="grid-2">
+        <div class="box">
+          <strong>/modify &amp; /four</strong><br>
+          Isolate, resize, and register 2D SDJ elements and 4-line closed figures (quad, trapezoid, rhombus, triangle L=0).
+        </div>
+        <div class="box">
+          <strong>/hardware</strong><br>
+          7-part framing &amp; hardware kit: Cleat, Post, Screw, Splice Plate, Hinge, 90° Angle, and Door Catch SDJ generator.
+        </div>
+        <div class="box">
+          <strong>/pi — Pool Illustrator</strong><br>
+          2:1 billiards geometry lab illustrating Ghost Ball aiming, 1-rail banking, cut throw (CIT + SIT), and English.
+        </div>
+        <div class="box">
+          <strong>/devtools &amp; /textbook</strong><br>
+          Dual-track planning/build flowcharts and plain-language learning guides built on <code>WC-TPL-001</code>.
+        </div>
+      </div>
+
+      <h2>Publications &amp; Custom Drafting</h2>
+      <ul>
+        <li><strong><em>The Calculus of Pool</em></strong> (<code>wallycad.com/cofp</code>) — Shot geometry, aiming systems, and table mechanics.</li>
+        <li><strong><em>Learn to Use the Computer Without Sweating</em></strong> (<code>wallycad.com/ltutcws</code>) — Friendly beginner guide including AI safety.</li>
+        <li><strong>Custom Drafting Services</strong> — Decks, ADU site plans, remodels, structural iron, and property boundaries.</li>
+      </ul>
+    </div>
+
+    <div class="footer">
+      <div>
+        <strong>Bill Leendert Tonnesen</strong><br>
+        btlsp2000@wallycad.com · Downtown Las Vegas, NV
+      </div>
+      <div class="cta">wallycad.com/router</div>
+    </div>
+  </div>
+
+</body>
+</html>
