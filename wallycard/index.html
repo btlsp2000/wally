@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WallyCAD · Printable Calling Card (3.5" × 2")</title>
+  <style>
+    * { box-sizing: border-box; font-family: "Courier New", Courier, monospace; }
+    body {
+      margin: 0;
+      padding: 24px;
+      background: #e9ecef;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+    .card {
+      width: 3.5in;
+      height: 2in;
+      background: #12161b;
+      color: #e6edf3;
+      border: 2px solid #0969da;
+      padding: 0.22in 0.24in;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.18);
+    }
+    .card.back {
+      background: #ffffff;
+      color: #161b22;
+      border: 2px solid #161b22;
+    }
+    .brand {
+      font-size: 16pt;
+      font-weight: bold;
+      color: #58a6ff;
+      letter-spacing: 0.04em;
+      line-height: 1.1;
+    }
+    .tag {
+      font-size: 7.5pt;
+      color: #3fb950;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-top: 2px;
+    }
+    .name {
+      font-size: 9.5pt;
+      font-weight: bold;
+      color: #e6edf3;
+    }
+    .role {
+      font-size: 7pt;
+      color: #8b949e;
+      margin-top: 1px;
+    }
+    .contact {
+      font-size: 7.2pt;
+      line-height: 1.45;
+      color: #e6edf3;
+      border-top: 1px solid #2e3844;
+      padding-top: 5px;
+    }
+    .back-head {
+      font-size: 8pt;
+      font-weight: bold;
+      text-transform: uppercase;
+      border-bottom: 1.5px solid #161b22;
+      padding-bottom: 3px;
+      letter-spacing: 0.05em;
+    }
+    .back-list {
+      margin: 6px 0;
+      padding-left: 14px;
+      font-size: 7.2pt;
+      line-height: 1.5;
+    }
+    .back-foot {
+      font-size: 6.8pt;
+      color: #57606a;
+      border-top: 1px solid #d0d7de;
+      padding-top: 4px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .print-note {
+      font-size: 11px;
+      color: #495057;
+    }
+    @media print {
+      body { background: #fff; padding: 0; gap: 12px; }
+      .print-note { display: none; }
+      .card { box-shadow: none; page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="print-note">Print at 100% scale (no "Fit to Page") · Trim to 3.5" × 2"</div>
+
+  <!-- FRONT -->
+  <div class="card">
+    <div>
+      <div class="brand">WallyCAD</div>
+      <div class="tag">Browser-Native 2D Drafting &amp; Geometry</div>
+    </div>
+    <div>
+      <div class="name">Bill Leendert Tonnesen</div>
+      <div class="role">Structural Steel Detailer · Architectural Draftsman · Author</div>
+    </div>
+    <div class="contact">
+      Web: <strong>wallycad.com</strong> &nbsp;|&nbsp; GitHub: <strong>btlsp2000</strong><br>
+      Email: <strong>btlsp2000@wallycad.com</strong><br>
+      Downtown Las Vegas, NV
+    </div>
+  </div>
+
+  <!-- BACK -->
+  <div class="card back">
+    <div class="back-head">Zero-Dependency CAD Tools &amp; Services</div>
+    <ul class="back-list">
+      <li><strong>WallyCAD Suite:</strong> 2D drafting, SDJ tools, stair, deck &amp; framing kits</li>
+      <li><strong>Drafting Made to Order:</strong> Decks, remodels, iron &amp; property bounds</li>
+      <li><strong>Education &amp; Books:</strong> <em>The Calculus of Pool</em> (<code>/cofp</code>) · <code>/textbook</code></li>
+    </ul>
+    <div class="back-foot">
+      <span>wallycad.com/router</span>
+      <span>BTLSP Productions · LKA</span>
+    </div>
+  </div>
+
+</body>
+</html>
