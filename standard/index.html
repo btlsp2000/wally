@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WallyCAD — Data Standardization &amp; Bidirectional Ingestion</title>
+<style>
+  :root {
+    --bg: #11161d;
+    --panel: #19212c;
+    --border: #2c394b;
+    --text: #e6edf3;
+    --muted: #8b9bb0;
+    --accent: #3b82f6;
+    --accent-hover: #2563eb;
+    --mono: "Consolas", "Courier New", monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 16px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  h1 {
+    font-size: 1.15rem;
+    margin: 0 0 12px 0;
+    letter-spacing: 0.4px;
+  }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 10px 12px;
+    border-radius: 6px;
+    margin-bottom: 14px;
+  }
+  .control-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.85rem;
+  }
+  label { color: var(--muted); }
+  select, button {
+    background: #0d1117;
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 6px 10px;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+  button.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    font-weight: 600;
+  }
+  button.primary:hover { background: var(--accent-hover); }
+  button:hover { border-color: var(--muted); }
+  .workspace {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 12px;
+    align-items: stretch;
+  }
+  @media (max-width: 780px) {
+    .workspace { grid-template-columns: 1fr; }
+    .mid-controls { flex-direction: row !important; justify-content: center; }
+  }
+  .pane {
+    display: flex;
+    flex-direction: column;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px;
+  }
+  .pane-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  textarea {
+    width: 100%;
+    height: 360px;
+    background: #0d1117;
+    color: #a5d6ff;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 10px;
+    font-family: var(--mono);
+    font-size: 0.88rem;
+    line-height: 1.45;
+    resize: vertical;
+  }
+  .mid-controls {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+  }
+  .status {
+    margin-top: 10px;
+    font-size: 0.8rem;
+    color: var(--muted);
+    font-family: var(--mono);
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 8px 10px;
+    border-radius: 4px;
+  }
+</style>
+</head>
+<body>
+
+<h1>WallyCAD &mdash; Bidirectional Data Standardization &amp; Ingestion</h1>
+
+<div class="toolbar">
+  <div class="control-group">
+    <label for="formatType">Output Format:</label>
+    <select id="formatType">
+      <option value="sdj">SDJ String (Flat Stream)</option>
+      <option value="tuples2">Tuples &mdash; 2D (x, y)</option>
+      <option value="tuples3">Tuples &mdash; 3D (x, y, z)</option>
+      <option value="json">JSON Coordinate Array</option>
+      <option value="wally">.WALLY Line-by-Line</option>
+    </select>
+  </div>
+
+  <div class="control-group">
+    <label for="delim">Delimiter:</label>
+    <select id="delim">
+      <option value="space">Space (" ")</option>
+      <option value="comma">Comma (", ")</option>
+      <option value="commaCompact">Comma Compact (",")</option>
+    </select>
+  </div>
+
+  <div class="control-group">
+    <label for="groupSize">Column Arity:</label>
+    <select id="groupSize">
+      <option value="1">1 Element / Line</option>
+      <option value="2" selected>2 Elements / Line (X Y)</option>
+      <option value="3">3 Elements / Line (X Y Z)</option>
+    </select>
+  </div>
+
+  <div class="control-group">
+    <label for="archUnits">Units:</label>
+    <select id="archUnits">
+      <option value="inches" selected>Convert ft'-in" &rarr; Inches</option>
+      <option value="feet">Convert ft'-in" &rarr; Feet</option>
+      <option value="raw">Keep Raw Numbers</option>
+    </select>
+  </div>
+
+  <button onclick="loadSample('arch')">Load Arch Sample</button>
+  <button onclick="loadSample('mixed')">Load Mixed Sample</button>
+  <button onclick="loadSample('json')">Load JSON Sample</button>
+  <button onclick="clearAll()">Clear</button>
+</div>
+
+<div class="workspace">
+  <div class="pane">
+    <div class="pane-header">
+      <span><strong>INPUT / STREAM</strong> (Raw, ft'-in", SDJ, Tuples, JSON, or .WALLY)</span>
+      <button onclick="copyText('streamBox')">Copy</button>
+    </div>
+    <textarea id="streamBox" placeholder="Paste any format: 9'-2&quot;, SDJ string, (x, y) tuples, JSON arrays, or .WALLY text with comments..."></textarea>
+  </div>
+
+  <div class="mid-controls">
+    <button class="primary" onclick="streamToColumn()">Sanitize &amp; Column &rarr;</button>
+    <button class="primary" onclick="columnToStream()">&larr; Format to Stream</button>
+  </div>
+
+  <div class="pane">
+    <div class="pane-header">
+      <span><strong>STANDARDIZED COLUMN</strong> ([LINE] by [LINE])</span>
+      <button onclick="copyText('columnBox')">Copy</button>
+    </div>
+    <textarea id="columnBox" placeholder="Standardized line-by-line output appears here..."></textarea>
+  </div>
+</div>
+
+<div class="status" id="statusBar">Ready. Paste any delimiter mix, architectural dimension, or format to ingest.</div>
+
+<script>
+  window.WallyIngest = {
+    // 1. Pre-sanitize raw textarea input + normalize architectural units
+    sanitizeText(raw, unitMode = 'inches') {
+      let text = raw
+        .replace(/\r\n?/g, '\n')         // Normalize line endings
+        .replace(/\u00a0/g, ' ')         // Non-breaking spaces -> space
+        .replace(/[’′]/g, "'")           // Smart/prime single quotes -> '
+        .replace(/[”″]/g, '"')           // Smart/double-prime quotes -> "
+        .split('\n')
+        .map(line => line.replace(/(#|\/\/|;).*$/, '').trim()) // Strip comments
+        .filter(Boolean)
+        .join('\n');
+
+      if (unitMode !== 'raw') {
+        // Convert feet-inches: e.g. 9'-2", 9' 2.5", 9'-2 1/2", -10'-6"
+        text = text.replace(
+          /(-?\d+(?:\.\d+)?)\s*'\s*-?\s*(\d+(?:\.\d+)?)(?:\s+(\d+)\/(\d+))?\s*"?/g,
+          (_, ftStr, inStr, num, den) => {
+            const sign = ftStr.startsWith('-') ? -1 : 1;
+            const ft = Math.abs(parseFloat(ftStr));
+            const frac = (num && den) ? parseFloat(num) / parseFloat(den) : 0;
+            const totalInches = sign * (ft * 12 + parseFloat(inStr) + frac);
+            const val = unitMode === 'feet' ? totalInches / 12 : totalInches;
+            return Number(val.toFixed(4)).toString();
+          }
+        );
+
+        // Convert standalone feet: e.g. 12' -> 144 (in inches mode)
+        text = text.replace(/(-?\d+(?:\.\d+)?)\s*'/g, (_, ftStr) => {
+          const ft = parseFloat(ftStr);
+          const val = unitMode === 'feet' ? ft : ft * 12;
+          return Number(val.toFixed(4)).toString();
+        });
+
+        // Strip standalone inch quotes and common unit suffixes
+        text = text.replace(/(-?\d+(?:\.\d+)?)\s*(?:"|px|in|ft|mm|cm|m|deg)\b/gi, '$1');
+        text = text.replace(/(-?\d+(?:\.\d+)?)"/g, '$1');
+      }
+
+      return text;
+    },
+
+    // 2. Universal Parser -> flat token array + metadata
+    parseData(raw) {
+      const unitSelect = document.getElementById('archUnits');
+      const unitMode = unitSelect ? unitSelect.value : 'inches';
+      const clean = this.sanitizeText(raw, unitMode);
+      if (!clean) return { tokens: [], sourceType: 'empty', rejected: 0 };
+
+      // Attempt JSON ingestion (/jsontowally path)
+      if (/^[\[\{]/.test(clean)) {
+        try {
+          const parsed = JSON.parse(clean);
+          const flat = [];
+          const walk = node => {
+            if (Array.isArray(node)) node.forEach(walk);
+            else if (node && typeof node === 'object') {
+              if ('x' in node && 'y' in node) {
+                flat.push(String(node.x), String(node.y));
+                if ('z' in node) flat.push(String(node.z));
+              } else {
+                Object.values(node).forEach(walk);
+              }
+            } else if (node !== null && node !== undefined) {
+              flat.push(String(node));
+            }
+          };
+          walk(parsed);
+          return { tokens: flat, sourceType: 'JSON', rejected: 0 };
+        } catch (e) {
+          // Fall through to delimiter-agnostic token parser
+        }
+      }
+
+      // Tuple / SDJ / .WALLY delimiter-agnostic extraction
+      const sourceType = /\([^)]+\)/.test(clean) ? 'Tuples' : 'SDJ/.WALLY';
+      const normalized = clean
+        .replace(/[()[\]{}]/g, ' ')      // Strip grouping wrappers
+        .replace(/[\t,;]+/g, ' ')        // Unify delimiters to whitespace
+        .trim();
+
+      const rawTokens = normalized.split(/\s+/).filter(Boolean);
+      const tokens = [];
+      let rejected = 0;
+
+      for (const tok of rawTokens) {
+        if (/^-?\d*\.?\d+(e[-+]?\d+)?$/i.test(tok) || /^[A-Z_][A-Z0-9_]*$/i.test(tok)) {
+          tokens.push(tok);
+        } else {
+          rejected++;
+        }
+      }
+
+      return { tokens, sourceType, rejected };
+    },
+
+    // 3. Canonical Formatter
+    formatOutput(tokens, format, delimKey, arity) {
+      const joiner = delimKey === 'comma' ? ', ' : delimKey === 'commaCompact' ? ',' : ' ';
+
+      if (format === 'json') {
+        const rows = [];
+        for (let i = 0; i < tokens.length; i += arity) {
+          rows.push(tokens.slice(i, i + arity).map(v => isNaN(Number(v)) ? v : Number(v)));
+        }
+        return JSON.stringify(rows, null, 2);
+      }
+
+      const lines = [];
+      for (let i = 0; i < tokens.length; i += arity) {
+        const chunk = tokens.slice(i, i + arity);
+        if (format === 'tuples2' || format === 'tuples3') {
+          lines.push('(' + chunk.join(joiner) + ')');
+        } else if (format === 'wally') {
+          lines.push(chunk.join(', '));
+        } else {
+          lines.push(chunk.join(joiner));
+        }
+      }
+      return lines.join('\n');
+    }
+  };
+
+  // UI Wiring
+  const streamBox = document.getElementById('streamBox');
+  const columnBox = document.getElementById('columnBox');
+  const formatType = document.getElementById('formatType');
+  const delim = document.getElementById('delim');
+  const groupSize = document.getElementById('groupSize');
+  const statusBar = document.getElementById('statusBar');
+
+  function streamToColumn() {
+    const { tokens, sourceType, rejected } = window.WallyIngest.parseData(streamBox.value);
+    if (!tokens.length) {
+      statusBar.textContent = 'No valid tokens found in Input / Stream.';
+      return;
+    }
+    const arity = parseInt(groupSize.value, 10);
+    columnBox.value = window.WallyIngest.formatOutput(tokens, formatType.value, delim.value, arity);
+    statusBar.textContent = `Ingested ${tokens.length} tokens from ${sourceType} (rejected: ${rejected}) -> ${formatType.value}.`;
+  }
+
+  function columnToStream() {
+    const { tokens, sourceType, rejected } = window.WallyIngest.parseData(columnBox.value);
+    if (!tokens.length) {
+      statusBar.textContent = 'No valid tokens found in Column.';
+      return;
+    }
+    const fmt = formatType.value;
+    const dKey = delim.value;
+    const joiner = dKey === 'comma' ? ', ' : dKey === 'commaCompact' ? ',' : ' ';
+
+    if (fmt === 'json') {
+      const arity = parseInt(groupSize.value, 10);
+      const rows = [];
+      for (let i = 0; i < tokens.length; i += arity) {
+        rows.push(tokens.slice(i, i + arity).map(v => isNaN(Number(v)) ? v : Number(v)));
+      }
+      streamBox.value = JSON.stringify(rows);
+    } else if (fmt === 'tuples2' || fmt === 'tuples3') {
+      const dim = fmt === 'tuples3' ? 3 : 2;
+      const tuples = [];
+      for (let i = 0; i < tokens.length; i += dim) {
+        tuples.push('(' + tokens.slice(i, i + dim).join(joiner) + ')');
+      }
+      streamBox.value = tuples.join(dKey === 'space' ? ' ' : ', ');
+    } else {
+      streamBox.value = tokens.join(joiner);
+    }
+
+    statusBar.textContent = `Reversed ${tokens.length} tokens from ${sourceType} (rejected: ${rejected}) -> single-line ${fmt}.`;
+  }
+
+  function loadSample(type) {
+    if (type === 'json') {
+      streamBox.value = '[{"x": 0, "y": 0}, {"x": 110, "y": 0}, {"x": 110, "y": 180}, {"x": 0, "y": 180}]';
+    } else if (type === 'arch') {
+      streamBox.value = '// Room 219 left wall & corner\n0, 0\n9\'-2", 0\n9\'-2 1/2", 120px\n12\', 45.5deg';
+    } else {
+      streamBox.value = '// Room 219 shell\n(0, 0)  110,0\n110 180; // NE corner\n(0 180) # close loop';
+    }
+    streamToColumn();
+  }
+
+  function copyText(id) {
+    const el = document.getElementById(id);
+    el.select();
+    navigator.clipboard.writeText(el.value);
+    statusBar.textContent = `Copied ${id === 'streamBox' ? 'Input / Stream' : 'Column'} to clipboard.`;
+  }
+
+  function clearAll() {
+    streamBox.value = '';
+    columnBox.value = '';
+    statusBar.textContent = 'Cleared.';
+  }
+</script>
+</body>
+</html>
