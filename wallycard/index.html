@@ -3,14 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>WallyCAD · 10-Up Calling Card Sheet (8.5" × 11")</title>
+  <title>WallyCAD · 10-Up Calling Card Sheet (8.5" × 11" · White + /bill/ QR)</title>
   <style>
     * { box-sizing: border-box; font-family: "Courier New", Courier, monospace; }
 
     body {
       margin: 0;
       padding: 20px;
-      background: #e9ecef;
+      background: #ffffff;
+      color: #161b22;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -18,8 +19,9 @@
     }
 
     .toolbar {
-      background: #12161b;
-      color: #e6edf3;
+      background: #f6f8fa;
+      color: #161b22;
+      border: 1px solid #d0d7de;
       padding: 10px 16px;
       border-radius: 6px;
       font-size: 12px;
@@ -29,8 +31,8 @@
       flex-wrap: wrap;
     }
     .toolbar button {
-      background: #3fb950;
-      color: #0d1117;
+      background: #0969da;
+      color: #ffffff;
       border: none;
       border-radius: 4px;
       padding: 6px 12px;
@@ -45,7 +47,7 @@
       height: 11in;
       background: #ffffff;
       padding: 0.5in 0.75in;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.16);
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
       display: grid;
       grid-template-columns: repeat(2, 3.5in);
       grid-template-rows: repeat(5, 2in);
@@ -58,8 +60,8 @@
     .card {
       width: 3.5in;
       height: 2in;
-      background: #12161b;
-      color: #e6edf3;
+      background: #ffffff;
+      color: #161b22;
       border: 0.75pt dashed #8b949e;
       padding: 0.18in 0.2in;
       display: flex;
@@ -68,12 +70,6 @@
       overflow: hidden;
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
-    }
-
-    .card.back {
-      background: #ffffff;
-      color: #161b22;
-      border: 0.75pt dashed #8b949e;
     }
 
     .front-top {
@@ -92,33 +88,37 @@
     .brand {
       font-size: 15.5pt;
       font-weight: bold;
-      color: #58a6ff;
+      color: #0969da;
       letter-spacing: 0.04em;
       line-height: 1.05;
     }
     .tag {
-      font-size: 6.5pt;
-      color: #3fb950;
+      font-size: 6.2pt;
+      color: #0969da;
       text-transform: uppercase;
       letter-spacing: 0.05em;
       margin-top: 2px;
+      line-height: 1.2;
+      font-weight: bold;
     }
     .name {
-      font-size: 8.8pt;
+      font-size: 9pt;
       font-weight: bold;
-      color: #e6edf3;
+      color: #161b22;
       margin-top: 8px;
     }
     .role {
-      font-size: 6.2pt;
-      color: #8b949e;
-      margin-top: 1px;
+      font-size: 6.3pt;
+      font-weight: bold;
+      color: #57606a;
+      margin-top: 2px;
       line-height: 1.25;
     }
 
     .qr-box {
       background: #ffffff;
-      padding: 3.5px;
+      border: 1px solid #d0d7de;
+      padding: 3px;
       border-radius: 3px;
       display: flex;
       flex-direction: column;
@@ -139,10 +139,10 @@
     }
 
     .contact {
-      font-size: 6.8pt;
+      font-size: 6.9pt;
       line-height: 1.38;
-      color: #e6edf3;
-      border-top: 1px solid #2e3844;
+      color: #161b22;
+      border-top: 1px solid #d0d7de;
       padding-top: 4px;
     }
 
@@ -190,7 +190,7 @@
 <body>
 
   <div class="toolbar">
-    <span><strong>10-Up Sheet (8.5" × 11")</strong> · Print at <strong>100% scale</strong> (Margins: None · Background Graphics: ON)</span>
+    <span><strong>10-Up Sheet (8.5" × 11") · White Background + /bill/ QR</strong> · Print at <strong>100% scale</strong> (Margins: None)</span>
     <button onclick="window.print()">Print Sheet</button>
   </div>
 
@@ -207,28 +207,28 @@
         <div class="front-info">
           <div>
             <div class="brand">WallyCAD</div>
-            <div class="tag">Browser-Native 2D Drafting</div>
+            <div class="tag">Browser-Native 2D Drafting &amp; Geometry</div>
           </div>
           <div>
-            <div class="name">Bill Leendert Tonnesen</div>
+            <div class="name">Bill Tonnesen</div>
             <div class="role">Structural Steel Detailer ·<br>Architectural Draftsman · Author</div>
           </div>
         </div>
         <div class="qr-box">
-          <img src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=0&data=https://wallycad.com/router" alt="QR code for wallycad.com/router">
-          <div class="qr-label">SCAN /ROUTER</div>
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=0&data=https://wallycad.com/bill/" alt="QR code for wallycad.com/bill/">
+          <div class="qr-label">SCAN /BILL</div>
         </div>
       </div>
       <div class="contact">
-        Web: <strong>wallycad.com</strong> &nbsp;|&nbsp; GitHub: <strong>btlsp2000</strong><br>
-        Email: <strong>btlsp2000@wallycad.com</strong><br>
-        Downtown Las Vegas, NV
+        Web: <strong>wallycad.com</strong><br>
+        Email: <strong>btlsp2013@gmail.com</strong><br>
+        Phone: <strong>503-830-3419</strong>
       </div>
     </div>
   `;
 
   const backHTML = `
-    <div class="card back">
+    <div class="card">
       <div class="back-head">Zero-Dependency CAD Tools &amp; Services</div>
       <ul class="back-list">
         <li><strong>WallyCAD Suite:</strong> 2D drafting, SDJ tools, stair, deck &amp; framing kits</li>
