@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Barnaby Jones — YouTube Launcher</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #141414; color: #f0f0f0; max-width: 860px; margin: 2rem auto; padding: 0 1rem; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; border-bottom: 1px solid #333; padding-bottom: 0.75rem; gap: 0.75rem; }
+    h1 { margin: 0; font-size: 1.5rem; }
+    .controls { display: flex; align-items: center; gap: 1rem; font-size: 0.9rem; color: #ccc; }
+    button { background: #222; color: #ccc; border: 1px solid #444; padding: 0.3rem 0.65rem; border-radius: 4px; cursor: pointer; font-size: 0.8rem; }
+    button:hover { background: #333; color: #fff; border-color: #e5b567; }
+    h2 { color: #e5b567; margin-top: 1.75rem; margin-bottom: 0.6rem; font-size: 1.05rem; }
+    ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0.5rem; }
+    li { display: flex; align-items: center; background: #222; border: 1px solid #333; border-radius: 6px; padding: 0.5rem 0.7rem; gap: 0.6rem; transition: background 0.15s, border-color 0.15s, opacity 0.15s; }
+    li:hover { background: #2a2a2a; border-color: #e5b567; }
+    li.watched { opacity: 0.5; background: #1a1a1a; }
+    li.watched a { text-decoration: line-through; color: #999; }
+    input[type="checkbox"] { accent-color: #e5b567; width: 1rem; height: 1rem; cursor: pointer; flex-shrink: 0; }
+    a { color: #fff; text-decoration: none; font-size: 0.95rem; flex: 1; }
+    a:hover { color: #e5b567; }
+    .ep { color: #999; font-size: 0.82em; margin-right: 0.45rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Barnaby Jones — YouTube Episode Launcher</h1>
+    <div class="controls">
+      <span id="progress">Watched: 0 / 0</span>
+      <button id="reset-btn" type="button">Reset All</button>
+    </div>
+  </header>
+  <div id="list"></div>
+
+  <script>
+    const STORAGE_KEY = 'barnaby_jones_watched_v1';
+
+    const data = {
+      "Season 1 (1973)": [["S1E1", "Requiem for a Son"], ["S1E2", "To Catch a Dead Man"], ["S1E7", "Murder in the Doll's House"], ["S1E9", "See Some Evil Do Some Evil"], ["S1E10", "Murder-Go-Round"], ["S1E13", "Twenty Million Alibis"]],
+      "Season 2 (1973–1974)": [["S2E3", "Echo of a Murder"], ["S2E5", "Trial Run for Death"], ["S2E11", "The Killing Defense"], ["S2E14", "Venus as in Flytrap"], ["S2E15", "The Deadly Jinx"], ["S2E18", "A Gold Record for Murder"], ["S2E20", "Rendezvous with Terror"], ["S2E21", "Dark Legacy"]],
+      "Season 3 (1974–1975)": [["S3E1", "A Gathering of Thieves"], ["S3E5", "Odd Man Loses"], ["S3E20", "Doomed Alibi"]],
+      "Season 4 (1975–1976)": [["S4E10", "Beware the Dog"], ["S4E11", "Blood Relations"], ["S4E12", "A Taste for Murder"], ["S4E15", "Dead Heat"]],
+      "Season 5 (1976–1977)": [["S5E1", "Blood Vengeance"], ["S5E3", "Sins of Thy Father"], ["S5E5", "Final Ransom"], ["S5E7", "Voice in the Night"]],
+      "Season 6 (1977–1978)": [["S6E4", "Yesterday's Terror"], ["S6E5", "The Damocles Gun"], ["S6E6", "Gang War"], ["S6E8", "The Captives"], ["S6E10", "Shadow of Fear"], ["S6E11", "The Devil's Handmaiden"], ["S6E15", "The Scapegoat"]],
+      "Season 7 (1978–1979)": [["S7E1", "Blind Jeopardy"], ["S7E2", "A Dangerous Affair"], ["S7E6", "Death of a Friendship"], ["S7E10", "Memory of a Nightmare"], ["S7E14", "Echo of a Distant Battle"], ["S7E20", "Master of Deception"], ["S7E22", "Child of Love Child of Vengeance"], ["S7E24", "Target for a Wedding"], ["S7E25", "Temptation"]],
+      "Season 8 (1979–1980)": [["S8E7", "Girl on the Road"], ["S8E8", "Indoctrination in Evil"], ["S8E9", "Homecoming for a Dead Man"], ["S8E18", "Murder in the Key of C"], ["S8E19", "Killer Without a Name"], ["S8E20", "Nightmare in Hawaii"]]
+    };
+
+    function loadWatched() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveWatched(state) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {
+        // Ignore storage quota or private-mode errors
+      }
+    }
+
+    const watched = loadWatched();
+    const container = document.getElementById('list');
+    const progressEl = document.getElementById('progress');
+    let totalEpisodes = 0;
+
+    function updateProgress() {
+      const count = Object.values(watched).filter(Boolean).length;
+      progressEl.textContent = `Watched: ${count} / ${totalEpisodes}`;
+    }
+
+    for (const [season, eps] of Object.entries(data)) {
+      const h2 = document.createElement('h2');
+      h2.textContent = season;
+      const ul = document.createElement('ul');
+
+      for (const [code, title] of eps) {
+        totalEpisodes++;
+        const li = document.createElement('li');
+        if (watched[code]) li.classList.add('watched');
+
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = !!watched[code];
+        cb.setAttribute('aria-label', `Mark ${code} ${title} as watched`);
+        cb.addEventListener('change', () => {
+          watched[code] = cb.checked;
+          li.classList.toggle('watched', cb.checked);
+          saveWatched(watched);
+          updateProgress();
+        });
+
+        const a = document.createElement('a');
+        const q = encodeURIComponent(`"Barnaby Jones" "${title}"`);
+        a.href = `https://www.youtube.com/results?search_query=${q}&sp=EgIYAg%253D%253D`;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.innerHTML = `<span class="ep">${code}</span>${title}`;
+
+        li.appendChild(cb);
+        li.appendChild(a);
+        ul.appendChild(li);
+      }
+
+      container.appendChild(h2);
+      container.appendChild(ul);
+    }
+
+    document.getElementById('reset-btn').addEventListener('click', () => {
+      if (!confirm('Clear all watched checkmarks?')) return;
+      for (const key of Object.keys(watched)) delete watched[key];
+      saveWatched(watched);
+      document.querySelectorAll('li.watched').forEach(el => el.classList.remove('watched'));
+      document.querySelectorAll('input[type="checkbox"]').forEach(cb => { cb.checked = false; });
+      updateProgress();
+    });
+
+    updateProgress();
+  </script>
+</body>
+</html>
