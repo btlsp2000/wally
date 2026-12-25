@@ -72,6 +72,12 @@
       print-color-adjust: exact;
     }
 
+    .card.back-card {
+      justify-content: center;
+      align-items: center;
+      padding: 0.12in;
+    }
+
     .front-top {
       display: flex;
       justify-content: space-between;
@@ -146,29 +152,6 @@
       padding-top: 4px;
     }
 
-    .back-head {
-      font-size: 7.8pt;
-      font-weight: bold;
-      text-transform: uppercase;
-      border-bottom: 1.5px solid #161b22;
-      padding-bottom: 3px;
-      letter-spacing: 0.05em;
-    }
-    .back-list {
-      margin: 5px 0;
-      padding-left: 14px;
-      font-size: 7pt;
-      line-height: 1.48;
-    }
-    .back-foot {
-      font-size: 6.6pt;
-      color: #57606a;
-      border-top: 1px solid #d0d7de;
-      padding-top: 4px;
-      display: flex;
-      justify-content: space-between;
-    }
-
     @page {
       size: letter portrait;
       margin: 0;
@@ -228,107 +211,107 @@
   `;
 
   const backHTML = `
-    <div class="card">
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 460" width="100%" style="background:#ffffff; border-radius:10px; border:1px solid #d0d7de; font-family:'Courier New', Courier, monospace; display:block;">
-  <defs>
-    <!-- Arrowhead marker -->
-    <marker id="arrowLight" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0969da" />
-    </marker>
-  </defs>
+    <div class="card back-card">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 460" width="100%" style="background:#ffffff; border-radius:10px; border:1px solid #d0d7de; font-family:'Courier New', Courier, monospace; display:block;">
+        <defs>
+          <!-- Arrowhead marker -->
+          <marker id="arrowLight" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0969da" />
+          </marker>
+        </defs>
 
-  <!-- Subtle CAD grid background -->
-  <g stroke="#eaeef2" stroke-width="1">
-    <path d="M0 92 H960 M0 184 H960 M0 276 H960 M0 368 H960" />
-    <path d="M120 0 V460 M240 0 V460 M360 0 V460 M480 0 V460 M600 0 V460 M720 0 V460 M840 0 V460" />
-  </g>
+        <!-- Subtle CAD grid background -->
+        <g stroke="#eaeef2" stroke-width="1">
+          <path d="M0 92 H960 M0 184 H960 M0 276 H960 M0 368 H960" />
+          <path d="M120 0 V460 M240 0 V460 M360 0 V460 M480 0 V460 M600 0 V460 M720 0 V460 M840 0 V460" />
+        </g>
 
-  <!-- Top Hub: WALLYCAD -->
-  <g>
-    <rect x="330" y="34" width="300" height="74" rx="10" fill="#f6f8fa" stroke="#0969da" stroke-width="2.5" />
-    <text x="480" y="69" text-anchor="middle" fill="#0969da" font-size="30" font-weight="bold" letter-spacing="3">WALLYCAD</text>
-    <text x="480" y="92" text-anchor="middle" fill="#1a7f37" font-size="11.5" font-weight="bold" letter-spacing="1.5">V1.0.17 · CENTRAL HUB</text>
-  </g>
+        <!-- Top Hub: WALLYCAD -->
+        <g>
+          <rect x="330" y="34" width="300" height="74" rx="10" fill="#f6f8fa" stroke="#0969da" stroke-width="2.5" />
+          <text x="480" y="69" text-anchor="middle" fill="#0969da" font-size="30" font-weight="bold" letter-spacing="3">WALLYCAD</text>
+          <text x="480" y="92" text-anchor="middle" fill="#1a7f37" font-size="11.5" font-weight="bold" letter-spacing="1.5">V1.0.17 · CENTRAL HUB</text>
+        </g>
 
-  <!-- 8 Converging Arrows -->
-  <g stroke="#0969da" stroke-width="2" fill="none" marker-end="url(#arrowLight)">
-    <line x1="90"  y1="355" x2="365" y2="118" />
-    <line x1="201" y1="355" x2="398" y2="118" />
-    <line x1="312" y1="355" x2="430" y2="118" />
-    <line x1="424" y1="355" x2="463" y2="118" />
-    <line x1="536" y1="355" x2="497" y2="118" />
-    <line x1="648" y1="355" x2="530" y2="118" />
-    <line x1="759" y1="355" x2="562" y2="118" />
-    <line x1="870" y1="355" x2="595" y2="118" />
-  </g>
+        <!-- 8 Converging Arrows -->
+        <g stroke="#0969da" stroke-width="2" fill="none" marker-end="url(#arrowLight)">
+          <line x1="90"  y1="355" x2="365" y2="118" />
+          <line x1="201" y1="355" x2="398" y2="118" />
+          <line x1="312" y1="355" x2="430" y2="118" />
+          <line x1="424" y1="355" x2="463" y2="118" />
+          <line x1="536" y1="355" x2="497" y2="118" />
+          <line x1="648" y1="355" x2="530" y2="118" />
+          <line x1="759" y1="355" x2="562" y2="118" />
+          <line x1="870" y1="355" x2="595" y2="118" />
+        </g>
 
-  <!-- 8 Input Nodes -->
-  <g font-size="11" text-anchor="middle">
-    <!-- 1. .WALLY JSON -->
-    <g transform="translate(90, 366)">
-      <rect x="-50" y="0" width="100" height="58" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5" />
-      <text x="0" y="20" fill="#161b22" font-weight="bold">.WALLY</text>
-      <text x="0" y="36" fill="#57606a" font-size="9.5">JSON Master</text>
-      <text x="0" y="49" fill="#1a7f37" font-size="9" font-weight="bold">+ _comment</text>
-    </g>
+        <!-- 8 Input Nodes -->
+        <g font-size="11" text-anchor="middle">
+          <!-- 1. .WALLY JSON -->
+          <g transform="translate(90, 366)">
+            <rect x="-50" y="0" width="100" height="58" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5" />
+            <text x="0" y="20" fill="#161b22" font-weight="bold">.WALLY</text>
+            <text x="0" y="36" fill="#57606a" font-size="9.5">JSON Master</text>
+            <text x="0" y="49" fill="#1a7f37" font-size="9" font-weight="bold">+ _comment</text>
+          </g>
 
-    <!-- 2. SDJ Streams -->
-    <g transform="translate(201, 366)">
-      <rect x="-50" y="0" width="100" height="58" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5" />
-      <text x="0" y="20" fill="#161b22" font-weight="bold">SDJ</text>
-      <text x="0" y="36" fill="#57606a" font-size="9.5">Flat Streams</text>
-      <text x="0" y="49" fill="#0969da" font-size="9" font-weight="bold">/utm</text>
-    </g>
+          <!-- 2. SDJ Streams -->
+          <g transform="translate(201, 366)">
+            <rect x="-50" y="0" width="100" height="58" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5" />
+            <text x="0" y="20" fill="#161b22" font-weight="bold">SDJ</text>
+            <text x="0" y="36" fill="#57606a" font-size="9.5">Flat Streams</text>
+            <text x="0" y="49" fill="#0969da" font-size="9" font-weight="bold">/utm</text>
+          </g>
 
-    <!-- 3. CLI Scripts -->
-    <g transform="translate(312, 366)">
-      <rect x="-50" y="0" width="100" height="58" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5" />
-      <text x="0" y="20" fill="#161b22" font-weight="bold">CLI</text>
-      <text x="0" y="36" fill="#57606a" font-size="9.5">BOX · LINE</text>
-      <text x="0" y="49" fill="#0969da" font-size="9" font-weight="bold">WALL · LABEL</text>
-    </g>
+          <!-- 3. CLI Scripts -->
+          <g transform="translate(312, 366)">
+            <rect x="-50" y="0" width="100" height="58" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5" />
+            <text x="0" y="20" fill="#161b22" font-weight="bold">CLI</text>
+            <text x="0" y="36" fill="#57606a" font-size="9.5">BOX · LINE</text>
+            <text x="0" y="49" fill="#0969da" font-size="9" font-weight="bold">WALL · LABEL</text>
+          </g>
 
-    <!-- 4. Utilities -->
-    <g transform="translate(424, 366)">
-      <rect x="-50" y="0" width="100" height="58" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5" />
-      <text x="0" y="20" fill="#161b22" font-weight="bold">TOOLS</text>
-      <text x="0" y="36" fill="#57606a" font-size="9.5">/four · /pi</text>
-      <text x="0" y="49" fill="#0969da" font-size="9" font-weight="bold">/hardware</text>
-    </g>
+          <!-- 4. Utilities -->
+          <g transform="translate(424, 366)">
+            <rect x="-50" y="0" width="100" height="58" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5" />
+            <text x="0" y="20" fill="#161b22" font-weight="bold">TOOLS</text>
+            <text x="0" y="36" fill="#57606a" font-size="9.5">/four · /pi</text>
+            <text x="0" y="49" fill="#0969da" font-size="9" font-weight="bold">/hardware</text>
+          </g>
 
-    <!-- 5. Paper Sketches -->
-    <g transform="translate(536, 366)">
-      <rect x="-50" y="0" width="100" height="58" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5" />
-      <text x="0" y="20" fill="#161b22" font-weight="bold">SKETCHES</text>
-      <text x="0" y="36" fill="#57606a" font-size="9.5">Hand-Drafted</text>
-      <text x="0" y="49" fill="#9a6700" font-size="9" font-weight="bold">Markups</text>
-    </g>
+          <!-- 5. Paper Sketches -->
+          <g transform="translate(536, 366)">
+            <rect x="-50" y="0" width="100" height="58" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5" />
+            <text x="0" y="20" fill="#161b22" font-weight="bold">SKETCHES</text>
+            <text x="0" y="36" fill="#57606a" font-size="9.5">Hand-Drafted</text>
+            <text x="0" y="49" fill="#9a6700" font-size="9" font-weight="bold">Markups</text>
+          </g>
 
-    <!-- 6. Standards -->
-    <g transform="translate(648, 366)">
-      <rect x="-50" y="0" width="100" height="58" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5" />
-      <text x="0" y="20" fill="#161b22" font-weight="bold">STANDARDS</text>
-      <text x="0" y="36" fill="#57606a" font-size="9.5">WC-TPL-001</text>
-      <text x="0" y="49" fill="#0969da" font-size="9" font-weight="bold">/devtools</text>
-    </g>
+          <!-- 6. Standards -->
+          <g transform="translate(648, 366)">
+            <rect x="-50" y="0" width="100" height="58" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5" />
+            <text x="0" y="20" fill="#161b22" font-weight="bold">STANDARDS</text>
+            <text x="0" y="36" fill="#57606a" font-size="9.5">WC-TPL-001</text>
+            <text x="0" y="49" fill="#0969da" font-size="9" font-weight="bold">/devtools</text>
+          </g>
 
-    <!-- 7. Books -->
-    <g transform="translate(759, 366)">
-      <rect x="-50" y="0" width="100" height="58" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5" />
-      <text x="0" y="20" fill="#161b22" font-weight="bold">BOOKS</text>
-      <text x="0" y="36" fill="#57606a" font-size="9.5">/textbook</text>
-      <text x="0" y="49" fill="#0969da" font-size="9" font-weight="bold">/cofp · /ltutcws</text>
-    </g>
+          <!-- 7. Books -->
+          <g transform="translate(759, 366)">
+            <rect x="-50" y="0" width="100" height="58" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5" />
+            <text x="0" y="20" fill="#161b22" font-weight="bold">BOOKS</text>
+            <text x="0" y="36" fill="#57606a" font-size="9.5">/textbook</text>
+            <text x="0" y="49" fill="#0969da" font-size="9" font-weight="bold">/cofp · /ltutcws</text>
+          </g>
 
-    <!-- 8. Mirrors -->
-    <g transform="translate(870, 366)">
-      <rect x="-50" y="0" width="100" height="58" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5" />
-      <text x="0" y="20" fill="#161b22" font-weight="bold">MIRRORS</text>
-      <text x="0" y="36" fill="#57606a" font-size="9.5">USB · Drive</text>
-      <text x="0" y="49" fill="#1a7f37" font-size="9" font-weight="bold">GitHub · Web</text>
-    </g>
-  </g>
-</svg>
+          <!-- 8. Mirrors -->
+          <g transform="translate(870, 366)">
+            <rect x="-50" y="0" width="100" height="58" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5" />
+            <text x="0" y="20" fill="#161b22" font-weight="bold">MIRRORS</text>
+            <text x="0" y="36" fill="#57606a" font-size="9.5">USB · Drive</text>
+            <text x="0" y="49" fill="#1a7f37" font-size="9" font-weight="bold">GitHub · Web</text>
+          </g>
+        </g>
+      </svg>
     </div>
   `;
 
