@@ -4,118 +4,438 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Year-End Checklist // Dec 25–31, 2026</title>
-  <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
       color-scheme: dark;
+      --bg: #09090b;
+      --surface: #111114;
+      --surface-2: #18181b;
+      --border: #27272a;
+      --border-hover: #52525b;
+      --ink: #f4f4f5;
+      --ink-2: #d4d4d8;
+      --muted: #a1a1aa;
+      --dim: #71717a;
+      --amber: #f59e0b;
+      --amber-text: #fcd34d;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --green: #10b981;
+      --green-text: #34d399;
+      --danger-border: rgba(127, 29, 29, 0.75);
+      --danger-bg: rgba(69, 10, 10, 0.35);
+      --danger-text: #fca5a5;
     }
+
+    * { box-sizing: border-box; }
+
     body {
+      margin: 0;
+      padding: 20px 14px 48px;
+      background: var(--bg);
+      color: var(--ink);
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      line-height: 1.45;
+      min-height: 100vh;
     }
-    input[type="checkbox"]:checked + span {
+
+    .wrap {
+      max-width: 780px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .card {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    header.card {
+      padding: 18px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .kicker {
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--amber-text);
+    }
+
+    h1 {
+      margin: 4px 0 2px;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .sub {
+      margin: 0;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .progress-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      min-width: 176px;
+    }
+
+    .progress-text {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--green-text);
+    }
+
+    .bar {
+      width: 176px;
+      height: 8px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar > div {
+      height: 100%;
+      width: 0%;
+      background: var(--green);
+      transition: width 0.2s ease;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button, select, input[type="text"], textarea {
+      font: inherit;
+    }
+
+    .btn {
+      padding: 6px 12px;
+      font-size: 0.75rem;
+      border-radius: 6px;
+      border: 1px solid #3f3f46;
+      background: var(--surface-2);
+      color: var(--ink-2);
+      cursor: pointer;
+    }
+
+    .btn:hover { border-color: var(--border-hover); }
+
+    .btn.active {
+      border-color: var(--amber);
+      background: var(--amber-bg);
+      color: var(--amber-text);
+    }
+
+    .btn.danger {
+      border-color: var(--danger-border);
+      background: var(--danger-bg);
+      color: var(--danger-text);
+    }
+
+    .sections {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .sec-head {
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-2);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .sec-title {
+      margin: 0;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--amber-text);
+    }
+
+    .sec-sub {
+      margin: 2px 0 0;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .sec-count {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    ul.list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    li.item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      border-bottom: 1px solid rgba(39, 39, 42, 0.75);
+    }
+
+    li.item:last-child { border-bottom: none; }
+    li.item:hover { background: rgba(39, 39, 42, 0.3); }
+
+    label.item-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      flex: 1;
+      cursor: pointer;
+      min-width: 0;
+    }
+
+    input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      margin-top: 2px;
+      accent-color: var(--green);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .item-body { flex: 1; min-width: 0; }
+
+    .item-text {
+      display: block;
+      font-size: 0.86rem;
+      color: var(--ink-2);
+    }
+
+    .item-note {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    input[type="checkbox"]:checked + .item-body .item-text {
       text-decoration: line-through;
-      color: #6b7280;
+      color: var(--dim);
     }
+
+    input[type="checkbox"]:checked + .item-body .item-note {
+      color: #52525b;
+    }
+
+    .del-btn {
+      background: transparent;
+      border: none;
+      color: var(--dim);
+      font-size: 1rem;
+      line-height: 1;
+      padding: 2px 6px;
+      cursor: pointer;
+    }
+
+    .del-btn:hover { color: #f87171; }
+
+    .empty {
+      padding: 12px 16px;
+      font-size: 0.76rem;
+      color: var(--dim);
+      font-style: italic;
+    }
+
+    .panel {
+      padding: 14px 16px;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .panel h2 {
+      margin: 0;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    .add-form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .add-form select,
+    .add-form input[type="text"],
+    textarea {
+      background: var(--bg);
+      border: 1px solid #3f3f46;
+      border-radius: 6px;
+      color: var(--ink);
+      padding: 8px 10px;
+      font-size: 0.84rem;
+    }
+
+    .add-form select:focus,
+    .add-form input[type="text"]:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--amber);
+    }
+
+    .add-form input[type="text"] { flex: 1; min-width: 200px; }
+
+    .btn-add {
+      padding: 8px 16px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 6px;
+      background: var(--amber);
+      color: #09090b;
+      cursor: pointer;
+    }
+
+    .btn-add:hover { background: #fbbf24; }
+
+    textarea {
+      width: 100%;
+      min-height: 96px;
+      resize: vertical;
+    }
+
+    .status {
+      font-size: 0.7rem;
+      color: var(--dim);
+    }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      background: #27272a;
+      border: 1px solid #3f3f46;
+      color: var(--ink);
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 600px) {
+      .progress-wrap { align-items: flex-start; }
+      .add-form { flex-direction: column; }
+    }
+
     @media print {
-      body {
-        background: #fff !important;
-        color: #000 !important;
-      }
-      .no-print {
-        display: none !important;
-      }
-      .card {
-        border-color: #ccc !important;
-        background: #fff !important;
-        break-inside: avoid;
-      }
-      .text-zinc-100, .text-zinc-200, .text-zinc-300, .text-zinc-400 {
-        color: #111 !important;
-      }
+      body { background: #fff !important; color: #000 !important; padding: 0; }
+      .no-print, .toast, .del-btn { display: none !important; }
+      .card, .sec-head { background: #fff !important; border-color: #ccc !important; break-inside: avoid; }
+      .sec-title, .item-text, .progress-text, h1 { color: #111 !important; }
+      .kicker, .sub, .sec-sub, .sec-count, .item-note { color: #444 !important; }
+      textarea { background: #fff !important; color: #111 !important; border-color: #bbb !important; }
     }
   </style>
 </head>
-<body class="bg-zinc-950 text-zinc-100 min-h-screen p-4 sm:p-6 md:p-8">
-  <div class="max-w-3xl mx-auto space-y-6">
-    <!-- Header -->
-    <header class="border border-zinc-800 bg-zinc-900/70 rounded-lg p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+<body>
+  <div class="wrap">
+    <header class="card">
       <div>
-        <div class="text-xs tracking-widest uppercase text-amber-400/90">Las Vegas &amp; Henderson // Closing Out 2026</div>
-        <h1 class="text-2xl font-bold tracking-tight mt-1">Year-End Checklist (Dec 25–31, 2026)</h1>
-        <p class="text-xs text-zinc-400 mt-1">Offline-first • Auto-saved to localStorage</p>
+        <div class="kicker">Las Vegas &amp; Henderson // Closing Out 2026</div>
+        <h1>Year-End Checklist (Dec 25–31, 2026)</h1>
+        <p class="sub">Offline-first • Zero external dependencies • Auto-saved to localStorage</p>
       </div>
-      <div class="flex flex-col sm:items-end gap-2">
-        <div id="progress-text" class="text-sm font-semibold text-emerald-400">0 / 0 done (0%)</div>
-        <div class="w-44 h-2 bg-zinc-800 rounded-full overflow-hidden">
-          <div id="progress-bar" class="h-full bg-emerald-500 transition-all duration-200" style="width: 0%;"></div>
-        </div>
+      <div class="progress-wrap">
+        <div id="progress-text" class="progress-text">0 / 0 done (0%)</div>
+        <div class="bar"><div id="progress-bar"></div></div>
       </div>
     </header>
 
-    <!-- Controls -->
-    <div class="no-print flex flex-wrap items-center justify-between gap-3">
-      <div class="flex flex-wrap gap-2" id="filters">
-        <button data-filter="all" class="filter-btn px-3 py-1.5 text-xs rounded border border-amber-500/70 bg-amber-500/15 text-amber-300">All</button>
-        <button data-filter="open" class="filter-btn px-3 py-1.5 text-xs rounded border border-zinc-700 bg-zinc-900 text-zinc-300 hover:border-zinc-500">Remaining</button>
-        <button data-filter="done" class="filter-btn px-3 py-1.5 text-xs rounded border border-zinc-700 bg-zinc-900 text-zinc-300 hover:border-zinc-500">Done</button>
+    <div class="controls no-print">
+      <div class="btn-group">
+        <button data-filter="all" class="btn filter-btn active">All</button>
+        <button data-filter="open" class="btn filter-btn">Remaining</button>
+        <button data-filter="done" class="btn filter-btn">Done</button>
       </div>
-      <div class="flex flex-wrap gap-2">
-        <button id="copy-btn" class="px-3 py-1.5 text-xs rounded border border-zinc-700 bg-zinc-900 text-zinc-300 hover:border-zinc-500">Copy Text</button>
-        <button onclick="window.print()" class="px-3 py-1.5 text-xs rounded border border-zinc-700 bg-zinc-900 text-zinc-300 hover:border-zinc-500">Print</button>
-        <button id="reset-btn" class="px-3 py-1.5 text-xs rounded border border-red-900/70 bg-red-950/30 text-red-300 hover:border-red-700">Reset</button>
+      <div class="btn-group">
+        <button id="copy-btn" class="btn">Copy Text</button>
+        <button onclick="window.print()" class="btn">Print</button>
+        <button id="reset-btn" class="btn danger">Reset</button>
       </div>
     </div>
 
-    <!-- Day Sections -->
-    <main id="sections" class="space-y-4"></main>
+    <main id="sections" class="sections"></main>
 
-    <!-- Add Task Form -->
-    <section class="no-print card border border-zinc-800 bg-zinc-900/60 rounded-lg p-4">
-      <h2 class="text-xs uppercase tracking-wider text-zinc-400 mb-3">Add Quick Item</h2>
-      <form id="add-form" class="flex flex-col sm:flex-row gap-2">
-        <select id="add-day" class="bg-zinc-950 border border-zinc-700 rounded px-3 py-2 text-sm text-zinc-200 focus:outline-none focus:border-amber-500">
-          <option value="fri">Friday — Dec 25</option>
-          <option value="sat">Saturday — Dec 26</option>
-          <option value="sun">Sunday — Dec 27</option>
-          <option value="mon">Monday — Dec 28</option>
-          <option value="tue">Tuesday — Dec 29</option>
-          <option value="wed">Wednesday — Dec 30</option>
-          <option value="thu">Thursday — Dec 31 (Payday / NYE)</option>
-        </select>
-        <input id="add-text" type="text" placeholder="Add task or stop..." required
-               class="flex-1 bg-zinc-950 border border-zinc-700 rounded px-3 py-2 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-amber-500" />
-        <button type="submit" class="px-4 py-2 text-sm font-medium rounded bg-amber-500 text-zinc-950 hover:bg-amber-400 transition">Add</button>
+    <section class="card panel no-print">
+      <div class="panel-head">
+        <h2>Add Quick Item</h2>
+      </div>
+      <form id="add-form" class="add-form">
+        <select id="add-day"></select>
+        <input id="add-text" type="text" placeholder="Add task, call, or stop..." required />
+        <button type="submit" class="btn-add">Add</button>
       </form>
     </section>
 
-    <!-- Scratchpad Notes -->
-    <section class="card border border-zinc-800 bg-zinc-900/60 rounded-lg p-4">
-      <div class="flex items-center justify-between mb-2">
-        <h2 class="text-xs uppercase tracking-wider text-zinc-400">Scratchpad Notes</h2>
-        <span id="notes-status" class="text-[11px] text-zinc-500">Saved locally</span>
+    <section class="card panel">
+      <div class="panel-head">
+        <h2>Scratchpad Notes</h2>
+        <span id="notes-status" class="status">Saved locally</span>
       </div>
-      <textarea id="notes" rows="4" placeholder="Bus transfer notes, exporter bugs, payday bills, match scores, or 2027 trip notes..."
-                class="w-full bg-zinc-950 border border-zinc-800 rounded p-3 text-sm text-zinc-200 placeholder-zinc-600 focus:outline-none focus:border-amber-500 resize-y"></textarea>
+      <textarea id="notes" placeholder="CareMore PCP name, call confirmation numbers, RTC transfer notes, exporter bugs, payday bills, or Jan 2027 trip notes..."></textarea>
     </section>
   </div>
 
+  <div id="toast" class="toast">Saved</div>
+
   <script>
-    const STORAGE_KEY = 'year_end_checklist_dec25_31_2026_v2';
+    const STORAGE_KEY = 'year_end_checklist_dec25_31_2026_merged_v1';
 
     const DEFAULT_STATE = {
       sections: [
         {
           id: 'fri',
           title: 'Friday — Dec 25 (Christmas Day)',
-          subtitle: 'Denny’s on Fremont → WallyCAD Exporters',
+          subtitle: 'Denny’s on Maryland Pkwy → WallyCAD Exporters',
           items: [
-            { id: 'f1', text: 'Breakfast & coffee at Denny’s on Fremont St', done: false },
-            { id: 'f2', text: 'Check RTC Sunday/holiday schedule if taking the bus', done: false },
-            { id: 'f3', text: 'Normalize shared entity schema (LINE, ARC, LWPOLYLINE, TEXT) & float rounding', done: false },
-            { id: 'f4', text: 'Tighten .wally & JSON round-trip (format/version envelope, NaN guard)', done: false },
-            { id: 'f5', text: 'Tighten DXF exporter (CRLF line endings, layer 8, CCW arc angles, extents)', done: false },
-            { id: 'f6', text: 'Tighten SVG exporter (Y-axis flip, padded viewBox, arc sweep flags, text upright)', done: false },
-            { id: 'f7', text: 'Test-open one exported DXF & SVG to confirm clean geometry', done: false }
+            { id: 'f1', text: 'Breakfast & coffee at Denny’s on Maryland Pkwy', note: '3081 S Maryland Pkwy (across from Sunrise Hospital · open 24 hrs)', done: false },
+            { id: 'f2', text: 'Check RTC holiday schedule if taking the bus', note: '', done: false },
+            { id: 'f3', text: 'Normalize shared entity schema (LINE, ARC, LWPOLYLINE, TEXT) & float rounding', note: '', done: false },
+            { id: 'f4', text: 'Tighten .wally & JSON round-trip (format/version envelope, NaN guard)', note: '', done: false },
+            { id: 'f5', text: 'Tighten DXF exporter (CRLF line endings, layer 8, CCW arc angles, extents)', note: '', done: false },
+            { id: 'f6', text: 'Tighten SVG exporter (Y-axis flip, padded viewBox, arc sweep flags, text upright)', note: '', done: false },
+            { id: 'f7', text: 'Test-open one exported DXF & SVG to confirm clean geometry', note: '', done: false }
           ]
         },
         {
@@ -123,10 +443,10 @@
           title: 'Saturday — Dec 26',
           subtitle: 'Heritage Park Senior Facility & Visit Davey',
           items: [
-            { id: 's1', text: 'Check Saturday RTC bus timing out to Henderson', done: false },
-            { id: 's2', text: 'Confirm Heritage Park post-holiday hours if needed', done: false },
-            { id: 's3', text: 'Shoot pool at Heritage Park Senior Facility', done: false },
-            { id: 's4', text: 'Visit Davey', done: false }
+            { id: 's1', text: 'Check Saturday RTC bus timing out to Henderson', note: '', done: false },
+            { id: 's2', text: 'Confirm Heritage Park post-holiday hours if needed', note: '', done: false },
+            { id: 's3', text: 'Shoot pool at Heritage Park Senior Facility', note: '', done: false },
+            { id: 's4', text: 'Visit Davey', note: '', done: false }
           ]
         },
         {
@@ -134,18 +454,28 @@
           title: 'Sunday — Dec 27',
           subtitle: 'Good Timez Billiards on Charleston',
           items: [
-            { id: 'u1', text: 'Check Sunday RTC bus timing down Charleston Blvd', done: false },
-            { id: 'u2', text: 'Pack cue / pool gear', done: false },
-            { id: 'u3', text: 'Play at Good Timez Billiards on Charleston', done: false }
+            { id: 'u1', text: 'Check Sunday RTC bus timing down Charleston Blvd', note: '', done: false },
+            { id: 'u2', text: 'Pack cue / pool gear', note: '', done: false },
+            { id: 'u3', text: 'Play at Good Timez Billiards on Charleston', note: '', done: false }
+          ]
+        },
+        {
+          id: 'health',
+          title: 'Health & Insurance Follow-Up (Alignment Health / CareMore)',
+          subtitle: 'Confirm clinic integration, PCP assignment & ride benefits',
+          items: [
+            { id: 'h1', text: 'Call Alignment Health Plan / CareMore to confirm clinic integration', note: 'ACCESS 24/7: 1-833-242-2223 · Member Services: 1-866-634-2247 (reopens Dec 26)', done: false },
+            { id: 'h2', text: 'Verify exact plan name, CareMore PCP & transportation benefit', note: 'Appt line: 1-833-359-0309 · Rides (24/7): 1-866-327-2247 · Nurse line: 1-800-589-3148', done: false }
           ]
         },
         {
           id: 'mon',
           title: 'Monday — Dec 28',
-          subtitle: 'WallyCAD Wrap-Up & Push',
+          subtitle: 'Flamingo Rd Appointment · WallyCAD Wrap-Up',
           items: [
-            { id: 'm1', text: 'Finish any leftover exporter testing (.wally, JSON, DXF, SVG)', done: false },
-            { id: 'm2', text: 'Push updated builds to wallycad.com / GitHub Pages', done: false }
+            { id: 'm1', text: 'Attend Monday afternoon appointment', note: '3041 E Flamingo Rd, Ste B, Las Vegas, NV 89121', done: false },
+            { id: 'm2', text: 'Finish any leftover exporter testing (.wally, JSON, DXF, SVG)', note: '', done: false },
+            { id: 'm3', text: 'Push updated builds to wallycad.com / GitHub Pages', note: '', done: false }
           ]
         },
         {
@@ -153,8 +483,8 @@
           title: 'Tuesday — Dec 29',
           subtitle: 'Library Block & Writing / Archives',
           items: [
-            { id: 't1', text: 'Library session (West Charleston or East Las Vegas Library)', done: false },
-            { id: 't2', text: 'Work on Route 2 or September 1997 Victorville / All Seasons notes', done: false }
+            { id: 't1', text: 'Library session (West Charleston or East Las Vegas Library)', note: '', done: false },
+            { id: 't2', text: 'Work on Route 2 or September 1997 Victorville / All Seasons notes', note: '', done: false }
           ]
         },
         {
@@ -162,8 +492,8 @@
           title: 'Wednesday — Dec 30',
           subtitle: 'Mid-Week Pool & January 2027 Trip Prep',
           items: [
-            { id: 'w1', text: 'Mid-week pool session', done: false },
-            { id: 'w2', text: 'Narrow down Jan 2027 two-week trip (Portland, Eugene, Klamath Falls, or Wrightwood) & transit/budget notes', done: false }
+            { id: 'w1', text: 'Mid-week pool session', note: '', done: false },
+            { id: 'w2', text: 'Narrow down Jan 2027 two-week trip (Portland, Eugene, Klamath Falls, or Wrightwood) & transit/budget notes', note: '', done: false }
           ]
         },
         {
@@ -171,10 +501,10 @@
           title: 'Thursday — Dec 31 (Payday / New Year’s Eve)',
           subtitle: 'Payday Wrap-Up & Closing Out 2026',
           items: [
-            { id: 'th1', text: 'Payday — check deposit / balance & handle rent or bills', done: false },
-            { id: 'th2', text: 'Grab cash / groceries before early NYE closures', done: false },
-            { id: 'th3', text: 'Check early library / facility closures & modified RTC NYE service', done: false },
-            { id: 'th4', text: 'Close out 2026 notes & carry anything open into January 2027', done: false }
+            { id: 'th1', text: 'Payday — check deposit / balance & handle rent or bills', note: '', done: false },
+            { id: 'th2', text: 'Grab cash / groceries before early NYE closures', note: '', done: false },
+            { id: 'th3', text: 'Check early library / facility closures & modified RTC NYE service', note: '', done: false },
+            { id: 'th4', text: 'Close out 2026 notes & carry anything open into January 2027', note: '', done: false }
           ]
         }
       ],
@@ -192,8 +522,28 @@
       return JSON.parse(JSON.stringify(DEFAULT_STATE));
     }
 
-    function saveState() {
+    function saveState(msg) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (msg) showToast(msg);
+    }
+
+    function showToast(text) {
+      const el = document.getElementById('toast');
+      el.textContent = text;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 1400);
+    }
+
+    function populateSectionSelect() {
+      const sel = document.getElementById('add-day');
+      sel.innerHTML = '';
+      state.sections.forEach(sec => {
+        const opt = document.createElement('option');
+        opt.value = sec.id;
+        opt.textContent = sec.title;
+        sel.appendChild(opt);
+      });
     }
 
     function render() {
@@ -205,7 +555,8 @@
 
       state.sections.forEach(sec => {
         total += sec.items.length;
-        doneCount += sec.items.filter(i => i.done).length;
+        const secDone = sec.items.filter(i => i.done).length;
+        doneCount += secDone;
 
         const visibleItems = sec.items.filter(i => {
           if (currentFilter === 'open') return !i.done;
@@ -214,60 +565,80 @@
         });
 
         const secEl = document.createElement('section');
-        secEl.className = 'card border border-zinc-800 bg-zinc-900/60 rounded-lg overflow-hidden';
+        secEl.className = 'card';
 
         const header = document.createElement('div');
-        header.className = 'px-4 py-3 border-b border-zinc-800 bg-zinc-900 flex flex-wrap items-baseline justify-between gap-2';
-        const secDone = sec.items.filter(i => i.done).length;
-        header.innerHTML = `
-          <div>
-            <h2 class="text-sm font-semibold text-amber-300">${escapeHtml(sec.title)}</h2>
-            <p class="text-xs text-zinc-400">${escapeHtml(sec.subtitle)}</p>
-          </div>
-          <span class="text-xs text-zinc-400">${secDone}/${sec.items.length}</span>
-        `;
+        header.className = 'sec-head';
+
+        const headLeft = document.createElement('div');
+        const h2 = document.createElement('h2');
+        h2.className = 'sec-title';
+        h2.textContent = sec.title;
+        const p = document.createElement('p');
+        p.className = 'sec-sub';
+        p.textContent = sec.subtitle;
+        headLeft.appendChild(h2);
+        headLeft.appendChild(p);
+
+        const count = document.createElement('span');
+        count.className = 'sec-count';
+        count.textContent = `${secDone}/${sec.items.length}`;
+
+        header.appendChild(headLeft);
+        header.appendChild(count);
         secEl.appendChild(header);
 
         const list = document.createElement('ul');
-        list.className = 'divide-y divide-zinc-800/70';
+        list.className = 'list';
 
         if (visibleItems.length === 0) {
           const empty = document.createElement('li');
-          empty.className = 'px-4 py-3 text-xs text-zinc-500 italic';
+          empty.className = 'empty';
           empty.textContent = 'No items in this view.';
           list.appendChild(empty);
         } else {
           visibleItems.forEach(item => {
             const li = document.createElement('li');
-            li.className = 'flex items-center justify-between gap-3 px-4 py-2.5 hover:bg-zinc-800/35 transition';
+            li.className = 'item';
 
             const label = document.createElement('label');
-            label.className = 'flex items-start gap-3 flex-1 cursor-pointer text-sm text-zinc-200';
+            label.className = 'item-label';
 
             const cb = document.createElement('input');
             cb.type = 'checkbox';
-            cb.checked = item.done;
-            cb.className = 'mt-1 accent-emerald-500 w-4 h-4 shrink-0 cursor-pointer';
+            cb.checked = !!item.done;
             cb.addEventListener('change', () => {
               item.done = cb.checked;
               saveState();
               render();
             });
 
-            const span = document.createElement('span');
-            span.textContent = item.text;
+            const body = document.createElement('span');
+            body.className = 'item-body';
+
+            const textSpan = document.createElement('span');
+            textSpan.className = 'item-text';
+            textSpan.textContent = item.text;
+            body.appendChild(textSpan);
+
+            if (item.note) {
+              const noteSpan = document.createElement('span');
+              noteSpan.className = 'item-note';
+              noteSpan.textContent = item.note;
+              body.appendChild(noteSpan);
+            }
 
             label.appendChild(cb);
-            label.appendChild(span);
+            label.appendChild(body);
 
             const del = document.createElement('button');
             del.type = 'button';
+            del.className = 'del-btn';
             del.title = 'Remove item';
             del.textContent = '×';
-            del.className = 'no-print text-zinc-500 hover:text-red-400 text-base leading-none px-1';
             del.addEventListener('click', () => {
               sec.items = sec.items.filter(x => x.id !== item.id);
-              saveState();
+              saveState('Item removed');
               render();
             });
 
@@ -288,35 +659,26 @@
       document.getElementById('notes').value = state.notes || '';
     }
 
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
     document.querySelectorAll('.filter-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         currentFilter = btn.dataset.filter;
         document.querySelectorAll('.filter-btn').forEach(b => {
-          b.className = 'filter-btn px-3 py-1.5 text-xs rounded border border-zinc-700 bg-zinc-900 text-zinc-300 hover:border-zinc-500';
+          b.classList.toggle('active', b.dataset.filter === currentFilter);
         });
-        btn.className = 'filter-btn px-3 py-1.5 text-xs rounded border border-amber-500/70 bg-amber-500/15 text-amber-300';
         render();
       });
     });
 
     document.getElementById('add-form').addEventListener('submit', e => {
       e.preventDefault();
-      const dayId = document.getElementById('add-day').value;
+      const secId = document.getElementById('add-day').value;
       const input = document.getElementById('add-text');
       const text = input.value.trim();
       if (!text) return;
-      const sec = state.sections.find(s => s.id === dayId);
+      const sec = state.sections.find(s => s.id === secId);
       if (sec) {
-        sec.items.push({ id: 'u_' + Date.now(), text, done: false });
-        saveState();
+        sec.items.push({ id: 'u_' + Date.now(), text, note: '', done: false });
+        saveState('Item added');
         input.value = '';
         render();
       }
@@ -325,16 +687,15 @@
     document.getElementById('notes').addEventListener('input', e => {
       state.notes = e.target.value;
       saveState();
-      const st = document.getElementById('notes-status');
-      st.textContent = 'Saved';
+      document.getElementById('notes-status').textContent = 'Saved';
     });
 
     document.getElementById('copy-btn').addEventListener('click', () => {
-      let lines = ['YEAR-END CHECKLIST (DEC 25–31, 2026)', ''];
+      const lines = ['YEAR-END CHECKLIST (DEC 25–31, 2026)', ''];
       state.sections.forEach(sec => {
         lines.push(`${sec.title} — ${sec.subtitle}`);
         sec.items.forEach(item => {
-          lines.push(`  [${item.done ? 'x' : ' '}] ${item.text}`);
+          lines.push(`  [${item.done ? 'x' : ' '}] ${item.text}${item.note ? ' — ' + item.note : ''}`);
         });
         lines.push('');
       });
@@ -342,23 +703,20 @@
         lines.push('NOTES:');
         lines.push(state.notes.trim());
       }
-      navigator.clipboard.writeText(lines.join('
-')).then(() => {
-        const btn = document.getElementById('copy-btn');
-        const old = btn.textContent;
-        btn.textContent = 'Copied!';
-        setTimeout(() => (btn.textContent = old), 1500);
-      });
+      navigator.clipboard.writeText(lines.join('\n'))
+        .then(() => showToast('Copied to clipboard'))
+        .catch(() => showToast('Copy failed'));
     });
 
     document.getElementById('reset-btn').addEventListener('click', () => {
       if (confirm('Reset all checkboxes, custom items, and notes to default?')) {
         state = JSON.parse(JSON.stringify(DEFAULT_STATE));
-        saveState();
+        saveState('Checklist reset');
         render();
       }
     });
 
+    populateSectionSelect();
     render();
   </script>
 </body>
