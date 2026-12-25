@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Year-End Checklist // Dec 25–31, 2026</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    body {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+    input[type="checkbox"]:checked + span {
+      text-decoration: line-through;
+      color: #6b7280;
+    }
+    @media print {
+      body {
+        background: #fff !important;
+        color: #000 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .card {
+        border-color: #ccc !important;
+        background: #fff !important;
+        break-inside: avoid;
+      }
+      .text-zinc-100, .text-zinc-200, .text-zinc-300, .text-zinc-400 {
+        color: #111 !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-zinc-950 text-zinc-100 min-h-screen p-4 sm:p-6 md:p-8">
+  <div class="max-w-3xl mx-auto space-y-6">
+    <!-- Header -->
+    <header class="border border-zinc-800 bg-zinc-900/70 rounded-lg p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div>
+        <div class="text-xs tracking-widest uppercase text-amber-400/90">Las Vegas &amp; Henderson // Closing Out 2026</div>
+        <h1 class="text-2xl font-bold tracking-tight mt-1">Year-End Checklist (Dec 25–31, 2026)</h1>
+        <p class="text-xs text-zinc-400 mt-1">Offline-first • Auto-saved to localStorage</p>
+      </div>
+      <div class="flex flex-col sm:items-end gap-2">
+        <div id="progress-text" class="text-sm font-semibold text-emerald-400">0 / 0 done (0%)</div>
+        <div class="w-44 h-2 bg-zinc-800 rounded-full overflow-hidden">
+          <div id="progress-bar" class="h-full bg-emerald-500 transition-all duration-200" style="width: 0%;"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Controls -->
+    <div class="no-print flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap gap-2" id="filters">
+        <button data-filter="all" class="filter-btn px-3 py-1.5 text-xs rounded border border-amber-500/70 bg-amber-500/15 text-amber-300">All</button>
+        <button data-filter="open" class="filter-btn px-3 py-1.5 text-xs rounded border border-zinc-700 bg-zinc-900 text-zinc-300 hover:border-zinc-500">Remaining</button>
+        <button data-filter="done" class="filter-btn px-3 py-1.5 text-xs rounded border border-zinc-700 bg-zinc-900 text-zinc-300 hover:border-zinc-500">Done</button>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button id="copy-btn" class="px-3 py-1.5 text-xs rounded border border-zinc-700 bg-zinc-900 text-zinc-300 hover:border-zinc-500">Copy Text</button>
+        <button onclick="window.print()" class="px-3 py-1.5 text-xs rounded border border-zinc-700 bg-zinc-900 text-zinc-300 hover:border-zinc-500">Print</button>
+        <button id="reset-btn" class="px-3 py-1.5 text-xs rounded border border-red-900/70 bg-red-950/30 text-red-300 hover:border-red-700">Reset</button>
+      </div>
+    </div>
+
+    <!-- Day Sections -->
+    <main id="sections" class="space-y-4"></main>
+
+    <!-- Add Task Form -->
+    <section class="no-print card border border-zinc-800 bg-zinc-900/60 rounded-lg p-4">
+      <h2 class="text-xs uppercase tracking-wider text-zinc-400 mb-3">Add Quick Item</h2>
+      <form id="add-form" class="flex flex-col sm:flex-row gap-2">
+        <select id="add-day" class="bg-zinc-950 border border-zinc-700 rounded px-3 py-2 text-sm text-zinc-200 focus:outline-none focus:border-amber-500">
+          <option value="fri">Friday — Dec 25</option>
+          <option value="sat">Saturday — Dec 26</option>
+          <option value="sun">Sunday — Dec 27</option>
+          <option value="mon">Monday — Dec 28</option>
+          <option value="tue">Tuesday — Dec 29</option>
+          <option value="wed">Wednesday — Dec 30</option>
+          <option value="thu">Thursday — Dec 31 (Payday / NYE)</option>
+        </select>
+        <input id="add-text" type="text" placeholder="Add task or stop..." required
+               class="flex-1 bg-zinc-950 border border-zinc-700 rounded px-3 py-2 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-amber-500" />
+        <button type="submit" class="px-4 py-2 text-sm font-medium rounded bg-amber-500 text-zinc-950 hover:bg-amber-400 transition">Add</button>
+      </form>
+    </section>
+
+    <!-- Scratchpad Notes -->
+    <section class="card border border-zinc-800 bg-zinc-900/60 rounded-lg p-4">
+      <div class="flex items-center justify-between mb-2">
+        <h2 class="text-xs uppercase tracking-wider text-zinc-400">Scratchpad Notes</h2>
+        <span id="notes-status" class="text-[11px] text-zinc-500">Saved locally</span>
+      </div>
+      <textarea id="notes" rows="4" placeholder="Bus transfer notes, exporter bugs, payday bills, match scores, or 2027 trip notes..."
+                class="w-full bg-zinc-950 border border-zinc-800 rounded p-3 text-sm text-zinc-200 placeholder-zinc-600 focus:outline-none focus:border-amber-500 resize-y"></textarea>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'year_end_checklist_dec25_31_2026_v2';
+
+    const DEFAULT_STATE = {
+      sections: [
+        {
+          id: 'fri',
+          title: 'Friday — Dec 25 (Christmas Day)',
+          subtitle: 'Denny’s on Fremont → WallyCAD Exporters',
+          items: [
+            { id: 'f1', text: 'Breakfast & coffee at Denny’s on Fremont St', done: false },
+            { id: 'f2', text: 'Check RTC Sunday/holiday schedule if taking the bus', done: false },
+            { id: 'f3', text: 'Normalize shared entity schema (LINE, ARC, LWPOLYLINE, TEXT) & float rounding', done: false },
+            { id: 'f4', text: 'Tighten .wally & JSON round-trip (format/version envelope, NaN guard)', done: false },
+            { id: 'f5', text: 'Tighten DXF exporter (CRLF line endings, layer 8, CCW arc angles, extents)', done: false },
+            { id: 'f6', text: 'Tighten SVG exporter (Y-axis flip, padded viewBox, arc sweep flags, text upright)', done: false },
+            { id: 'f7', text: 'Test-open one exported DXF & SVG to confirm clean geometry', done: false }
+          ]
+        },
+        {
+          id: 'sat',
+          title: 'Saturday — Dec 26',
+          subtitle: 'Heritage Park Senior Facility & Visit Davey',
+          items: [
+            { id: 's1', text: 'Check Saturday RTC bus timing out to Henderson', done: false },
+            { id: 's2', text: 'Confirm Heritage Park post-holiday hours if needed', done: false },
+            { id: 's3', text: 'Shoot pool at Heritage Park Senior Facility', done: false },
+            { id: 's4', text: 'Visit Davey', done: false }
+          ]
+        },
+        {
+          id: 'sun',
+          title: 'Sunday — Dec 27',
+          subtitle: 'Good Timez Billiards on Charleston',
+          items: [
+            { id: 'u1', text: 'Check Sunday RTC bus timing down Charleston Blvd', done: false },
+            { id: 'u2', text: 'Pack cue / pool gear', done: false },
+            { id: 'u3', text: 'Play at Good Timez Billiards on Charleston', done: false }
+          ]
+        },
+        {
+          id: 'mon',
+          title: 'Monday — Dec 28',
+          subtitle: 'WallyCAD Wrap-Up & Push',
+          items: [
+            { id: 'm1', text: 'Finish any leftover exporter testing (.wally, JSON, DXF, SVG)', done: false },
+            { id: 'm2', text: 'Push updated builds to wallycad.com / GitHub Pages', done: false }
+          ]
+        },
+        {
+          id: 'tue',
+          title: 'Tuesday — Dec 29',
+          subtitle: 'Library Block & Writing / Archives',
+          items: [
+            { id: 't1', text: 'Library session (West Charleston or East Las Vegas Library)', done: false },
+            { id: 't2', text: 'Work on Route 2 or September 1997 Victorville / All Seasons notes', done: false }
+          ]
+        },
+        {
+          id: 'wed',
+          title: 'Wednesday — Dec 30',
+          subtitle: 'Mid-Week Pool & January 2027 Trip Prep',
+          items: [
+            { id: 'w1', text: 'Mid-week pool session', done: false },
+            { id: 'w2', text: 'Narrow down Jan 2027 two-week trip (Portland, Eugene, Klamath Falls, or Wrightwood) & transit/budget notes', done: false }
+          ]
+        },
+        {
+          id: 'thu',
+          title: 'Thursday — Dec 31 (Payday / New Year’s Eve)',
+          subtitle: 'Payday Wrap-Up & Closing Out 2026',
+          items: [
+            { id: 'th1', text: 'Payday — check deposit / balance & handle rent or bills', done: false },
+            { id: 'th2', text: 'Grab cash / groceries before early NYE closures', done: false },
+            { id: 'th3', text: 'Check early library / facility closures & modified RTC NYE service', done: false },
+            { id: 'th4', text: 'Close out 2026 notes & carry anything open into January 2027', done: false }
+          ]
+        }
+      ],
+      notes: ''
+    };
+
+    let currentFilter = 'all';
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function render() {
+      const container = document.getElementById('sections');
+      container.innerHTML = '';
+
+      let total = 0;
+      let doneCount = 0;
+
+      state.sections.forEach(sec => {
+        total += sec.items.length;
+        doneCount += sec.items.filter(i => i.done).length;
+
+        const visibleItems = sec.items.filter(i => {
+          if (currentFilter === 'open') return !i.done;
+          if (currentFilter === 'done') return i.done;
+          return true;
+        });
+
+        const secEl = document.createElement('section');
+        secEl.className = 'card border border-zinc-800 bg-zinc-900/60 rounded-lg overflow-hidden';
+
+        const header = document.createElement('div');
+        header.className = 'px-4 py-3 border-b border-zinc-800 bg-zinc-900 flex flex-wrap items-baseline justify-between gap-2';
+        const secDone = sec.items.filter(i => i.done).length;
+        header.innerHTML = `
+          <div>
+            <h2 class="text-sm font-semibold text-amber-300">${escapeHtml(sec.title)}</h2>
+            <p class="text-xs text-zinc-400">${escapeHtml(sec.subtitle)}</p>
+          </div>
+          <span class="text-xs text-zinc-400">${secDone}/${sec.items.length}</span>
+        `;
+        secEl.appendChild(header);
+
+        const list = document.createElement('ul');
+        list.className = 'divide-y divide-zinc-800/70';
+
+        if (visibleItems.length === 0) {
+          const empty = document.createElement('li');
+          empty.className = 'px-4 py-3 text-xs text-zinc-500 italic';
+          empty.textContent = 'No items in this view.';
+          list.appendChild(empty);
+        } else {
+          visibleItems.forEach(item => {
+            const li = document.createElement('li');
+            li.className = 'flex items-center justify-between gap-3 px-4 py-2.5 hover:bg-zinc-800/35 transition';
+
+            const label = document.createElement('label');
+            label.className = 'flex items-start gap-3 flex-1 cursor-pointer text-sm text-zinc-200';
+
+            const cb = document.createElement('input');
+            cb.type = 'checkbox';
+            cb.checked = item.done;
+            cb.className = 'mt-1 accent-emerald-500 w-4 h-4 shrink-0 cursor-pointer';
+            cb.addEventListener('change', () => {
+              item.done = cb.checked;
+              saveState();
+              render();
+            });
+
+            const span = document.createElement('span');
+            span.textContent = item.text;
+
+            label.appendChild(cb);
+            label.appendChild(span);
+
+            const del = document.createElement('button');
+            del.type = 'button';
+            del.title = 'Remove item';
+            del.textContent = '×';
+            del.className = 'no-print text-zinc-500 hover:text-red-400 text-base leading-none px-1';
+            del.addEventListener('click', () => {
+              sec.items = sec.items.filter(x => x.id !== item.id);
+              saveState();
+              render();
+            });
+
+            li.appendChild(label);
+            li.appendChild(del);
+            list.appendChild(li);
+          });
+        }
+
+        secEl.appendChild(list);
+        container.appendChild(secEl);
+      });
+
+      const pct = total ? Math.round((doneCount / total) * 100) : 0;
+      document.getElementById('progress-text').textContent = `${doneCount} / ${total} done (${pct}%)`;
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+
+      document.getElementById('notes').value = state.notes || '';
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentFilter = btn.dataset.filter;
+        document.querySelectorAll('.filter-btn').forEach(b => {
+          b.className = 'filter-btn px-3 py-1.5 text-xs rounded border border-zinc-700 bg-zinc-900 text-zinc-300 hover:border-zinc-500';
+        });
+        btn.className = 'filter-btn px-3 py-1.5 text-xs rounded border border-amber-500/70 bg-amber-500/15 text-amber-300';
+        render();
+      });
+    });
+
+    document.getElementById('add-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const dayId = document.getElementById('add-day').value;
+      const input = document.getElementById('add-text');
+      const text = input.value.trim();
+      if (!text) return;
+      const sec = state.sections.find(s => s.id === dayId);
+      if (sec) {
+        sec.items.push({ id: 'u_' + Date.now(), text, done: false });
+        saveState();
+        input.value = '';
+        render();
+      }
+    });
+
+    document.getElementById('notes').addEventListener('input', e => {
+      state.notes = e.target.value;
+      saveState();
+      const st = document.getElementById('notes-status');
+      st.textContent = 'Saved';
+    });
+
+    document.getElementById('copy-btn').addEventListener('click', () => {
+      let lines = ['YEAR-END CHECKLIST (DEC 25–31, 2026)', ''];
+      state.sections.forEach(sec => {
+        lines.push(`${sec.title} — ${sec.subtitle}`);
+        sec.items.forEach(item => {
+          lines.push(`  [${item.done ? 'x' : ' '}] ${item.text}`);
+        });
+        lines.push('');
+      });
+      if (state.notes && state.notes.trim()) {
+        lines.push('NOTES:');
+        lines.push(state.notes.trim());
+      }
+      navigator.clipboard.writeText(lines.join('
+')).then(() => {
+        const btn = document.getElementById('copy-btn');
+        const old = btn.textContent;
+        btn.textContent = 'Copied!';
+        setTimeout(() => (btn.textContent = old), 1500);
+      });
+    });
+
+    document.getElementById('reset-btn').addEventListener('click', () => {
+      if (confirm('Reset all checkboxes, custom items, and notes to default?')) {
+        state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+        saveState();
+        render();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
