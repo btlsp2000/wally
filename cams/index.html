@@ -34,10 +34,12 @@
     header {
       border-bottom: 1px solid var(--border);
       padding-bottom: 12px;
-      margin-bottom: 24px;
+      margin-bottom: 20px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
     }
 
     header h1 {
@@ -61,6 +63,106 @@
       font-weight: bold;
     }
 
+    .controls {
+      margin-bottom: 20px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .search-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 200px;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .search-input::placeholder {
+      color: var(--muted);
+    }
+
+    .status-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .count-badge {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .reset-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 3px 8px;
+      font-family: inherit;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+    }
+
+    .reset-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .reset-btn:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-btn {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 5px 12px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .filter-btn:hover {
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .filter-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #000;
+      font-weight: bold;
+    }
+
     .cam-grid {
       display: grid;
       gap: 16px;
@@ -72,6 +174,11 @@
       border-left: 3px solid var(--accent);
       border-radius: 4px;
       padding: 18px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .cam-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -90,21 +197,81 @@
       color: var(--muted);
     }
 
+    .cam-tag {
+      display: inline-block;
+      margin-top: 8px;
+      font-size: 0.7rem;
+      color: var(--accent);
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 3px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .cam-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     .cam-btn {
       background: #2a2a2a;
       color: var(--accent);
       border: 1px solid var(--accent);
-      padding: 8px 16px;
+      padding: 8px 14px;
       text-decoration: none;
-      font-size: 0.85rem;
+      font-family: inherit;
+      font-size: 0.82rem;
       font-weight: bold;
       border-radius: 4px;
       white-space: nowrap;
+      cursor: pointer;
     }
 
-    .cam-btn:hover {
+    .cam-btn:hover,
+    .cam-btn.is-open {
       background: var(--accent);
       color: #000;
+    }
+
+    .cam-btn-secondary {
+      background: transparent;
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .cam-btn-secondary:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: #242424;
+    }
+
+    .embed-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .embed-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    .empty-state {
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: 4px;
+      padding: 24px;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--muted);
     }
   </style>
 </head>
@@ -115,32 +282,193 @@
       <a href="./" class="back-link">&larr; BACK TO /WRIGHTWOOD</a>
     </header>
 
+    <div class="controls">
+      <div class="search-row">
+        <input
+          type="text"
+          id="search-input"
+          class="search-input"
+          placeholder="Search cams by name, location, or source..."
+          autocomplete="off"
+        />
+        <div class="status-group">
+          <span class="count-badge" id="count-badge"></span>
+          <button type="button" id="reset-btn" class="reset-btn" disabled>Reset</button>
+        </div>
+      </div>
+      <div class="filter-bar" id="filter-bar"></div>
+    </div>
+
     <div class="cam-grid" id="cam-grid"></div>
   </div>
 
   <script>
+    const STORAGE_KEYS = {
+      category: "wrightwood_cams_category",
+      search: "wrightwood_cams_search"
+    };
+
     const webcams = [
       {
         name: "Pioneer Square Webcam — Portland, OR",
         meta: "Camscape // Urban Spaces // Live Feed",
+        category: "Urban",
         url: "https://www.camscape.com/webcam/pioneer-square-webcam-in-portland/"
+      },
+      {
+        name: "YouTube Live Webcam",
+        meta: "YouTube Live // External Feed",
+        category: "YouTube Live",
+        url: "https://www.youtube.com/live/AXyxIFY3JaA?si=fyzImTAypgwqAh72"
       }
-      // Add additional webcams here as { name, meta, url }
+      // Add additional webcams here as { name, meta, category, url }
     ];
 
     const grid = document.getElementById("cam-grid");
-    webcams.forEach(cam => {
-      const card = document.createElement("div");
-      card.className = "cam-card";
-      card.innerHTML = `
-        <div class="cam-info">
-          <h2>${cam.name}</h2>
-          <p>${cam.meta}</p>
-        </div>
-        <a href="${cam.url}" target="_blank" rel="noopener noreferrer" class="cam-btn">OPEN FEED &#8599;</a>
-      `;
-      grid.appendChild(card);
+    const filterBar = document.getElementById("filter-bar");
+    const searchInput = document.getElementById("search-input");
+    const countBadge = document.getElementById("count-badge");
+    const resetBtn = document.getElementById("reset-btn");
+
+    // Extract YouTube video ID from live/, watch?v=, youtu.be/, or embed/ URLs
+    function getYouTubeId(url) {
+      const patterns = [
+        /youtube\.com\/live\/([a-zA-Z0-9_-]{11})/,
+        /youtube\.com\/watch\?v=([a-zA-Z0-9_-]{11})/,
+        /youtu\.be\/([a-zA-Z0-9_-]{11})/,
+        /youtube\.com\/embed\/([a-zA-Z0-9_-]{11})/
+      ];
+      for (const pattern of patterns) {
+        const match = url.match(pattern);
+        if (match) return match[1];
+      }
+      return null;
+    }
+
+    // Build category list and restore saved state
+    const categories = ["All", ...new Set(webcams.map(cam => cam.category))];
+    const savedCategory = localStorage.getItem(STORAGE_KEYS.category);
+    let activeCategory = categories.includes(savedCategory) ? savedCategory : "All";
+
+    const savedSearch = localStorage.getItem(STORAGE_KEYS.search);
+    if (savedSearch !== null) {
+      searchInput.value = savedSearch;
+    }
+
+    function updateFilterButtons() {
+      document.querySelectorAll(".filter-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.textContent === activeCategory);
+      });
+    }
+
+    // Build category filter buttons dynamically from the webcams array
+    categories.forEach(cat => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "filter-btn" + (cat === activeCategory ? " active" : "");
+      btn.textContent = cat;
+      btn.addEventListener("click", () => {
+        activeCategory = cat;
+        localStorage.setItem(STORAGE_KEYS.category, activeCategory);
+        updateFilterButtons();
+        renderCams();
+      });
+      filterBar.appendChild(btn);
     });
+
+    function renderCams() {
+      const rawQuery = searchInput.value;
+      const query = rawQuery.trim().toLowerCase();
+
+      // Enable Reset button only when a filter or search is active
+      resetBtn.disabled = activeCategory === "All" && rawQuery.length === 0;
+
+      const filtered = webcams.filter(cam => {
+        const matchesCategory = activeCategory === "All" || cam.category === activeCategory;
+        const matchesSearch =
+          !query ||
+          cam.name.toLowerCase().includes(query) ||
+          cam.meta.toLowerCase().includes(query) ||
+          cam.category.toLowerCase().includes(query);
+        return matchesCategory && matchesSearch;
+      });
+
+      countBadge.textContent = `${filtered.length} / ${webcams.length} FEEDS`;
+      grid.innerHTML = "";
+
+      if (filtered.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.textContent = "No matching webcam feeds found.";
+        grid.appendChild(empty);
+        return;
+      }
+
+      filtered.forEach(cam => {
+        const ytId = getYouTubeId(cam.url);
+        const card = document.createElement("div");
+        card.className = "cam-card";
+
+        card.innerHTML = `
+          <div class="cam-top">
+            <div class="cam-info">
+              <h2>${cam.name}</h2>
+              <p>${cam.meta}</p>
+              <span class="cam-tag">${cam.category}</span>
+            </div>
+            <div class="cam-actions">
+              ${ytId ? `<button type="button" class="cam-btn toggle-embed-btn">PREVIEW &#9662;</button>` : ""}
+              <a href="${cam.url}" target="_blank" rel="noopener noreferrer" class="cam-btn ${ytId ? "cam-btn-secondary" : ""}">OPEN FEED &#8599;</a>
+            </div>
+          </div>
+          <div class="embed-slot"></div>
+        `;
+
+        if (ytId) {
+          const toggleBtn = card.querySelector(".toggle-embed-btn");
+          const embedSlot = card.querySelector(".embed-slot");
+
+          toggleBtn.addEventListener("click", () => {
+            const isOpen = embedSlot.children.length > 0;
+            if (isOpen) {
+              embedSlot.innerHTML = "";
+              toggleBtn.innerHTML = "PREVIEW &#9662;";
+              toggleBtn.classList.remove("is-open");
+            } else {
+              const wrap = document.createElement("div");
+              wrap.className = "embed-wrap";
+              const iframe = document.createElement("iframe");
+              iframe.src = `https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0`;
+              iframe.title = cam.name;
+              iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+              iframe.allowFullscreen = true;
+              wrap.appendChild(iframe);
+              embedSlot.appendChild(wrap);
+              toggleBtn.innerHTML = "HIDE &#9652;";
+              toggleBtn.classList.add("is-open");
+            }
+          });
+        }
+
+        grid.appendChild(card);
+      });
+    }
+
+    searchInput.addEventListener("input", () => {
+      localStorage.setItem(STORAGE_KEYS.search, searchInput.value);
+      renderCams();
+    });
+
+    resetBtn.addEventListener("click", () => {
+      activeCategory = "All";
+      searchInput.value = "";
+      localStorage.removeItem(STORAGE_KEYS.category);
+      localStorage.removeItem(STORAGE_KEYS.search);
+      updateFilterButtons();
+      renderCams();
+    });
+
+    renderCams();
   </script>
 </body>
 </html>
