@@ -125,6 +125,11 @@
             font-weight: bold;
             border-color: #b71c1c;
         }
+        button.btn-active {
+            border-color: var(--ok);
+            color: var(--ok);
+            box-shadow: 0 0 0 1px var(--ok) inset;
+        }
         .panel {
             padding: 10px;
             border-bottom: 1px solid #333;
@@ -289,6 +294,7 @@
         <button onclick="WallyUI.exec('TEXT')">TEXT</button>
         <button onclick="WallyUI.exec('DIM')">DIM</button>
         <button onclick="WallyUI.exec('MID')">MID</button>
+        <button id="btn-label-pt" onclick="WallyUI.toggleLabelPtMode()">LABEL PT</button>
         <button onclick="WallyUI.openScriptModal()">SCRIPT</button>
         <div class="sep"></div>
         <button onclick="WallyRender.centerView()">ZOOM E</button>
@@ -378,7 +384,7 @@
     <!-- COMMAND BAR -->
     <div id="cmd-bar">
         <span id="cmd-prompt" style="color:var(--accent); font-weight:bold;">COMMAND:</span>
-        <input id="cmd-input" type="text" autocomplete="off" placeholder="WALL, LINE, CIRCLE, BOX x,y w h, DIM, MID, DIST, BORDER, or [SDJ]...">
+        <input id="cmd-input" type="text" autocomplete="off" placeholder="WALL, LINE, CIRCLE, BOX x,y w h, DIM, MID, LABELPT, DIST, BORDER, or [SDJ]...">
         <span id="cmd-history" style="color:#aaa; margin-left:auto;">PROTOCOL V1.0.17 READY.</span>
     </div>
 
@@ -392,11 +398,12 @@ const WallyState = {
     ents: [],
     view: { x: 0, y: 0, scale: 5, panStart: null },
     mouse: { worldX: 0, worldY: 0 },
-    osnap: null,
+    osnap: null,       // { x, y, entityId }
     selection: null,
     showWatermark: true,
-    mode: null,        // null | 'DIST' | 'MID'
+    mode: null,        // null | 'DIST' | 'MID' | 'LABELPT'
     tempStart: null,   // First picked point for DIST or MID
+    labelPtIndex: 0,   // Auto-increment index: 0=A, 1=B, 2=C...
     DIM_FONT_SIZE: 12
 };
 
@@ -755,7 +762,6 @@ const WallyExporter = {
                             pushLine('WALLS', geo.joints[i].L.x, geo.joints[i].L.y, geo.joints[i + 1].L.x, geo.joints[i + 1].L.y);
                             pushLine('WALLS', geo.joints[i].R.x, geo.joints[i].R.y, geo.joints[i + 1].R.x, geo.joints[i + 1].R.y);
                         }
-                        // Close end caps if wall is not a closed loop
                         const first = pts[0];
                         const last = pts[pts.length - 1];
                         if (Math.hypot(first.x - last.x, first.y - last.y) > 1e-6) {
@@ -963,7 +969,7 @@ const WallyRender = {
         });
 
         // Rubber-band line for DIST or MID interactive tools
-        if (WallyState.mode && WallyState.tempStart) {
+        if ((WallyState.mode === 'DIST' || WallyState.mode === 'MID') && WallyState.tempStart) {
             const curPt = WallyState.osnap || { x: WallyState.mouse.worldX, y: WallyState.mouse.worldY };
             ctx.save();
             ctx.strokeStyle = WallyState.mode === 'MID' ? '#e5c07b' : '#00ffff';
@@ -1019,6 +1025,44 @@ const WallyUI = {
         document.getElementById(id).style.display = show ? 'block' : 'none';
     },
 
+    nextPointName() {
+        const idx = WallyState.labelPtIndex++;
+        const letter = String.fromCharCode(65 + (idx % 26));
+        const suffix = idx >= 26 ? Math.floor(idx / 26) : '';
+        return `${letter}${suffix}`;
+    },
+
+    syncModeButtons() {
+        const btn = document.getElementById('btn-label-pt');
+        if (btn) btn.classList.toggle('btn-active', WallyState.mode === 'LABELPT');
+    },
+
+    toggleLabelPtMode() {
+        WallyState.mode = (WallyState.mode === 'LABELPT') ? null : 'LABELPT';
+        WallyState.tempStart = null;
+        this.syncModeButtons();
+        this.log(WallyState.mode === 'LABELPT'
+            ? 'LABEL PT: CLICK ANY SNAP VERTEX TO DROP LABEL (ESC TO EXIT)'
+            : 'READY');
+    },
+
+    placePointLabel(pt, parentId = null) {
+        const px = Number(pt.x.toFixed(2));
+        const py = Number(pt.y.toFixed(2));
+        const defaultName = this.nextPointName();
+        const customName = prompt(`Label for (${px}, ${py}) — cancel to skip:`, defaultName);
+        if (!customName) {
+            WallyState.labelPtIndex = Math.max(0, WallyState.labelPtIndex - 1);
+            return;
+        }
+
+        const offset = 0.6;
+        const labelStr = `${customName} (${px},${py})`;
+        const scale = Math.max(0.15, Number((1.4 / Math.max(0.5, WallyState.view.scale / 5)).toFixed(2)));
+        const ent = this.createEnt('TEXT', `${(px + offset).toFixed(2)},${(py + offset).toFixed(2)}`, scale, labelStr, parentId, `Auto-labeled vertex ${customName}`);
+        this.log(`LABELED: ${ent.text}`);
+    },
+
     openScriptModal() {
         this.toggleModal('script-modal', true);
         document.getElementById('script-box').focus();
@@ -1055,8 +1099,10 @@ const WallyUI = {
         this.createEnt(thickness > 0 ? 'WALL' : 'LINE', geoString, thickness);
     },
 
-    createEnt(type, geo, thick, text = '') {
+    createEnt(type, geo, thick, text = '', parentId = null, _comment = null) {
         const ent = { id: Date.now() + Math.random(), type, geo, thick, text };
+        if (parentId !== null) ent.parentId = parentId;
+        if (_comment) ent._comment = _comment;
         WallyState.ents.push(ent);
         this.selectEnt(ent);
         this.renderList();
@@ -1159,17 +1205,18 @@ const WallyUI = {
         } else if (cmd === 'LINE') {
             this.createEnt('LINE', '0,0\n20,0', 0);
         } else if (cmd.startsWith('LINE ')) {
-            // Supports CLI: LINE x1,y1 x2,y2 [x3,y3...]
             const pts = raw.split(/\s+/).slice(1).map(tok => tok.replace(',', ' ')).join('\n');
             if (pts) this.createEnt('LINE', pts, 0);
         } else if (cmd === 'CIRCLE') {
             this.createEnt('CIRCLE', '0,0', 5);
         } else if (cmd.startsWith('CIRCLE ')) {
-            // Supports CLI: CIRCLE cx,cy r
             const parts = raw.split(/\s+/);
             const xy = (parts[1] || '0,0').split(',');
             const r = parseFloat(parts[2]) || 5;
             this.createEnt('CIRCLE', `${parseFloat(xy[0]) || 0},${parseFloat(xy[1]) || 0}`, r);
+        } else if (cmd === 'LABELPT' || cmd === 'LABEL PT') {
+            this.toggleLabelPtMode();
+            return;
         } else if (cmd.startsWith('TEXT')) {
             const rawParts = raw.split(' ');
             if (rawParts.length === 1) {
@@ -1205,7 +1252,7 @@ const WallyUI = {
             const ptsArray = WallyMath.parseBlocks(WallyState.selection.geo).flat();
             if (ptsArray.length > 0) {
                 const aabb = WallyMath.calculateAABB(ptsArray);
-                this.createEnt('TEXT', `${aabb.minX.toFixed(4)},${(aabb.maxY + 4).toFixed(4)}`, 1, textStr);
+                this.createEnt('TEXT', `${aabb.minX.toFixed(4)},${(aabb.maxY + 4).toFixed(4)}`, 1, textStr, WallyState.selection.id);
                 this.log('LABEL APPENDED AT UPPER-LEFT NODE');
             } else {
                 this.log('ERROR: ELEMENT HAS NO VALID NODES');
@@ -1244,19 +1291,26 @@ const WallyUI = {
         } else if (cmd === 'DIST') {
             WallyState.mode = 'DIST';
             WallyState.tempStart = null;
+            this.syncModeButtons();
             this.log('MEASURE: CLICK FIRST SNAP POINT');
             return;
         } else if (cmd === 'MID') {
             WallyState.mode = 'MID';
             WallyState.tempStart = null;
+            this.syncModeButtons();
             this.log('MIDPOINT: CLICK FIRST SNAP POINT');
             return;
         } else if (cmd === 'DELETE' || cmd === 'ERASE') {
             if (WallyState.selection) {
+                const targetId = WallyState.selection.id;
                 const type = WallyState.selection.type;
-                WallyState.ents = WallyState.ents.filter(e => e !== WallyState.selection);
+                const before = WallyState.ents.length;
+                WallyState.ents = WallyState.ents.filter(e => e !== WallyState.selection && e.parentId !== targetId);
+                const removed = before - WallyState.ents.length;
                 this.selectEnt(null);
-                this.log(`DELETED ${type} ENTITY`);
+                this.log(removed > 1
+                    ? `DELETED ${type} + ${removed - 1} LINKED LABEL(S)`
+                    : `DELETED ${type} ENTITY`);
             } else {
                 this.log('ERROR: NO ENTITY SELECTED TO DELETE');
             }
@@ -1301,6 +1355,10 @@ const WallyUI = {
     fileNew() {
         if (confirm('Clear Workspace?')) {
             WallyState.ents = [];
+            WallyState.labelPtIndex = 0;
+            WallyState.mode = null;
+            WallyState.tempStart = null;
+            this.syncModeButtons();
             this.selectEnt(null);
             WallyRender.draw();
         }
@@ -1361,6 +1419,12 @@ const WallyUI = {
                 ? { x: WallyState.osnap.x, y: WallyState.osnap.y }
                 : { x: WallyState.mouse.worldX, y: WallyState.mouse.worldY };
 
+            if (WallyState.mode === 'LABELPT') {
+                const parentId = WallyState.osnap ? WallyState.osnap.entityId : null;
+                this.placePointLabel(pt, parentId);
+                return;
+            }
+
             if (WallyState.mode === 'DIST') {
                 if (!WallyState.tempStart) {
                     WallyState.tempStart = pt;
@@ -1375,6 +1439,7 @@ const WallyUI = {
                     });
                     WallyState.mode = null;
                     WallyState.tempStart = null;
+                    this.syncModeButtons();
                     WallyRender.draw();
                 }
                 return;
@@ -1393,6 +1458,7 @@ const WallyUI = {
                     this.log(`MIDPOINT CREATED & COPIED: ${mx.toFixed(4)} ${my.toFixed(4)}`);
                     WallyState.mode = null;
                     WallyState.tempStart = null;
+                    this.syncModeButtons();
                     WallyRender.draw();
                 }
                 return;
@@ -1429,7 +1495,7 @@ const WallyUI = {
             WallyMath.parseBlocks(ent.geo).forEach(pts =>
                 pts.forEach(p => {
                     if (Math.hypot(p.x - WallyState.mouse.worldX, p.y - WallyState.mouse.worldY) < snapRad) {
-                        WallyState.osnap = p;
+                        WallyState.osnap = { x: p.x, y: p.y, entityId: ent.id };
                     }
                 })
             );
@@ -1484,6 +1550,7 @@ window.onload = () => {
         if (e.key === 'Escape') {
             WallyState.mode = null;
             WallyState.tempStart = null;
+            WallyUI.syncModeButtons();
             WallyUI.toggleModal('catalogue-modal', false);
             WallyUI.toggleModal('script-modal', false);
             WallyRender.draw();
