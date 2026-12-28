@@ -361,6 +361,25 @@
                 <div class="control-row"><span class="lbl">Zone</span><input id="tb-zone" type="text" placeholder="Code / Spec"></div>
                 <div class="control-row"><span class="lbl">Title</span><input id="tb-title" type="text" placeholder="Sheet Title"></div>
                 <div class="control-row"><span class="lbl">Scale</span><input id="tb-scale" type="text" value="1:1"></div>
+                <div class="control-row"><span class="lbl">Drawn</span><input id="tb-drawn" type="text" value="BEI" placeholder="Initials / Name"></div>
+                <div class="control-row">
+                    <span class="lbl">Sheet</span>
+                    <select id="tb-sheet" style="flex:1;">
+                        <option value="110,85" selected>Default (110 × 85)</option>
+                        <option value="11,8.5">ANSI A (11 × 8.5)</option>
+                        <option value="17,11">ANSI B (17 × 11)</option>
+                        <option value="22,17">ANSI C (22 × 17)</option>
+                        <option value="34,22">ANSI D (34 × 22)</option>
+                        <option value="24,18">Arch C (24 × 18)</option>
+                        <option value="36,24">Arch D (36 × 24)</option>
+                        <option value="48,36">Arch E (48 × 36)</option>
+                    </select>
+                    <button id="tb-orient" type="button" onclick="WallyUI.toggleSheetOrientation()" data-orient="L" title="Toggle Landscape / Portrait" style="width:28px; padding:4px 0; text-align:center; font-weight:bold;">L</button>
+                </div>
+                <div class="control-row">
+                    <span class="lbl">Fit</span>
+                    <button id="tb-autofit" type="button" onclick="WallyUI.toggleAutoFit()" data-autofit="0" style="flex:1; text-align:left;">AUTO-FIT: OFF (SHEET 1:1)</button>
+                </div>
                 <div class="control-row" style="margin-top:6px;">
                     <button onclick="WallyUI.plotTitleBlock()" style="flex:1;">PLOT TITLE BLOCK</button>
                     <button onclick="WallyUI.plotMarginData()" style="flex:1;">PLOT MARGIN DATA</button>
@@ -711,11 +730,12 @@ const WallyExporter = {
             '2', 'TABLES',
             '0', 'TABLE',
             '2', 'LAYER',
-            '70', '4',
+            '70', '5',
             '0', 'LAYER', '2', '0', '70', '0', '62', '7', '6', 'CONTINUOUS',
             '0', 'LAYER', '2', 'WALLS', '70', '0', '62', '3', '6', 'CONTINUOUS',
             '0', 'LAYER', '2', 'DIMS', '70', '0', '62', '4', '6', 'CONTINUOUS',
             '0', 'LAYER', '2', 'TEXT', '70', '0', '62', '2', '6', 'CONTINUOUS',
+            '0', 'LAYER', '2', 'BORDER', '70', '0', '62', '7', '6', 'CONTINUOUS',
             '0', 'ENDTAB',
             '0', 'ENDSEC',
             '0', 'SECTION',
@@ -757,7 +777,8 @@ const WallyExporter = {
                     );
                 } else if (ent.type === 'TEXT') {
                     const h = 10 * (ent.thick > 0 ? ent.thick : WallyState.defaultTextScale);
-                    pushText('TEXT', pts[0].x, pts[0].y, h, 0, ent.text || 'TEXT');
+                    const layer = (ent.meta === 'TITLE_BLOCK' || ent.meta === 'TITLE_BLOCK_PART') ? 'BORDER' : 'TEXT';
+                    pushText(layer, pts[0].x, pts[0].y, h, 0, ent.text || 'TEXT');
                 } else if (ent.type === 'WALL' && ent.thick > 0 && pts.length >= 2) {
                     const geo = WallyMath.computeWallGeometry(pts, ent.thick);
                     if (geo && geo.joints.length >= 2) {
@@ -792,8 +813,9 @@ const WallyExporter = {
                         pushText('DIMS', dim.midX, dim.midY, WallyState.DIM_FONT_SIZE * 0.6, deg, dim.label);
                     }
                 } else {
+                    const layer = (ent.meta === 'TITLE_BLOCK' || ent.meta === 'TITLE_BLOCK_PART') ? 'BORDER' : '0';
                     for (let i = 0; i < pts.length - 1; i++) {
-                        pushLine('0', pts[i].x, pts[i].y, pts[i + 1].x, pts[i + 1].y);
+                        pushLine(layer, pts[i].x, pts[i].y, pts[i + 1].x, pts[i + 1].y);
                     }
                 }
             });
@@ -834,12 +856,153 @@ const WallyExporter = {
 
     toPDF() {
         const { jsPDF } = window.jspdf;
-        const cvs = document.getElementById('canvas');
-        const orientation = cvs.width > cvs.height ? 'l' : 'p';
-        const pdf = new jsPDF({ orientation, unit: 'px', format: [cvs.width, cvs.height] });
-        pdf.addImage(cvs.toDataURL('image/png', 1.0), 'PNG', 0, 0, cvs.width, cvs.height);
+        if (!WallyState.ents.length) {
+            WallyUI.log('ERROR: NO ENTITIES TO PRINT');
+            return;
+        }
+
+        // 1. Resolve print bounds: prefer TITLE_BLOCK border, else full extents
+        const borderEnt = WallyState.ents.find(e => e.meta === 'TITLE_BLOCK');
+        let bounds = null;
+        if (borderEnt) {
+            const pts = WallyMath.parseBlocks(borderEnt.geo).flat();
+            if (pts.length >= 2) {
+                const aabb = WallyMath.calculateAABB(pts);
+                bounds = {
+                    mX: aabb.minX, MX: aabb.maxX,
+                    mY: aabb.minY, MY: aabb.maxY,
+                    w: aabb.w || 1, h: aabb.h || 1,
+                    cx: (aabb.minX + aabb.maxX) / 2,
+                    cy: (aabb.minY + aabb.maxY) / 2
+                };
+            }
+        }
+        if (!bounds) bounds = WallyMath.getExtents();
+        if (!bounds) {
+            WallyUI.log('ERROR: NO VALID GEOMETRY TO PRINT');
+            return;
+        }
+
+        // 2. Render to a crisp offscreen canvas (white background, black lines)
+        const orientation = bounds.w >= bounds.h ? 'l' : 'p';
+        const pxPerUnit = 24;
+        const maxSide = 2600;
+        const rawW = bounds.w * pxPerUnit;
+        const rawH = bounds.h * pxPerUnit;
+        const clamp = Math.min(1, maxSide / Math.max(rawW, rawH));
+
+        const off = document.createElement('canvas');
+        off.width = Math.max(800, Math.round(rawW * clamp));
+        off.height = Math.max(600, Math.round(rawH * clamp));
+        const ctx = off.getContext('2d');
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, off.width, off.height);
+
+        const pad = borderEnt ? 12 : 40;
+        const scale = Math.min((off.width - pad * 2) / bounds.w, (off.height - pad * 2) / bounds.h);
+        const viewX = (off.width / 2) - (bounds.cx * scale);
+        const viewY = (off.height / 2) + (bounds.cy * scale);
+
+        ctx.save();
+        ctx.translate(viewX, viewY);
+        ctx.scale(scale, -scale);
+
+        const col = '#000000';
+        const lineW = 1.25 / scale;
+
+        WallyState.ents.forEach(ent => {
+            const blocks = WallyMath.parseBlocks(ent.geo);
+            blocks.forEach(pts => {
+                if (!pts || pts.length === 0) return;
+
+                if (ent.type === 'TEXT') {
+                    const fontSize = 10 * (ent.thick > 0 ? ent.thick : WallyState.defaultTextScale);
+                    ctx.fillStyle = col;
+                    ctx.font = `${fontSize}px 'SquareFont', 'Courier New', monospace`;
+                    ctx.save();
+                    ctx.translate(pts[0].x, pts[0].y);
+                    ctx.scale(1, -1);
+                    ctx.fillText(ent.text || 'TEXT', 0, 0);
+                    ctx.restore();
+                } else if (ent.type === 'CIRCLE') {
+                    ctx.strokeStyle = col;
+                    ctx.lineWidth = lineW;
+                    ctx.beginPath();
+                    ctx.arc(pts[0].x, pts[0].y, Math.abs(ent.thick || 1), 0, Math.PI * 2);
+                    ctx.stroke();
+                } else if (ent.thick > 0 && ent.type === 'WALL') {
+                    const geo = WallyMath.computeWallGeometry(pts, ent.thick);
+                    if (geo) {
+                        ctx.strokeStyle = col;
+                        ctx.lineWidth = lineW;
+                        const drawPath = arr => {
+                            ctx.beginPath();
+                            arr.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+                            ctx.stroke();
+                        };
+                        drawPath(geo.joints.map(j => j.L));
+                        drawPath(geo.joints.map(j => j.R));
+                    }
+                } else if (ent.type.startsWith('DIM')) {
+                    const dim = WallyMath.computeDimensionLayout(ent, pts);
+                    if (dim) {
+                        ctx.strokeStyle = col;
+                        ctx.lineWidth = lineW;
+                        ctx.beginPath();
+                        ctx.moveTo(dim.ext1Start.x, dim.ext1Start.y); ctx.lineTo(dim.ext1End.x, dim.ext1End.y);
+                        ctx.moveTo(dim.ext2Start.x, dim.ext2Start.y); ctx.lineTo(dim.ext2End.x, dim.ext2End.y);
+                        ctx.moveTo(dim.dimLineStart.x, dim.dimLineStart.y); ctx.lineTo(dim.dimLineEnd.x, dim.dimLineEnd.y);
+                        ctx.stroke();
+
+                        const tickSize = 4;
+                        const tickAngle = dim.vAngle + Math.PI / 4;
+                        const drawTick = (px, py) => {
+                            ctx.beginPath();
+                            ctx.moveTo(px - Math.cos(tickAngle) * tickSize, py - Math.sin(tickAngle) * tickSize);
+                            ctx.lineTo(px + Math.cos(tickAngle) * tickSize, py + Math.sin(tickAngle) * tickSize);
+                            ctx.stroke();
+                        };
+                        drawTick(dim.dp1.x, dim.dp1.y);
+                        drawTick(dim.dp2.x, dim.dp2.y);
+
+                        ctx.save();
+                        ctx.translate(dim.midX, dim.midY);
+                        ctx.rotate(dim.textAngle);
+                        ctx.scale(1, -1);
+                        ctx.fillStyle = col;
+                        ctx.font = `${WallyState.DIM_FONT_SIZE}px 'Courier New', monospace`;
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'bottom';
+                        ctx.fillText(dim.label, 0, -2);
+                        ctx.restore();
+                    }
+                } else {
+                    ctx.strokeStyle = col;
+                    ctx.lineWidth = lineW;
+                    ctx.beginPath();
+                    pts.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+                    ctx.stroke();
+                }
+            });
+        });
+
+        ctx.restore();
+
+        if (WallyState.showWatermark) {
+            ctx.save();
+            ctx.font = 'bold 20px Consolas, monospace';
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.18)';
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'bottom';
+            ctx.fillText('WALLYCAD', off.width - 18, off.height - 14);
+            ctx.restore();
+        }
+
+        const pdf = new jsPDF({ orientation, unit: 'px', format: [off.width, off.height] });
+        pdf.addImage(off.toDataURL('image/png', 1.0), 'PNG', 0, 0, off.width, off.height);
         pdf.save('WallyCAD_Print.pdf');
-        WallyUI.log('PDF EXPORTED TO DOWNLOADS');
+        WallyUI.log(borderEnt ? 'PDF EXPORTED (AUTO-FIT TO TITLE BLOCK)' : 'PDF EXPORTED (AUTO-FIT TO EXTENTS)');
     }
 };
 
@@ -1186,29 +1349,150 @@ const WallyUI = {
         });
     },
 
+    fitTextScale(str, maxWidth, baseScale) {
+        const len = Math.max(1, String(str || '').length);
+        // Approximate monospace glyph width (~0.62 * fontSize, where fontSize = 10 * scale)
+        const maxScale = maxWidth / (len * 6.2);
+        return Math.max(0.02, Math.min(baseScale, maxScale));
+    },
+
+    toggleSheetOrientation() {
+        const btn = document.getElementById('tb-orient');
+        if (!btn) return;
+        const next = btn.dataset.orient === 'L' ? 'P' : 'L';
+        btn.dataset.orient = next;
+        btn.innerText = next;
+        btn.classList.toggle('btn-active', next === 'P');
+        this.log(next === 'P' ? 'SHEET ORIENTATION: PORTRAIT' : 'SHEET ORIENTATION: LANDSCAPE');
+
+        if (WallyState.ents.some(e => e.meta === 'TITLE_BLOCK')) {
+            this.plotTitleBlock();
+        }
+    },
+
+    toggleAutoFit() {
+        const btn = document.getElementById('tb-autofit');
+        if (!btn) return;
+        const on = btn.dataset.autofit !== '1';
+        btn.dataset.autofit = on ? '1' : '0';
+        btn.innerText = on ? 'AUTO-FIT: ON (WRAP DRAWING)' : 'AUTO-FIT: OFF (SHEET 1:1)';
+        btn.classList.toggle('btn-active', on);
+        this.log(on ? 'TITLE BLOCK AUTO-FIT: ON' : 'TITLE BLOCK AUTO-FIT: OFF');
+
+        if (WallyState.ents.some(e => e.meta === 'TITLE_BLOCK')) {
+            this.plotTitleBlock();
+        }
+    },
+
     plotTitleBlock() {
         const proj = document.getElementById('tb-proj').value || 'UNTITLED PROJECT';
         const apn = document.getElementById('tb-apn').value || 'N/A';
         const zone = document.getElementById('tb-zone').value || 'STD';
         const title = document.getElementById('tb-title').value || 'SHEET 1';
         const scale = document.getElementById('tb-scale').value || '1:1';
+        const drawn = document.getElementById('tb-drawn').value || 'BEI';
 
-        const w = 110, h = 85;
-        const tbX = w - 42, tbY = 20;
-        this.createWallyBox(0, 0, w, h, 1);
-        this.createEnt('LINE', `${tbX},0\n${tbX},${tbY}\n${w},${tbY}`, 0);
-        this.createEnt('LINE', `${tbX},15\n${w},15`, 0);
-        this.createEnt('LINE', `${tbX},10\n${w},10`, 0);
-        this.createEnt('LINE', `${tbX},5\n${w},5`, 0);
-        this.createEnt('LINE', `${tbX + 21},0\n${tbX + 21},5`, 0);
+        const sheetVal = document.getElementById('tb-sheet').value || '110,85';
+        let [w, h] = sheetVal.split(',').map(Number);
 
-        this.createEnt('TEXT', `${tbX + 1.5},16.5`, 0.35, `PROJ: ${proj}`);
-        this.createEnt('TEXT', `${tbX + 1.5},11.5`, 0.35, `TITLE: ${title}`);
-        this.createEnt('TEXT', `${tbX + 1.5},6.5`, 0.35, `APN: ${apn} | ZONE: ${zone}`);
-        this.createEnt('TEXT', `${tbX + 1.5},1.5`, 0.35, `SCALE: ${scale}`);
-        this.createEnt('TEXT', `${tbX + 22.5},1.5`, 0.35, `DWN: BEI`);
+        const orientBtn = document.getElementById('tb-orient');
+        const isPortrait = orientBtn && orientBtn.dataset.orient === 'P';
+        if (isPortrait && w > h) {
+            [w, h] = [h, w];
+        } else if (!isPortrait && h > w) {
+            [w, h] = [h, w];
+        }
+
+        // Remove any previous title block FIRST so getExtents() measures only drawing geometry
+        const oldIds = new Set(
+            WallyState.ents.filter(e => e.meta === 'TITLE_BLOCK').map(e => e.id)
+        );
+        if (oldIds.size > 0) {
+            WallyState.ents = WallyState.ents.filter(
+                e => !oldIds.has(e.id) && !oldIds.has(e.parentId)
+            );
+        }
+
+        // Default sheet origin
+        let ox = 0;
+        let oy = 0;
+
+        // Auto-Fit to Drawing extents (preserving selected ANSI/Arch aspect ratio)
+        const fitBtn = document.getElementById('tb-autofit');
+        const isAutoFit = fitBtn && fitBtn.dataset.autofit === '1';
+        if (isAutoFit) {
+            const ext = WallyMath.getExtents();
+            if (ext) {
+                const padRatio = 1.18;
+                const tbReserveH = 0.24;
+                const needW = Math.max(ext.w, 1) * padRatio;
+                const needH = Math.max(ext.h, 1) * padRatio / (1 - tbReserveH);
+
+                const mult = Math.max(needW / w, needH / h, 0.01);
+                w *= mult;
+                h *= mult;
+
+                ox = ext.cx - w / 2;
+                oy = ext.cy - h / 2 - (h * 0.06);
+            }
+        }
+
+        // Proportional factor relative to the original 110-unit reference sheet
+        const k = Math.max(w, h) / 110;
+        const inset = 1 * k;
+        const tbW = 42 * k;
+        const tbH = 20 * k;
+        const rowH = 5 * k;
+        const padX = 1.5 * k;
+        const txtOffY = 1.5 * k;
+        const tbX = ox + w - tbW;
+        const tbY = oy + tbH;
+        const baseScale = 0.35 * k;
+
+        const fmt = n => parseFloat(n.toFixed(4));
+
+        // Outer border as a clean closed LINE entity (root parent)
+        const outerGeo = `${fmt(ox)},${fmt(oy)}\n${fmt(ox + w)},${fmt(oy)}\n${fmt(ox + w)},${fmt(oy + h)}\n${fmt(ox)},${fmt(oy + h)}\n${fmt(ox)},${fmt(oy)}`;
+        const borderEnt = this.createEnt('LINE', outerGeo, 0);
+        borderEnt.meta = 'TITLE_BLOCK';
+        const pid = borderEnt.id;
+
+        const addChild = (type, geo, thick = 0, text = '') => {
+            const child = this.createEnt(type, geo, thick, text, pid);
+            child.meta = 'TITLE_BLOCK_PART';
+            return child;
+        };
+
+        // Inner double-line frame
+        const innerGeo = `${fmt(ox + inset)},${fmt(oy + inset)}\n${fmt(ox + w - inset)},${fmt(oy + inset)}\n${fmt(ox + w - inset)},${fmt(oy + h - inset)}\n${fmt(ox + inset)},${fmt(oy + h - inset)}\n${fmt(ox + inset)},${fmt(oy + inset)}`;
+        addChild('LINE', innerGeo, 0);
+
+        // Title block grid lines
+        addChild('LINE', `${fmt(tbX)},${fmt(oy)}\n${fmt(tbX)},${fmt(tbY)}\n${fmt(ox + w)},${fmt(tbY)}`, 0);
+        addChild('LINE', `${fmt(tbX)},${fmt(oy + rowH * 3)}\n${fmt(ox + w)},${fmt(oy + rowH * 3)}`, 0);
+        addChild('LINE', `${fmt(tbX)},${fmt(oy + rowH * 2)}\n${fmt(ox + w)},${fmt(oy + rowH * 2)}`, 0);
+        addChild('LINE', `${fmt(tbX)},${fmt(oy + rowH)}\n${fmt(ox + w)},${fmt(oy + rowH)}`, 0);
+        addChild('LINE', `${fmt(tbX + tbW / 2)},${fmt(oy)}\n${fmt(tbX + tbW / 2)},${fmt(oy + rowH)}`, 0);
+
+        // Auto-fitted labels
+        const fullW = tbW - padX * 2;
+        const halfW = tbW / 2 - padX * 2;
+
+        const sProj = `PROJ: ${proj}`;
+        const sTitle = `TITLE: ${title}`;
+        const sApn = `APN: ${apn} | ZONE: ${zone}`;
+        const sScale = `SCALE: ${scale}`;
+        const sDrawn = `DWN: ${drawn}`;
+
+        addChild('TEXT', `${fmt(tbX + padX)},${fmt(oy + rowH * 3 + txtOffY)}`, this.fitTextScale(sProj, fullW, baseScale), sProj);
+        addChild('TEXT', `${fmt(tbX + padX)},${fmt(oy + rowH * 2 + txtOffY)}`, this.fitTextScale(sTitle, fullW, baseScale), sTitle);
+        addChild('TEXT', `${fmt(tbX + padX)},${fmt(oy + rowH + txtOffY)}`, this.fitTextScale(sApn, fullW, baseScale), sApn);
+        addChild('TEXT', `${fmt(tbX + padX)},${fmt(oy + txtOffY)}`, this.fitTextScale(sScale, halfW, baseScale), sScale);
+        addChild('TEXT', `${fmt(tbX + tbW / 2 + padX)},${fmt(oy + txtOffY)}`, this.fitTextScale(sDrawn, halfW, baseScale), sDrawn);
+
+        this.selectEnt(borderEnt);
         WallyRender.centerView();
-        this.log('PLOTTED TITLE BLOCK & SHEET BORDER');
+        this.log(`PLOTTED ${fmt(w)}×${fmt(h)} ${isAutoFit ? 'AUTO-FIT ' : ''}TITLE BLOCK (DWN: ${drawn})`);
     },
 
     plotMarginData() {
