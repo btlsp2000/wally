@@ -28,7 +28,7 @@
 
     .wrap {
       width: 100%;
-      max-width: 720px;
+      max-width: 960px;
     }
 
     header {
@@ -165,7 +165,20 @@
 
     .cam-grid {
       display: grid;
+      grid-template-columns: 1fr;
       gap: 16px;
+      align-items: start;
+    }
+
+    @media (min-width: 760px) {
+      .cam-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .cam-card.is-expanded,
+      .empty-state {
+        grid-column: 1 / -1;
+      }
     }
 
     .cam-card {
@@ -176,6 +189,7 @@
       padding: 18px;
       display: grid;
       gap: 14px;
+      min-width: 0;
     }
 
     .cam-top {
@@ -186,10 +200,15 @@
       flex-wrap: wrap;
     }
 
+    .cam-info {
+      min-width: 0;
+    }
+
     .cam-info h2 {
       font-size: 1rem;
       color: #fff;
       margin-bottom: 4px;
+      word-break: break-word;
     }
 
     .cam-info p {
@@ -288,7 +307,7 @@
           type="text"
           id="search-input"
           class="search-input"
-          placeholder="Search cams by name, location, or source..."
+          placeholder="Search cams by name, location, or source... (press /)"
           autocomplete="off"
         />
         <div class="status-group">
@@ -355,6 +374,25 @@
         if (match) return match[1];
       }
       return null;
+    }
+
+    // Collapse and unmount all open previews (optionally sparing one card)
+    function closeAllPreviews(exceptCard = null) {
+      document.querySelectorAll(".cam-card.is-expanded").forEach(openCard => {
+        if (openCard === exceptCard) return;
+
+        openCard.classList.remove("is-expanded");
+
+        const slot = openCard.querySelector(".embed-slot");
+        if (slot) slot.innerHTML = "";
+
+        const btn = openCard.querySelector(".toggle-embed-btn");
+        if (btn) {
+          btn.innerHTML = "PREVIEW &#9662;";
+          btn.classList.remove("is-open");
+          btn.setAttribute("aria-expanded", "false");
+        }
+      });
     }
 
     // Build category list and restore saved state
@@ -429,7 +467,7 @@
               <span class="cam-tag">${cam.category}</span>
             </div>
             <div class="cam-actions">
-              ${ytId ? `<button type="button" class="cam-btn toggle-embed-btn">PREVIEW &#9662;</button>` : ""}
+              ${ytId ? `<button type="button" class="cam-btn toggle-embed-btn" aria-expanded="false">PREVIEW &#9662;</button>` : ""}
               <a href="${cam.url}" target="_blank" rel="noopener noreferrer" class="cam-btn ${ytId ? "cam-btn-secondary" : ""}">OPEN FEED &#8599;</a>
             </div>
           </div>
@@ -441,12 +479,11 @@
           const embedSlot = card.querySelector(".embed-slot");
 
           toggleBtn.addEventListener("click", () => {
-            const isOpen = embedSlot.children.length > 0;
+            const isOpen = card.classList.contains("is-expanded");
             if (isOpen) {
-              embedSlot.innerHTML = "";
-              toggleBtn.innerHTML = "PREVIEW &#9662;";
-              toggleBtn.classList.remove("is-open");
+              closeAllPreviews();
             } else {
+              closeAllPreviews(card);
               const wrap = document.createElement("div");
               wrap.className = "embed-wrap";
               const iframe = document.createElement("iframe");
@@ -456,8 +493,11 @@
               iframe.allowFullscreen = true;
               wrap.appendChild(iframe);
               embedSlot.appendChild(wrap);
+              card.classList.add("is-expanded");
               toggleBtn.innerHTML = "HIDE &#9652;";
               toggleBtn.classList.add("is-open");
+              toggleBtn.setAttribute("aria-expanded", "true");
+              card.scrollIntoView({ behavior: "smooth", block: "nearest" });
             }
           });
         }
@@ -478,6 +518,37 @@
       localStorage.removeItem(STORAGE_KEYS.search);
       updateFilterButtons();
       renderCams();
+    });
+
+    // Keyboard shortcuts: '/' focuses search, 'Escape' closes preview or clears search
+    document.addEventListener("keydown", e => {
+      const activeTag = document.activeElement?.tagName;
+      const isTyping =
+        activeTag === "INPUT" ||
+        activeTag === "TEXTAREA" ||
+        document.activeElement?.isContentEditable;
+
+      if (e.key === "/" && !isTyping && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
+        searchInput.focus();
+        searchInput.select();
+        return;
+      }
+
+      if (e.key === "Escape") {
+        const hasOpenPreview = document.querySelector(".cam-card.is-expanded");
+        if (hasOpenPreview) {
+          closeAllPreviews();
+          return;
+        }
+
+        if (searchInput.value !== "" || document.activeElement === searchInput) {
+          searchInput.value = "";
+          localStorage.removeItem(STORAGE_KEYS.search);
+          renderCams();
+          searchInput.blur();
+        }
+      }
     });
 
     renderCams();
