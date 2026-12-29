@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>WallyCAD v1.0.17 — 4-Quadrant Tumble-Fold Manual</title>
+    <style>
+        @page {
+            size: 11in 8.5in landscape;
+            margin: 0;
+        }
+        * {
+            box-sizing: border-box;
+        }
+        html, body {
+            margin: 0;
+            padding: 0;
+            background: #222;
+            font-family: 'Consolas', 'Courier New', monospace;
+            color: #111;
+        }
+        .sheet {
+            width: 11in;
+            height: 8.5in;
+            background: #fff;
+            margin: 16px auto;
+            position: relative;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr 1fr;
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.55);
+            overflow: hidden;
+        }
+        .quad {
+            padding: 0.32in 0.38in;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        /* Top row rotated 180deg for tumble-fold */
+        .quad.flip {
+            transform: rotate(180deg);
+        }
+        /* Center fold crosshairs */
+        .fold-h {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            border-top: 1px dashed #999;
+            pointer-events: none;
+            z-index: 10;
+        }
+        .fold-v {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            border-left: 1px dashed #999;
+            pointer-events: none;
+            z-index: 10;
+        }
+        .crosshair {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0.24in;
+            height: 0.24in;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 11;
+        }
+        .crosshair::before, .crosshair::after {
+            content: '';
+            position: absolute;
+            background: #444;
+        }
+        .crosshair::before {
+            top: 50%; left: 0; right: 0; height: 1px;
+        }
+        .crosshair::after {
+            left: 50%; top: 0; bottom: 0; width: 1px;
+        }
+        h2 {
+            margin: 0 0 6px 0;
+            font-size: 11pt;
+            border-bottom: 2px solid #111;
+            padding-bottom: 3px;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+        }
+        h3 {
+            margin: 7px 0 2px 0;
+            font-size: 8.5pt;
+            text-transform: uppercase;
+            color: #222;
+        }
+        ul, p {
+            margin: 0 0 4px 0;
+            padding-left: 14px;
+            font-size: 7.8pt;
+            line-height: 1.32;
+        }
+        p { padding-left: 0; }
+        li { margin-bottom: 2px; }
+        code {
+            background: #eee;
+            padding: 0 3px;
+            border: 1px solid #ccc;
+            font-size: 7.4pt;
+        }
+        .tag {
+            display: inline-block;
+            border: 1px solid #111;
+            padding: 1px 5px;
+            font-size: 7pt;
+            font-weight: bold;
+            margin-right: 4px;
+        }
+        .footer {
+            font-size: 7pt;
+            color: #555;
+            border-top: 1px solid #ccc;
+            padding-top: 3px;
+            display: flex;
+            justify-content: space-between;
+        }
+        /* Cover styling (Q4 bottom-right) */
+        .cover-box {
+            border: 2px solid #111;
+            padding: 12px 14px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .cover-title {
+            font-size: 19pt;
+            font-weight: bold;
+            letter-spacing: 1px;
+            margin: 0;
+        }
+        .cover-sub {
+            font-size: 8pt;
+            color: #333;
+            margin: 3px 0 0 0;
+        }
+        /* 2in x 1.33in Business Card Block */
+        .biz-card {
+            width: 2in;
+            height: 1.33in;
+            background: #121212;
+            color: #eee;
+            border: 1.5px solid #111;
+            padding: 0.1in 0.12in;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        .biz-card-title {
+            font-size: 10.5pt;
+            font-weight: bold;
+            color: #61afef;
+            letter-spacing: 0.8px;
+            margin: 0;
+        }
+        .biz-card-sub {
+            font-size: 6.2pt;
+            color: #98c379;
+            margin: 1px 0 0 0;
+        }
+        .biz-card-body {
+            font-size: 6.1pt;
+            line-height: 1.35;
+            color: #ddd;
+            border-top: 1px solid #333;
+            padding-top: 4px;
+        }
+        .biz-card-img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+        }
+        .cover-bottom-row {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 6px;
+        }
+        .qr-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .qr-row img {
+            width: 0.9in;
+            height: 0.9in;
+            border: 1px solid #111;
+            padding: 2px;
+        }
+        .no-print {
+            text-align: center;
+            padding: 8px;
+            background: #111;
+            color: #eee;
+            font-size: 12px;
+        }
+        .no-print button {
+            margin-left: 10px;
+            padding: 4px 12px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: bold;
+        }
+        @media print {
+            body { background: #fff; }
+            .no-print { display: none; }
+            .sheet { margin: 0; box-shadow: none; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="no-print">
+    WALLYCAD v1.0.17 — 11" × 8.5" Landscape Tumble-Fold Manual (Print at 100% scale, no margins)
+    <button onclick="window.print()">PRINT BOOKLET</button>
+</div>
+
+<div class="sheet">
+    <div class="fold-h"></div>
+    <div class="fold-v"></div>
+    <div class="crosshair"></div>
+
+    <!-- Q1 (TOP-LEFT, FLIPPED 180): PAGE 2 — WORKFLOW & NAVIGATION -->
+    <div class="quad flip">
+        <div>
+            <h2>2. Workflow &amp; Navigation</h2>
+            <h3>Canvas Controls</h3>
+            <ul>
+                <li><strong>Pan:</strong> Middle-drag, right-drag, or <code>Alt + Left-drag</code>.</li>
+                <li><strong>Zoom:</strong> Mouse wheel zooms in/out around origin.</li>
+                <li><strong>Fit Extents:</strong> Click <code>ZOOM E</code> to frame all geometry.</li>
+                <li><strong>OSNAP:</strong> Cursor snaps to nearby vertices (yellow square).</li>
+                <li><strong>Copy Coords:</strong> Press <code>C</code> to copy world/snap <code>X Y</code>.</li>
+                <li><strong>Delete:</strong> Select entity and press <code>Del</code> or <code>DELETE</code>.</li>
+                <li><strong>Cancel Tool:</strong> Press <code>Esc</code> to exit active mode or modal.</li>
+            </ul>
+            <h3>Title Block Setup (v1.0.17)</h3>
+            <ul>
+                <li><strong>Fields:</strong> <code>Proj</code>, <code>APN</code>, <code>Zone</code>, <code>Title</code>, <code>Scale</code>, and <code>Drawn</code> (default: <code>BEI</code>).</li>
+                <li><strong>Sheet Sizes:</strong> Default (110&times;85), ANSI A&ndash;D, Arch C&ndash;E.</li>
+                <li><strong>Orientation:</strong> Toggle <code>L</code> (Landscape) / <code>P</code> (Portrait) to swap width &amp; height; auto-re-plots if active.</li>
+                <li><strong>Auto-Fit:</strong> Switch <code>AUTO-FIT: ON</code> to wrap and center the sheet around <code>getExtents()</code> with room above the title block.</li>
+            </ul>
+        </div>
+        <div class="footer">
+            <span>WALLYCAD MANUAL</span>
+            <span>PAGE 2</span>
+        </div>
+    </div>
+
+    <!-- Q2 (TOP-RIGHT, FLIPPED 180): PAGE 3 — CLI COMMANDS -->
+    <div class="quad flip">
+        <div>
+            <h2>3. CLI &amp; SDJ Commands</h2>
+            <h3>Core Drafting</h3>
+            <ul>
+                <li><code>WALL</code> — Add thick mitered wall entity (VIA offset).</li>
+                <li><code>LINE x1,y1 x2,y2</code> — Plot line segment(s).</li>
+                <li><code>CIRCLE x,y r</code> — Plot circle at center with radius <code>r</code>.</li>
+                <li><code>BOX x,y w h [t]</code> — Plot rectangle (wall if <code>t &gt; 0</code>).</li>
+                <li><code>DIM</code> / <code>DIMH</code> / <code>DIMV</code> — Aligned, horizontal, or vertical dim.</li>
+                <li><code>MID</code> / <code>DIST</code> — Snap two points for midpoint or distance.</li>
+            </ul>
+            <h3>Text, Labels &amp; Borders</h3>
+            <ul>
+                <li><code>TEXT x,y str</code> — Place text at coordinates (<code>TEXT R</code> / <code>TEXT S</code>).</li>
+                <li><code>TEXTSIZE n</code> — Update all <code>TEXT</code> scales &amp; default size.</li>
+                <li><code>LABEL str</code> — Attach label above selected entity.</li>
+                <li><code>LABELPT</code> — Click snap vertices to drop auto-named points.</li>
+                <li><code>BORDER</code> / <code>DB</code> / <code>DIMBORDER</code> — Plot active Title Block.</li>
+                <li><code>HAL</code> / <code>WATERMARK</code> — Toggle HAL red view or stamp.</li>
+            </ul>
+        </div>
+        <div class="footer">
+            <span>WALLYCAD MANUAL</span>
+            <span>PAGE 3</span>
+        </div>
+    </div>
+
+    <!-- Q3 (BOTTOM-LEFT, UPRIGHT): PAGE 4 — UTILITIES & EXPORTS -->
+    <div class="quad">
+        <div>
+            <h2>4. Utilities, DXF &amp; Print PDF</h2>
+            <h3>Title Block Grouping &amp; Auto-Fit Text</h3>
+            <ul>
+                <li><strong>Clean Border:</strong> Outer &amp; inner frames plot as closed <code>LINE</code> entities (no unmitered corner loop).</li>
+                <li><strong><code>parentId</code> Linking:</strong> All grid lines and labels link to the border (<code>meta: 'TITLE_BLOCK'</code>). Re-plotting replaces the prior block; deleting the border removes the whole group.</li>
+                <li><strong>Auto-Scale Text:</strong> Long strings shrink via <code>fitTextScale()</code> so labels stay inside each cell.</li>
+            </ul>
+            <h3>R12 ASCII DXF &amp; Print-Ready PDF</h3>
+            <ul>
+                <li><strong><code>EXPORT DXF</code>:</strong> Outputs AC1009 R12 DXF with 5 layers: <code>0</code>, <code>WALLS</code>, <code>DIMS</code>, <code>TEXT</code>, and dedicated <strong><code>BORDER</code></strong> for title block frames and labels.</li>
+                <li><strong><code>PRINT PDF</code>:</strong> Renders to a high-res offscreen canvas (<strong>white background, black lines</strong>) without altering your dark/HAL view. Auto-fits tightly to <code>TITLE_BLOCK</code> or drawing extents.</li>
+                <li><strong>Data Protocol:</strong> <code>.WALLY</code> JSON save/load, <code>PASTE SDJ</code>, and batch <code>SCRIPT</code> runner (<code>.txt</code>).</li>
+            </ul>
+        </div>
+        <div class="footer">
+            <span>WALLYCAD MANUAL</span>
+            <span>PAGE 4</span>
+        </div>
+    </div>
+
+    <!-- Q4 (BOTTOM-RIGHT, UPRIGHT): PAGE 1 — COVER -->
+    <div class="quad">
+        <div class="cover-box">
+            <div>
+                <div style="margin-bottom:6px;">
+                    <span class="tag">ENGINE v1.0.17</span>
+                    <span class="tag">R12 DXF</span>
+                    <span class="tag">PRINT PDF</span>
+                </div>
+                <p class="cover-title">WALLYCAD</p>
+                <p class="cover-sub">Pocket Drafting Reference &amp; Field Guide<br>Browser-Native 2D CAD, SDJ Scripting &amp; Print Workflow</p>
+            </div>
+
+            <p style="font-size:7.4pt; line-height:1.35; margin:4px 0;">
+                <strong>v1.0.17 Highlights:</strong><br>
+                &bull; Title Block: <code>Drawn</code>, ANSI/Arch sheets, <code>L/P</code> &amp; Auto-Fit<br>
+                &bull; Grouped <code>parentId</code> border &amp; DXF <code>BORDER</code> layer<br>
+                &bull; White-paper, black-line offscreen <code>PRINT PDF</code>
+            </p>
+
+            <div class="cover-bottom-row">
+                <!-- 2in x 1.33in Business Card Block (swap contents for <img class="biz-card-img" src="..."> if using an image asset) -->
+                <div class="biz-card" aria-label="WallyCAD 2in x 1.33in Business Card">
+                    <div>
+                        <p class="biz-card-title">WALLYCAD</p>
+                        <p class="biz-card-sub">BILL&apos;S DRAFTING &amp; 2D CAD</p>
+                    </div>
+                    <div class="biz-card-body">
+                        Decks &bull; Remodel &bull; Iron &bull; Bounds<br>
+                        wallycad.com<br>
+                        <span style="color:#888;">2.00&quot; &times; 1.33&quot; CARD SLOT</span>
+                    </div>
+                </div>
+
+                <div class="qr-row">
+                    <img id="qr-manual" alt="QR Code for wallycad.com/manual" src="">
+                    <div style="font-size:7pt; line-height:1.35;">
+                        <strong>MANUAL</strong><br>
+                        wallycad.com<br>/manual<br>
+                        <span id="build-stamp" style="color:#555;"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        const url = 'https://wallycad.com/manual';
+        const qr = document.getElementById('qr-manual');
+        if (qr) {
+            qr.src = 'https://api.qrserver.com/v1/create-qr-code/?size=160x160&ecc=H&data=' + encodeURIComponent(url);
+        }
+        const stamp = document.getElementById('build-stamp');
+        if (stamp) {
+            const d = new Date();
+            stamp.textContent = 'REV ' + d.toISOString().slice(0, 10) + ' • wally-v1';
+        }
+    })();
+</script>
+</body>
+</html>
