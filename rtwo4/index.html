@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Route 2 Dispatch — Red Line on the Clock</title>
+  <style>
+    :root {
+      --bg: #f6f1e7;          /* Warm newsprint / Eastern High Sierra sunlight tone */
+      --paper: #fffdf8;       /* Broadsheet sheet surface */
+      --ink: #1a1917;         /* Deep charcoal ink */
+      --muted: #5e5950;       /* Secondary metadata */
+      --rule: #c8bfb0;        /* Hairline column rules */
+      --accent: #a62b22;      /* Route 2 crimson */
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Georgia, "Times New Roman", serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.68;
+      padding: 2rem 1rem;
+    }
+
+    .broadsheet {
+      max-width: 740px;
+      margin: 0 auto;
+      background-color: var(--paper);
+      border: 1px solid var(--rule);
+      padding: 2.25rem 2.5rem;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    /* Masthead */
+    .masthead {
+      border-top: 4px solid var(--ink);
+      border-bottom: 2px solid var(--ink);
+      padding: 0.75rem 0;
+      margin-bottom: 1.75rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .masthead-title {
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .masthead-meta {
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 0.8rem;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    /* Headline Block */
+    .dispatch-header {
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .dispatch-header h1 {
+      font-size: 2rem;
+      line-height: 1.2;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .byline {
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .byline strong {
+      color: var(--ink);
+    }
+
+    /* Body Copy */
+    .dispatch-body p {
+      font-size: 1.08rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .dispatch-body p:first-of-type::first-letter {
+      float: left;
+      font-size: 3.1rem;
+      line-height: 0.88;
+      padding-right: 0.45rem;
+      padding-top: 0.15rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    /* Footer */
+    .dispatch-footer {
+      margin-top: 2rem;
+      padding-top: 1rem;
+      border-top: 2px solid var(--ink);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .dispatch-footer a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .dispatch-footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 600px) {
+      .broadsheet {
+        padding: 1.5rem 1.25rem;
+      }
+      .dispatch-header h1 {
+        font-size: 1.55rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <article class="broadsheet" id="dispatch-2026-12-29">
+    <div class="masthead">
+      <div class="masthead-title">Route 2 Dispatch</div>
+      <div class="masthead-meta">Las Vegas, NV &bull; <time datetime="2026-12-29">December 29, 2026</time></div>
+    </div>
+
+    <header class="dispatch-header">
+      <h1>Red Line on the Clock</h1>
+      <div class="byline">By <strong>Barstow Bill</strong> &nbsp;|&nbsp; Maryland Parkway / Downtown Corridor</div>
+    </header>
+
+    <div class="dispatch-body">
+      <p>
+        Yesterday evening aboard the Maryland Red Line, a passenger seated on two cushions in her electric wheelchair toppled to the right—chair and all—despite being hooked in at the floor. The driver took the left turn from Maryland onto Carson hard and fast with the articulated bus, pushing to meet the RTC schedule set for her.
+      </p>
+      <p>
+        This morning, heading south on the same line, we had to skirt a badly damaged motorcycle lying on its side in the road. Its rider lay twenty feet away, still and hurting. The front of the SUV was mangled, driver unseen. Two Metro cars and officers had just arrived on scene.
+      </p>
+    </div>
+
+    <footer class="dispatch-footer">
+      <span><strong>&mdash; Barstow Bill</strong> &bull; Route 2 Archive</span>
+      <span><a href="https://wallycad.com/routetwo">wallycad.com/routetwo</a> &nbsp;|&nbsp; <a href="https://wallycad.com/library">Read Bill's Books</a></span>
+    </footer>
+  </article>
+
+</body>
+</html>
