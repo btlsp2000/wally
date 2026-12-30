@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Route 2 Dispatch — 2026 Reversals</title>
+  <style>
+    :root {
+      --bg: #f6f1e7;
+      --paper: #fffdf8;
+      --ink: #1a1917;
+      --muted: #5e5950;
+      --rule: #c8bfb0;
+      --accent: #a62b22;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      font-family: Georgia, "Times New Roman", serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.68;
+      padding: clamp(0.75rem, 3vw, 2rem);
+    }
+
+    .broadsheet {
+      width: 100%;
+      max-width: 740px;
+      margin: 0 auto;
+      background-color: var(--paper);
+      border: 1px solid var(--rule);
+      padding: clamp(1.25rem, 5vw, 2.5rem);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .masthead {
+      border-top: 4px solid var(--ink);
+      border-bottom: 2px solid var(--ink);
+      padding: 0.65rem 0;
+      margin-bottom: 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0.25rem 0.75rem;
+    }
+
+    .masthead-title {
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: clamp(0.78rem, 2.4vw, 0.85rem);
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .masthead-meta {
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: clamp(0.72rem, 2.2vw, 0.8rem);
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .dispatch-header {
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.9rem;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .dispatch-header h1 {
+      font-size: clamp(1.5rem, 6vw, 2rem);
+      line-height: 1.2;
+      font-weight: 700;
+      margin-bottom: 0.45rem;
+    }
+
+    .byline {
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: clamp(0.78rem, 2.4vw, 0.85rem);
+      color: var(--muted);
+    }
+
+    .byline strong {
+      color: var(--ink);
+    }
+
+    .ledger {
+      list-style: none;
+      margin: 1.5rem 0;
+      border-top: 1px solid var(--rule);
+    }
+
+    .ledger li {
+      padding: 0.65rem 0;
+      border-bottom: 1px solid var(--rule);
+      font-size: clamp(1rem, 4.2vw, 1.08rem);
+    }
+
+    .dispatch-body p {
+      font-size: clamp(1rem, 4.2vw, 1.08rem);
+      margin-bottom: 1.15rem;
+    }
+
+    .dispatch-footer {
+      margin-top: 1.75rem;
+      padding-top: 0.9rem;
+      border-top: 2px solid var(--ink);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: clamp(0.76rem, 2.3vw, 0.82rem);
+      color: var(--muted);
+    }
+
+    .dispatch-footer a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .dispatch-footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media screen and (max-width: 768px) {
+      body {
+        background-color: #ffffff;
+        padding: 0;
+        margin: 0;
+        font-size: 17px;
+        line-height: 1.65;
+      }
+
+      .broadsheet {
+        max-width: 100%;
+        width: 100%;
+        margin: 0;
+        border: none;
+        box-shadow: none;
+        background-color: #ffffff;
+        padding: 1.25rem 1.15rem 2.25rem;
+      }
+
+      .dispatch-body p,
+      .ledger li {
+        font-size: 17px;
+        line-height: 1.65;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .masthead,
+      .dispatch-footer {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+
+      .broadsheet {
+        max-width: none;
+        width: 100%;
+        border: none;
+        box-shadow: none;
+        padding: 0;
+        background: #ffffff;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <article class="broadsheet" id="dispatch-2026-12-30">
+    <div class="masthead">
+      <div class="masthead-title">Route 2 Dispatch</div>
+      <div class="masthead-meta">Las Vegas, NV &bull; <time datetime="2026-12-30">December 30, 2026</time></div>
+    </div>
+
+    <header class="dispatch-header">
+      <h1>2026 Reversals</h1>
+      <div class="byline">By <strong>Barstow Bill</strong> &nbsp;|&nbsp; Route 2 Archive</div>
+    </header>
+
+    <div class="dispatch-body">
+      <p>
+        Five lines on a page at the close of the year. No dressing up, no silver lining forced onto the ink—just the record as it stands.
+      </p>
+
+      <ul class="ledger">
+        <li>Loss of Mike</li>
+        <li>Loss of Sandra</li>
+        <li>Loss of LaborWorks</li>
+        <li>Portland departure</li>
+        <li>Surgery</li>
+      </ul>
+
+      <p>
+        That is the ledger for 2026. Recorded plainly, set down on paper, and carried forward into the new year.
+      </p>
+    </div>
+
+    <footer class="dispatch-footer">
+      <span><strong>&mdash; Barstow Bill</strong> &bull; Route 2 Archive</span>
+      <span><a href="https://wallycad.com/routetwo">wallycad.com/routetwo</a> &nbsp;|&nbsp; <a href="https://wallycad.com/library">Read Bill's Books</a></span>
+    </footer>
+  </article>
+
+</body>
+</html>
+```[cite: 2]
