@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Draftsman — 8-Page Mini-Zine (8.5×11)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #e6e2da;
+      font-family: Georgia, "Times New Roman", serif;
+      color: #111;
+      padding: 1rem;
+    }
+
+    .no-print {
+      width: 11in;
+      margin: 0 auto 0.6rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 0.82rem;
+    }
+
+    .print-btn {
+      padding: 0.45rem 0.9rem;
+      background: #111;
+      color: #fff;
+      border: 1px solid #111;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* 11" x 8.5" Landscape Sheet = 4 cols x 2 rows (2.75" x 4.25" each) */
+    .sheet {
+      width: 11in;
+      height: 8.5in;
+      margin: 0 auto;
+      background: #fff;
+      display: grid;
+      grid-template-columns: repeat(4, 2.75in);
+      grid-template-rows: repeat(2, 4.25in);
+      position: relative;
+      box-shadow: 0 6px 24px rgba(0,0,0,0.12);
+    }
+
+    .panel {
+      width: 2.75in;
+      height: 4.25in;
+      padding: 0.24in 0.22in;
+      border: 0.5pt dashed #bbb;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      font-size: 7.4pt;
+      line-height: 1.32;
+    }
+
+    /* Rotate top row 180° for single-sheet zine imposition */
+    .upside-down {
+      transform: rotate(180deg);
+    }
+
+    .cut-line {
+      position: absolute;
+      top: 4.25in;
+      left: 2.75in;
+      width: 5.5in;
+      height: 0;
+      border-top: 2pt solid #c00;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .cut-label {
+      position: absolute;
+      top: -11px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #fff;
+      color: #c00;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 6.5pt;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      padding: 0 4px;
+    }
+
+    /* Typography inside panels */
+    .kicker {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 5.8pt;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #555;
+      border-bottom: 1pt solid #111;
+      padding-bottom: 2px;
+      margin-bottom: 5px;
+    }
+
+    h2 {
+      font-size: 9.5pt;
+      line-height: 1.15;
+      margin-bottom: 5px;
+    }
+
+    p {
+      margin-bottom: 4.5px;
+      text-align: left;
+    }
+
+    .folio {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 6pt;
+      color: #666;
+      border-top: 0.5pt solid #aaa;
+      padding-top: 2px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Cover styling */
+    .cover {
+      text-align: center;
+      justify-content: center;
+      border: 1.5pt solid #111;
+    }
+
+    .cover h1 {
+      font-size: 18pt;
+      line-height: 1.05;
+      margin: 8px 0 6px;
+    }
+
+    .cover .sub {
+      font-style: italic;
+      font-size: 8.2pt;
+      color: #444;
+      margin-bottom: 12px;
+    }
+
+    .cover .byline {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 6.5pt;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border-top: 1pt solid #111;
+      border-bottom: 1pt solid #111;
+      padding: 4px 0;
+    }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .no-print { display: none !important; }
+      .sheet { box-shadow: none; margin: 0; }
+      @page { size: letter landscape; margin: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="no-print">
+    <span>Print at <strong>100% scale</strong>, US Letter Landscape, 0 margins. Cut the red line only.</span>
+    <button class="print-btn" onclick="window.print()">Print 8-Page Zine</button>
+  </div>
+
+  <main class="sheet">
+    <!-- CENTER CUT LINE (Col 2 to Col 3 only) -->
+    <div class="cut-line"><span class="cut-label">&#9986; CUT SLIT (5.5")</span></div>
+
+    <!-- TOP ROW (UPSIDE DOWN): Pages 5, 4, 3, 2 -->
+    <section class="panel upside-down">
+      <div>
+        <div class="kicker">Ch. 5 &ndash; Ch. 6</div>
+        <h2>Highway 395 &amp; Steel</h2>
+        <p><strong>1997&ndash;1999:</strong> Left Escondido for Victorville (Ruthann), then up Hwy 395 to <strong>Triad Holmes</strong> in Mammoth Lakes—AutoLISP vs. AutoCAD with Denise—and Carson City (Southwest Gas, HUCK, Western Eng., Lorraine).</p>
+        <p><strong>1999&ndash;2007:</strong> Heavy structural steel detailing at <strong>SMI-Joist</strong> in Fallon (1999&ndash;01, 2003&ndash;07) and Bend (2001), plus Nevada Power (2002) and Western Conveyor in Adelanto (2002&ndash;03).</p>
+      </div>
+      <div class="folio"><span>The Draftsman</span><span>5</span></div>
+    </section>
+
+    <section class="panel upside-down">
+      <div>
+        <div class="kicker">Ch. 4 &bull; 1975&ndash;1992</div>
+        <h2>Brea to Palomar CAD</h2>
+        <p>Married Lydia in Riverside (1975). Returned to precision drafting at <strong>Rucker Shaffer / NL</strong> in Brea (1976), then <strong>CONRAC</strong> in Westminster and Calc 1 &amp; 2 at Fullerton College.</p>
+        <p>Thirteen years in North County San Diego: <strong>Eaton Leonard</strong> (Carlsbad), SD County Assessor&rsquo;s Office, and <strong>Palomar College</strong>—Calc 3, Physics (1984), Land Surveying, and the 1992 leap into <strong>CAD/Architecture</strong> &amp; AutoCAD.</p>
+      </div>
+      <div class="folio"><span>The Draftsman</span><span>4</span></div>
+    </section>
+
+    <section class="panel upside-down">
+      <div>
+        <div class="kicker">Ch. 2 &ndash; Ch. 3</div>
+        <h2>Long Beach &amp; Hauling</h2>
+        <p><strong>1966&ndash;68:</strong> La Quinta HS, then <strong>Grandma Pearl&rsquo;s</strong> on Bermuda St. in Long Beach with <em>Machinery&rsquo;s Handbook</em> and Poly HS drafting. Mr. Chard opened <strong>LBCC</strong>; outscored LBCC/LACC peers to win <strong>Robertshaw Controls</strong>.</p>
+        <p><strong>Late &rsquo;60s&ndash;&rsquo;70s:</strong> Back to Colton. 4.5 yrs at <strong>Hal Kelly&rsquo;s Grain</strong> (bagger, Class A driver, dock supe), Alber&rsquo;s, Levitt&rsquo;s, Lockheed Propulsion, and finished HS diploma + trig &amp; Eng 101.</p>
+      </div>
+      <div class="folio"><span>The Draftsman</span><span>3</span></div>
+    </section>
+
+    <section class="panel upside-down">
+      <div>
+        <div class="kicker">Ch. 1 &bull; 1965</div>
+        <h2>Ten Schools Before Lennox</h2>
+        <p>Valley Lindo (El Monte) &rarr; Jefferson &rarr; 5th Ave &rarr; Jefferson (2nd) &rarr; Felton &rarr; Yukon &rarr; Rialto Jr. High &rarr; Cope &rarr; Hawthorne &rarr; Leuzinger High.</p>
+        <p>Freshman year at <strong>Lennox High (1965)</strong>: <em>&ldquo;I was upward.&rdquo;</em> Algebra fought me, but English, Science, and <strong>Drafting</strong> clicked. My science teacher pointed straight toward Aeronautical Engineering in Inglewood.</p>
+      </div>
+      <div class="folio"><span>The Draftsman</span><span>2</span></div>
+    </section>
+
+    <!-- BOTTOM ROW (UPRIGHT): Pages 6, 7, 8 (Back), 1 (Front Cover) -->
+    <section class="panel">
+      <div>
+        <div class="kicker">Ch. 7 &ndash; Ch. 8</div>
+        <h2>Over the Siskiyous</h2>
+        <p><strong>2007&ndash;2008:</strong> Rob Scherer Associates (Sparks), Portola, and <strong>Fife Fabrication</strong> in Redding (marked by the &lsquo;Tia&rsquo; wrist ink) before crossing Siskiyou Pass into Oregon.</p>
+        <p><strong>Portland Grid:</strong> <strong>Complete Fusion Welding</strong> for Abdias. Unit 113 at The Metropolitan (2015&ndash;16) and Multnomah County computer lab coordinator in Gresham. <strong>2021:</strong> Airport Way shuttle runs at Embassy Suites &amp; Holiday Inn Express.</p>
+      </div>
+      <div class="folio"><span>The Draftsman</span><span>6</span></div>
+    </section>
+
+    <section class="panel">
+      <div>
+        <div class="kicker">Ch. 9 &bull; 2022&ndash;2026</div>
+        <h2>WallyCAD &amp; Route 2</h2>
+        <p>Built <strong>WallyCAD</strong> (<code>wallycad.com</code>)—a browser-native CAD geometry engine with <code>.wally</code>, DXF, JSON, SVG, and PDF title-block exporters, QuickClick (QC), and SquareFont. Launched on Gumroad in <strong>March 2026</strong>.</p>
+        <p>Published <em>The Calculus of Pool</em>, <em>Charade</em>, and <em>Route 2</em> dispatches. Left Unit 113 in <strong>June 2026</strong> via bus/train/plane to Las Vegas (Oct 2026).</p>
+      </div>
+      <div class="folio"><span>The Draftsman</span><span>7</span></div>
+    </section>
+
+    <section class="panel">
+      <div>
+        <div class="kicker">Back Cover &bull; Colophon</div>
+        <h2>Keep Moving Upward</h2>
+        <p>Sixty-one years separate a freshman desk at Lennox High School (1965) from a laptop desk in Downtown Las Vegas (2026).</p>
+        <p>From sharp lead and a slide rule to AutoCAD, AutoLISP, and a single-file HTML engine—draw a straight line, check the geometry, and keep moving upward.</p>
+      </div>
+      <div class="folio"><span>wallycad.com/routetwo</span><span>8</span></div>
+    </section>
+
+    <section class="panel cover">
+      <div class="kicker">Route 2 Mini-Zine</div>
+      <h1>The Draftsman</h1>
+      <div class="sub">1965&ndash;2026<br>Ten Schools Before Lennox to WallyCAD</div>
+      <div class="byline">Barstow Bill Tonnesen<br>Las Vegas, NV &bull; Dec 2026</div>
+    </section>
+  </main>
+
+</body>
+</html>
