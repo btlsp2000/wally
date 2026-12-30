@@ -111,6 +111,27 @@
       margin-bottom: 1.15rem;
     }
 
+    .origin-note {
+      margin-top: 2rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--rule);
+    }
+
+    .origin-label {
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: clamp(0.72rem, 2.2vw, 0.78rem);
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.65rem;
+    }
+
+    .origin-note p {
+      font-size: clamp(1rem, 4.2vw, 1.08rem);
+      margin-bottom: 1rem;
+    }
+
     .dispatch-footer {
       margin-top: 1.75rem;
       padding-top: 0.9rem;
@@ -155,7 +176,8 @@
       }
 
       .dispatch-body p,
-      .ledger li {
+      .ledger li,
+      .origin-note p {
         font-size: 17px;
         line-height: 1.65;
       }
@@ -215,6 +237,16 @@
       <p>
         That is the ledger for 2026. Recorded plainly, set down on paper, and carried forward into the new year.
       </p>
+
+      <section class="origin-note">
+        <div class="origin-label">1988 &bull; Origin Note</div>
+        <p>
+          The pain was unrelenting and it was 13 years in, since 1975. It was 1988. We were in SD North County. I started writing Mom about it. Irene criticized me. Job problems, Lydia&rsquo;s abuse, Ed Hale,
+        </p>
+        <p>
+          <em>Family Times</em> was born. To assuage, to counter, to center, to fill, to sustain&hellip;
+        </p>
+      </section>
     </div>
 
     <footer class="dispatch-footer">
@@ -225,4 +257,4 @@
 
 </body>
 </html>
-```[cite: 2]
+```[cite: 2, 3]
