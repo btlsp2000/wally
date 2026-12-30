@@ -123,6 +123,38 @@
       justify-content: space-between;
     }
 
+    /* Back Cover QR Block */
+    .qr-block {
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 0.5pt dashed #888;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .qr-block img {
+      width: 0.85in;
+      height: 0.85in;
+      border: 0.5pt solid #111;
+      padding: 2px;
+      background: #fff;
+      flex-shrink: 0;
+    }
+
+    .qr-caption {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 6.8pt;
+      line-height: 1.3;
+      color: #222;
+    }
+
+    .qr-caption code {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 6.4pt;
+      word-break: break-all;
+    }
+
     /* Cover styling */
     .cover {
       text-align: center;
@@ -240,6 +272,14 @@
         <h2>Keep Moving Upward</h2>
         <p>Sixty-one years separate a freshman desk at Lennox High School (1965) from a laptop desk in Downtown Las Vegas (2026).</p>
         <p>From sharp lead and a slide rule to AutoCAD, AutoLISP, and a single-file HTML engine—draw a straight line, check the geometry, and keep moving upward.</p>
+        <div class="qr-block">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&ecc=H&data=https%3A%2F%2Fwallycad.com%2Froutetwo" alt="QR Code to full-text edition at wallycad.com/routetwo">
+          <div class="qr-caption">
+            <strong>Read the full-text edition:</strong><br>
+            Scan for the complete broadsheet at<br>
+            <code>wallycad.com/routetwo</code>
+          </div>
+        </div>
       </div>
       <div class="folio"><span>wallycad.com/routetwo</span><span>8</span></div>
     </section>
