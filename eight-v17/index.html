@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WallyCAD v1.0.17 — 8-Page Pocket Booklet (8.5×11)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #e6e2da;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: #111;
+      padding: 1rem;
+    }
+
+    .no-print {
+      width: 11in;
+      margin: 0 auto 0.6rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .print-btn {
+      padding: 0.45rem 0.9rem;
+      background: #111;
+      color: #fff;
+      border: 1px solid #111;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .print-btn.secondary {
+      background: #fff;
+      color: #111;
+    }
+
+    /* 11" x 8.5" Landscape Sheet = 4 cols x 2 rows (2.75" x 4.25" each) */
+    .sheet {
+      width: 11in;
+      height: 8.5in;
+      margin: 0 auto;
+      background: #fff;
+      display: grid;
+      grid-template-columns: repeat(4, 2.75in);
+      grid-template-rows: repeat(2, 4.25in);
+      position: relative;
+      box-shadow: 0 6px 24px rgba(0,0,0,0.12);
+    }
+
+    .panel {
+      width: 2.75in;
+      height: 4.25in;
+      padding: 0.22in 0.2in;
+      border: 0.5pt dashed #bbb;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      font-size: 7.2pt;
+      line-height: 1.32;
+    }
+
+    /* Rotate top row 180° for single-sheet zine imposition */
+    .upside-down {
+      transform: rotate(180deg);
+    }
+
+    .cut-line {
+      position: absolute;
+      top: 4.25in;
+      left: 2.75in;
+      width: 5.5in;
+      height: 0;
+      border-top: 2pt solid #c00;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .cut-label {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #fff;
+      color: #c00;
+      font-size: 6pt;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      padding: 0 4px;
+    }
+
+    /* Typography inside panels */
+    .kicker {
+      font-size: 5.6pt;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #444;
+      border-bottom: 1pt solid #111;
+      padding-bottom: 2px;
+      margin-bottom: 5px;
+    }
+
+    h2 {
+      font-size: 9.2pt;
+      line-height: 1.15;
+      margin-bottom: 5px;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    p {
+      margin-bottom: 4.5px;
+    }
+
+    ul {
+      padding-left: 11px;
+      margin-bottom: 4.5px;
+    }
+
+    li {
+      margin-bottom: 2.5px;
+    }
+
+    code {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 6.7pt;
+      background: #f2f2f2;
+      padding: 0 2px;
+      border-radius: 2px;
+    }
+
+    .box {
+      border: 1pt solid #111;
+      padding: 5px 6px;
+      margin: 5px 0;
+      background: #fafafa;
+    }
+
+    .folio {
+      font-size: 5.8pt;
+      color: #555;
+      border-top: 0.5pt solid #aaa;
+      padding-top: 2.5px;
+      display: flex;
+      justify-content: space-between;
+      font-family: "Courier New", Courier, monospace;
+    }
+
+    /* Cover styling */
+    .cover {
+      text-align: center;
+      justify-content: space-between;
+      border: 1.5pt solid #111;
+    }
+
+    .cover-main {
+      margin-top: 0.35in;
+    }
+
+    .cover h1 {
+      font-size: 19pt;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      margin: 6px 0 4px;
+      font-family: "Courier New", Courier, monospace;
+    }
+
+    .cover .sub {
+      font-family: Georgia, serif;
+      font-style: italic;
+      font-size: 8pt;
+      color: #333;
+      margin-bottom: 12px;
+    }
+
+    /* 2in x 1.33in print-friendly business card placeholder */
+    .biz-card {
+      width: 2in;
+      height: 1.33in;
+      margin: 0 auto 0.1in;
+      background: #fff;
+      border: 1pt solid #111;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 6px;
+      font-family: "Courier New", Courier, monospace;
+    }
+
+    .biz-card strong {
+      font-size: 8.5pt;
+      letter-spacing: 0.06em;
+    }
+
+    .biz-card span {
+      font-size: 6.2pt;
+      color: #333;
+      margin-top: 2px;
+    }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .no-print { display: none !important; }
+      .sheet { box-shadow: none; margin: 0; }
+      code, .box { background: #fff; }
+      @page { size: letter landscape; margin: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="no-print">
+    <span>Print at <strong>100% scale</strong>, US Letter Landscape, 0 margins. Cut the red line only (5.5" center slit).</span>
+    <div class="btn-group">
+      <button class="print-btn secondary" onclick="toggleGuides()">Toggle Cut Line</button>
+      <button class="print-btn" onclick="window.print()">Print v1.0.17 Booklet</button>
+    </div>
+  </div>
+
+  <main class="sheet">
+    <!-- CENTER CUT LINE (Col 2 to Col 3 only) -->
+    <div class="cut-line" id="cut-guide"><span class="cut-label">&#9986; CUT SLIT (5.5")</span></div>
+
+    <!-- TOP ROW (UPSIDE DOWN): Pages 5, 4, 3, 2 -->
+    <section class="panel upside-down">
+      <div>
+        <div class="kicker">WallyCAD v1.0.17 &bull; Exporting</div>
+        <h2>Print PDF &amp; DXF Layers</h2>
+        <p><strong>Clean White PDF Output:</strong> <code>WallyExporter.toPDF()</code> now auto-fits the viewport directly to the Title Block border and renders a crisp white background with black lines for instant plotting.</p>
+        <ul>
+          <li><strong>BORDER DXF Layer:</strong> Title block frame exports cleanly onto its own dedicated <code>BORDER</code> layer.</li>
+          <li><strong>Bidirectional Formats:</strong> Save and reload drawings via <code>.wally</code>, DXF, JSON, SVG, and PDF.</li>
+          <li><strong>SDJ Parser:</strong> Paste SDJ strings to flatten and auto-copy distances.</li>
+        </ul>
+      </div>
+      <div class="folio"><span>wallycad.com/manual</span><span>5</span></div>
+    </section>
+
+    <section class="panel upside-down">
+      <div>
+        <div class="kicker">WallyCAD v1.0.17 &bull; Sheets</div>
+        <h2>Title Block &amp; Auto-Fit</h2>
+        <p>Inside the <strong>TITLE BLOCK DATA</strong> panel, v1.0.17 streamlines sheet layout before you plot:</p>
+        <ul>
+          <li><strong>Orientation Toggle:</strong> Switch between <strong>Portrait</strong> and <strong>Landscape</strong> to swap ANSI or Arch width &amp; height automatically.</li>
+          <li><strong>Auto-Fit to Drawing:</strong> <code>plotTitleBlock()</code> reads <code>WallyMath.getExtents()</code> to size and center your selected sheet around existing geometry.</li>
+        </ul>
+        <div class="box">
+          <strong>TIP:</strong> Check your sheet orientation first, then run Auto-Fit before hitting Print PDF.
+        </div>
+      </div>
+      <div class="folio"><span>wallycad.com/v17</span><span>4</span></div>
+    </section>
+
+    <section class="panel upside-down">
+      <div>
+        <div class="kicker">WallyCAD v1.0.17 &bull; Modules</div>
+        <h2>Core Geometry Suite</h2>
+        <p>Browser-native utilities built in standalone HTML5, CSS &amp; JS—no heavy workstation required:</p>
+        <ul>
+          <li><strong>Drafting:</strong> Offset Engine, Trapezoid, Arc, Box, Deck, Stair &amp; Fence builders.</li>
+          <li><strong>Specialty:</strong> Master-Shaper, S2 Master Viewport, Ellipse Generator &amp; Universal Translation Matrix.</li>
+          <li><strong>Input &amp; Type:</strong> <strong>QuickClick (QC)</strong> 5&times;5 keyboard &amp; <strong>SquareFont</strong> grid typeface.</li>
+        </ul>
+      </div>
+      <div class="folio"><span>wallycad.com/learn</span><span>3</span></div>
+    </section>
+
+    <section class="panel upside-down">
+      <div>
+        <div class="kicker">WallyCAD v1.0.17 &bull; Overview</div>
+        <h2>Zero-Bloat CAD Engine</h2>
+        <p><strong>WallyCAD</strong> is a lightweight, single-file browser drafting engine crafted from decades of board drafting, AutoCAD, and AutoLISP experience.</p>
+        <ul>
+          <li>Runs directly in any modern web browser.</li>
+          <li>No subscriptions, cloud lock-in, or complex installs.</li>
+          <li>Open geometry pipelines for CAD, shop drawings, and print-ready sheets.</li>
+        </ul>
+        <div class="box">
+          <strong>HUB:</strong> <code>wallycad.com/new</code><br>
+          <strong>ROUTER:</strong> <code>wallycad.com/router</code>
+        </div>
+      </div>
+      <div class="folio"><span>btlsp2000.github.io</span><span>2</span></div>
+    </section>
+
+    <!-- BOTTOM ROW (UPRIGHT): Pages 6, 7, 8 (Back), 1 (Front Cover) -->
+    <section class="panel">
+      <div>
+        <div class="kicker">WallyCAD v1.0.17 &bull; Workflow</div>
+        <h2>Quick Start Checklist</h2>
+        <ol style="padding-left: 13px; margin-bottom: 5px;">
+          <li style="margin-bottom: 3px;">Open <code>wallycad.com/v17</code> in your browser.</li>
+          <li style="margin-bottom: 3px;">Draw or import geometry (<code>.wally</code>, DXF, JSON, or SDJ string).</li>
+          <li style="margin-bottom: 3px;">Open <strong>TITLE BLOCK DATA</strong>; set ANSI/Arch size &amp; Portrait/Landscape toggle.</li>
+          <li style="margin-bottom: 3px;">Run <strong>Auto-Fit to Drawing</strong> to center geometry.</li>
+          <li style="margin-bottom: 3px;">Export DXF (with <code>BORDER</code> layer) or click <strong>Print PDF</strong> for white-bg black-line output.</li>
+        </ol>
+      </div>
+      <div class="folio"><span>v1.0.17 Field Card</span><span>6</span></div>
+    </section>
+
+    <section class="panel">
+      <div>
+        <div class="kicker">WallyCAD v1.0.17 &bull; Resources</div>
+        <h2>Docs &amp; Directory</h2>
+        <p>Direct links across the WallyCAD ecosystem:</p>
+        <ul>
+          <li><strong>Manual:</strong> <code>wallycad.com/manual</code></li>
+          <li><strong>Textbook:</strong> <code>wallycad.com/textbook</code></li>
+          <li><strong>Learn:</strong> <code>wallycad.com/learn</code></li>
+          <li><strong>Repo Index:</strong> <code>wallycad.com/dir</code></li>
+          <li><strong>What&rsquo;s New:</strong> <code>wallycad.com/new</code></li>
+          <li><strong>Route 2 Archive:</strong> <code>wallycad.com/routetwo</code></li>
+        </ul>
+      </div>
+      <div class="folio"><span>Bill&rsquo;s Drafting</span><span>7</span></div>
+    </section>
+
+    <section class="panel">
+      <div>
+        <div class="kicker">Back Cover &bull; Folding Guide</div>
+        <h2>How to Fold This Zine</h2>
+        <ol style="padding-left: 13px; margin-bottom: 5px;">
+          <li style="margin-bottom: 2.5px;">Fold sheet in half lengthwise (hot dog), crease, and unfold.</li>
+          <li style="margin-bottom: 2.5px;">Fold in half widthwise (hamburger), then fold both outer edges back to the center crease.</li>
+          <li style="margin-bottom: 2.5px;">Unfold to full sheet. Cut <strong>only</strong> the red 5.5" center slit.</li>
+          <li style="margin-bottom: 2.5px;">Refold lengthwise, push ends together into a diamond, and flatten into pages 1&ndash;8.</li>
+        </ol>
+      </div>
+      <div class="folio"><span>&copy; 2026 WallyCAD</span><span>8</span></div>
+    </section>
+
+    <section class="panel cover">
+      <div class="kicker">Pocket Manual &bull; Release v1.0.17</div>
+      <div class="cover-main">
+        <h1>WallyCAD</h1>
+        <div class="sub">Browser-Native 2D Geometry Suite<br>Title Block &bull; BORDER DXF &bull; Print PDF</div>
+      </div>
+      <div class="biz-card">
+        <strong>WALLYCAD.COM</strong>
+        <span>Bill Leendert Tonnesen</span>
+        <span>info@wallycad.com</span>
+        <span>v1.0.17 &bull; Dec 2026</span>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function toggleGuides() {
+      const cut = document.getElementById('cut-guide');
+      cut.style.display = cut.style.display === 'none' ? 'block' : 'none';
+    }
+  </script>
+
+</body>
+</html>
