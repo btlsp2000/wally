@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Route 2 — Reusable 8-Page Mini-Zine Template (8.5×11)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #e6e2da;
+      font-family: Georgia, "Times New Roman", serif;
+      color: #111;
+      padding: 1rem;
+    }
+
+    .no-print {
+      width: 11in;
+      margin: 0 auto 0.6rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 0.82rem;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .print-btn {
+      padding: 0.45rem 0.9rem;
+      background: #111;
+      color: #fff;
+      border: 1px solid #111;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .print-btn.secondary {
+      background: #fff;
+      color: #111;
+    }
+
+    /* 11" x 8.5" Landscape Sheet = 4 cols x 2 rows (2.75" x 4.25" each) */
+    .sheet {
+      width: 11in;
+      height: 8.5in;
+      margin: 0 auto;
+      background: #fff;
+      display: grid;
+      grid-template-columns: repeat(4, 2.75in);
+      grid-template-rows: repeat(2, 4.25in);
+      position: relative;
+      box-shadow: 0 6px 24px rgba(0,0,0,0.12);
+    }
+
+    .panel {
+      width: 2.75in;
+      height: 4.25in;
+      padding: 0.24in 0.22in;
+      border: 0.5pt dashed #bbb;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      font-size: 8pt;
+      line-height: 1.35;
+    }
+
+    /* Rotate top row 180° for single-sheet zine imposition */
+    .upside-down {
+      transform: rotate(180deg);
+    }
+
+    .cut-line {
+      position: absolute;
+      top: 4.25in;
+      left: 2.75in;
+      width: 5.5in;
+      height: 0;
+      border-top: 2pt solid #c00;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .cut-label {
+      position: absolute;
+      top: -11px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #fff;
+      color: #c00;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 6.5pt;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      padding: 0 4px;
+    }
+
+    /* Editable zones */
+    [contenteditable="true"] {
+      outline: none;
+    }
+
+    [contenteditable="true"]:focus {
+      background: #fffef0;
+    }
+
+    /* Typography inside panels */
+    .kicker {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 6pt;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #555;
+      border-bottom: 1pt solid #111;
+      padding-bottom: 2px;
+      margin-bottom: 6px;
+    }
+
+    h2 {
+      font-size: 10.5pt;
+      line-height: 1.15;
+      margin-bottom: 6px;
+    }
+
+    .body-area {
+      flex: 1;
+      min-height: 2.2in;
+    }
+
+    .body-area p {
+      margin-bottom: 6px;
+      color: #222;
+    }
+
+    .folio {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 6pt;
+      color: #666;
+      border-top: 0.5pt solid #aaa;
+      padding-top: 3px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Cover styling */
+    .cover {
+      text-align: center;
+      justify-content: center;
+      border: 1.5pt solid #111;
+    }
+
+    .cover h1 {
+      font-size: 18pt;
+      line-height: 1.08;
+      margin: 10px 0 8px;
+    }
+
+    .cover .sub {
+      font-style: italic;
+      font-size: 8.5pt;
+      color: #444;
+      margin-bottom: 14px;
+    }
+
+    .cover .byline {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 6.5pt;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border-top: 1pt solid #111;
+      border-bottom: 1pt solid #111;
+      padding: 5px 0;
+    }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .no-print { display: none !important; }
+      .sheet { box-shadow: none; margin: 0; }
+      [contenteditable="true"]:focus { background: transparent; }
+      @page { size: letter landscape; margin: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="no-print">
+    <span>Click any panel to edit text directly. Print at <strong>100% scale</strong>, US Letter Landscape, 0 margins.</span>
+    <div class="btn-group">
+      <button class="print-btn secondary" onclick="toggleGuides()">Toggle Cut Line</button>
+      <button class="print-btn" onclick="window.print()">Print 8-Page Zine</button>
+    </div>
+  </div>
+
+  <main class="sheet">
+    <!-- CENTER CUT LINE (Col 2 to Col 3 only) -->
+    <div class="cut-line" id="cut-guide"><span class="cut-label">&#9986; CUT SLIT (5.5")</span></div>
+
+    <!-- TOP ROW (UPSIDE DOWN): Pages 5, 4, 3, 2 -->
+    <section class="panel upside-down">
+      <div>
+        <div class="kicker" contenteditable="true">Section / Date</div>
+        <h2 contenteditable="true">Page 5 Heading</h2>
+        <div class="body-area" contenteditable="true">
+          <p>Click here to type or paste content for Page 5.</p>
+        </div>
+      </div>
+      <div class="folio"><span contenteditable="true">Route 2</span><span>5</span></div>
+    </section>
+
+    <section class="panel upside-down">
+      <div>
+        <div class="kicker" contenteditable="true">Section / Date</div>
+        <h2 contenteditable="true">Page 4 Heading</h2>
+        <div class="body-area" contenteditable="true">
+          <p>Click here to type or paste content for Page 4.</p>
+        </div>
+      </div>
+      <div class="folio"><span contenteditable="true">Route 2</span><span>4</span></div>
+    </section>
+
+    <section class="panel upside-down">
+      <div>
+        <div class="kicker" contenteditable="true">Section / Date</div>
+        <h2 contenteditable="true">Page 3 Heading</h2>
+        <div class="body-area" contenteditable="true">
+          <p>Click here to type or paste content for Page 3.</p>
+        </div>
+      </div>
+      <div class="folio"><span contenteditable="true">Route 2</span><span>3</span></div>
+    </section>
+
+    <section class="panel upside-down">
+      <div>
+        <div class="kicker" contenteditable="true">Section / Date</div>
+        <h2 contenteditable="true">Page 2 Heading</h2>
+        <div class="body-area" contenteditable="true">
+          <p>Click here to type or paste content for Page 2.</p>
+        </div>
+      </div>
+      <div class="folio"><span contenteditable="true">Route 2</span><span>2</span></div>
+    </section>
+
+    <!-- BOTTOM ROW (UPRIGHT): Pages 6, 7, 8 (Back), 1 (Front Cover) -->
+    <section class="panel">
+      <div>
+        <div class="kicker" contenteditable="true">Section / Date</div>
+        <h2 contenteditable="true">Page 6 Heading</h2>
+        <div class="body-area" contenteditable="true">
+          <p>Click here to type or paste content for Page 6.</p>
+        </div>
+      </div>
+      <div class="folio"><span contenteditable="true">Route 2</span><span>6</span></div>
+    </section>
+
+    <section class="panel">
+      <div>
+        <div class="kicker" contenteditable="true">Section / Date</div>
+        <h2 contenteditable="true">Page 7 Heading</h2>
+        <div class="body-area" contenteditable="true">
+          <p>Click here to type or paste content for Page 7.</p>
+        </div>
+      </div>
+      <div class="folio"><span contenteditable="true">Route 2</span><span>7</span></div>
+    </section>
+
+    <section class="panel">
+      <div>
+        <div class="kicker" contenteditable="true">Back Cover &bull; Colophon</div>
+        <h2 contenteditable="true">Notes / Contact</h2>
+        <div class="body-area" contenteditable="true">
+          <p>Click here to add closing notes, route links, or colophon details for Page 8.</p>
+        </div>
+      </div>
+      <div class="folio"><span contenteditable="true">wallycad.com/routetwo</span><span>8</span></div>
+    </section>
+
+    <section class="panel cover">
+      <div class="kicker" contenteditable="true">Route 2 Mini-Zine</div>
+      <h1 contenteditable="true">Issue Title</h1>
+      <div class="sub" contenteditable="true">Subtitle or Corridor<br>Edition / Date</div>
+      <div class="byline" contenteditable="true">Barstow Bill Tonnesen<br>Las Vegas, NV</div>
+    </section>
+  </main>
+
+  <script>
+    function toggleGuides() {
+      const cut = document.getElementById('cut-guide');
+      cut.style.display = cut.style.display === 'none' ? 'block' : 'none';
+    }
+  </script>
+
+</body>
+</html>
