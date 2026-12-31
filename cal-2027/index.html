@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 Wall Calendar — Bed 219</title>
+  <style>
+    :root {
+      --bg: #efede8;
+      --paper: #ffffff;
+      --ink: #1a1a1a;
+      --muted: #666666;
+      --faint: #aaaaaa;
+      --rule: #c8c5bc;
+      --accent: #2f4f4f;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    .toolbar {
+      max-width: 8.5in;
+      margin: 0 auto 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 14px;
+    }
+
+    .toolbar button {
+      background: var(--ink);
+      color: #fff;
+      border: none;
+      padding: 8px 16px;
+      cursor: pointer;
+      font-size: 13px;
+      letter-spacing: 0.03em;
+    }
+
+    /* US Letter Portrait: 8.5" x 11" split into two 8.5" x 5.5" panels */
+    .page {
+      width: 8.5in;
+      height: 11in;
+      margin: 0 auto 24px;
+      background: var(--paper);
+      display: grid;
+      grid-template-rows: 5.5in 5.5in;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
+      page-break-after: always;
+      break-after: page;
+      overflow: hidden;
+    }
+
+    /* Top Panel: 8.5" x 5.5" Photo */
+    .photo-panel {
+      width: 8.5in;
+      height: 5.5in;
+      padding: 0.3in 0.35in 0.25in;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-bottom: 1px dashed var(--rule);
+      position: relative;
+      background: #fafafa;
+    }
+
+    .photo-panel img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      border: 1px solid #dedcd6;
+    }
+
+    /* Bottom Panel: 8.5" x 5.5" Calendar Grid + Bed 219 Column */
+    .bottom-panel {
+      width: 8.5in;
+      height: 5.5in;
+      padding: 0.28in 0.35in 0.3in;
+      display: grid;
+      grid-template-columns: 4.55in 1fr;
+      gap: 0.25in;
+      overflow: hidden;
+    }
+
+    /* Left: Calendar Grid */
+    .cal-col {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .cal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 4px;
+      margin-bottom: 6px;
+    }
+
+    .cal-month {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin: 0;
+    }
+
+    .cal-year {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .cal-grid {
+      width: 100%;
+      flex: 1;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    .cal-grid th {
+      font-size: 8.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      padding: 3px 0;
+      border-bottom: 1px solid var(--ink);
+      text-align: center;
+    }
+
+    .cal-grid td {
+      border: 1px solid var(--rule);
+      vertical-align: top;
+      padding: 4px 5px;
+      font-size: 11px;
+      font-weight: 600;
+      height: 0.72in;
+    }
+
+    .cal-grid td.other-month {
+      color: var(--faint);
+      font-weight: 400;
+      background: #faf9f6;
+    }
+
+    /* Right: Bed 219 Serialized Dispatch */
+    .story-col {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      border-left: 1px solid var(--rule);
+      padding-left: 0.18in;
+      overflow: hidden;
+    }
+
+    .story-header {
+      border-bottom: 1px solid var(--ink);
+      padding-bottom: 3px;
+      margin-bottom: 6px;
+    }
+
+    .story-kicker {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .story-title {
+      font-size: 11px;
+      font-weight: 700;
+      margin: 1px 0 0;
+      line-height: 1.2;
+    }
+
+    .story-body {
+      font-size: 7.4pt;
+      line-height: 1.32;
+      color: #222;
+      flex: 1;
+      overflow: hidden;
+      text-align: left;
+    }
+
+    .story-body p {
+      margin: 0 0 5px;
+    }
+
+    .story-footer {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 7.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      border-top: 1px solid var(--rule);
+      padding-top: 4px;
+      margin-top: 4px;
+      text-align: right;
+    }
+
+    @page {
+      size: 8.5in 11in portrait;
+      margin: 0;
+    }
+
+    @media print {
+      body {
+        padding: 0;
+        background: #fff;
+      }
+      .toolbar {
+        display: none;
+      }
+      .page {
+        margin: 0;
+        box-shadow: none;
+      }
+      .photo-panel {
+        background: #fff;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="toolbar">
+    <div><strong>2027 Wall Calendar — Bed 219</strong> (12 Months · 8.5" × 11" Portrait)</div>
+    <button onclick="window.print()">Print Calendar</button>
+  </div>
+
+  <div id="calendar-root"></div>
+
+  <script>
+    const BASE_URL = "https://raw.githubusercontent.com/btlsp2000/wally/main/";
+
+    const MONTHS = [
+      {
+        monthIndex: 0,
+        name: "January",
+        img: BASE_URL + "cal1.jpg",
+        kicker: "BED 219 · Part 1 of 12",
+        title: "Ch. 1 — Bed 219 & El Monte",
+        footer: "Continued next month →",
+        text: [
+          "In a room nine feet wide by sixteen feet long, a single bed makes architectural sense. Tucked into the far corner opposite the entry and the bath, it leaves clear swing for the doors, room for a desk and a narrow chair, and an unobstructed lane down the center where one man can pace, think, or lay out a drawing without stepping over another person's shoes.",
+          "There is no wasted footage and no negotiation over space. Yet whenever Bill looked at the clean, self-contained geometry of Bed 219, the sightline ran straight backward across more than half a century, like a structural extension line drawn on vellum, terminating at an institutional cot in 1972.",
+          "Long before he ever measured a room for one, Bill had once entered a contest to be two. It happened in the first grade in El Monte, when the rules of the world were small enough to fit inside a classroom. Vivian was the prize, and two classmates—Mike and Daniel—stood in his path. Each brought a gift. Bill stepped forward with a pair of ceramic lovebirds from his mother, perched side by side on a single base. Taken by the lovebirds, Vivian chose Bill cleanly, with nothing held back.",
+          "Sixteen years later, the rules had vanished, and nothing was clean."
+        ]
+      },
+      {
+        monthIndex: 1,
+        name: "February",
+        img: BASE_URL + "cal2.jpg",
+        kicker: "BED 219 · Part 2 of 12",
+        title: "Ch. 1 — Camarillo & The Jacksons'",
+        footer: "Continued next month →",
+        text: [
+          "Six months before he ever sat in a living room in Riverside, Camarillo State Hospital discharged Bill after eight days. Late one night in San Bernardino, agitated and unable to speak, he steered his Volkswagen into the parking lot of San Bernardino Community Hospital and crossed to the emergency room door on sheer momentum. Under the fluorescent glare, his throat stayed sealed. By morning, orderlies transferred him west to Camarillo.",
+          "Inside, time narrowed to medication calls, polished linoleum, and a single institutional bed. Released eight days later with a prescription bottle heavier than a toolbox, he weaned himself off one rough night at a time until his hands steadied enough to return to the graveyard shift at the mill.",
+          "Six months later, his brother Mike brought him to an evening gathering at the Jacksons' house in Riverside. To Lydia, a dedicated Pioneer, none of Camarillo showed. She saw a tall fellow Witness who carried the room with dry, effortless timing at Bible games. Yet afterward, Bill drew back into his own quiet orbit.",
+          "He stayed away until the day he finally visited the Highgrove Kingdom Hall—walking through the front doors with Mom at his side, where the question planted in Bed 219 was already waiting for its answer."
+        ]
+      },
+      {
+        monthIndex: 2,
+        name: "March",
+        img: BASE_URL + "cal3.jpg",
+        kicker: "BED 219 · Part 3 of 12",
+        title: "Ch. 2 — Two Shifts",
+        footer: "Continued next month →",
+        text: [
+          "Inside the Highgrove Kingdom Hall, the room had the plain symmetry of a drafting exercise—straight rows aimed at a wooden podium. Halfway up on the right, Lydia looked over her shoulder and shifted along the row, clearing space with a glance that assumed they stood on the exact same ground.",
+          "Over the next six months, Bill lived across two sharply divided shifts. Five nights a week he clocked into the graveyard shift at Hal Kelly's grain mill, bucking hundred-pound feed sacks under yellow loading-dock lamps. Nobody asked where a man had spent eight days in 1972. By afternoon, washed and shaved, he drove into Riverside to meet Lydia, who worked as a florist and carried the cool scent of damp stems and cut carnations.",
+          "A draftsman learns any system by studying its conventions until he can reproduce them cleanly on paper. Around Lydia, Bill was attentive and fluent in the language she loved. What she could not see was that he was building from an entirely different set of prints. Marriage, as he measured it in 1975, looked like a load-bearing wall against drift and isolation—so he kept the sealed door of 1972 bolted from the inside."
+        ]
+      },
+      {
+        monthIndex: 3,
+        name: "April",
+        img: BASE_URL + "cal4.jpg",
+        kicker: "BED 219 · Part 4 of 12",
+        title: "Ch. 2 — Highgrove, July 1975",
+        footer: "Continued next month →",
+        text: [
+          "By early summer, the engagement was set, and Lydia stepped back from the flower shop counter to prepare for the wedding. On Saturday, July 19, 1975, midsummer heat sat heavy over the citrus groves around Highgrove. Every row inside the Kingdom Hall was filled, unadorned save for crisp white and green sprays Lydia had chosen.",
+          "Bill stood at the front beside his younger brother David as best man, with Mike and Gloria at their sides. When Lydia came down the aisle, there was no hesitation in her step. The overseer spoke of a threefold cord not quickly torn apart and a house built on solid rock. Bill answered the vows in a clear, level voice that gave away nothing of the admitting desk thirty miles away.",
+          "They spent their honeymoon in San Diego, walking along the harbor where the marine breeze swept away the inland dust. Yet even as they mapped out the life they would build, two unseen blueprints rode side by side in the same car—hers drawn in the certainty of shared faith, and his drafted in quiet hope that four walls and a vow would keep the dark outside."
+        ]
+      },
+      {
+        monthIndex: 4,
+        name: "May",
+        img: BASE_URL + "cal5.jpg",
+        kicker: "BED 219 · Part 5 of 12",
+        title: "Ch. 3 — Flower Street",
+        footer: "Continued next month →",
+        text: [
+          "After the honeymoon came a duplex on Lemon Street in Riverside, then a decisive step back toward the trade. In 1976, Bill traded feed sacks for a parallel bar at Rucker Shaffer in Brea under seasoned draftsman Beanie Orund. They moved west into Orange County and settled into a house on Flower Street. Over the drafting board, the static that had locked his throat in San Bernardino had no purchase: vellum obeyed unarguable laws.",
+          "A year later, the dimensions of Flower Street changed permanently. Wesley arrived in 1977, Malcolm in 1978, and Justin in 1981—three boys in four years, turning the quiet floor plan into a gauntlet of cribs, trucks, and bicycles. In 1979, Bill moved over to CONRAC in Westminster for a five-year run at the board.",
+          "Lydia met the motion with fierce devotion, keeping the house spotless and weekly meeting rhythms unbroken. Bill carried his end with quiet endurance—working full days, roughhousing on the rug with the boys, and bending late at night over his table under a swing-arm lamp, where the craft itself was his anchor."
+        ]
+      },
+      {
+        monthIndex: 5,
+        name: "June",
+        img: BASE_URL + "cal6.jpg",
+        kicker: "BED 219 · Part 6 of 12",
+        title: "Ch. 3 — North County",
+        footer: "Continued next month →",
+        text: [
+          "By 1984, three growing boys had stretched the walls of Flower Street to their limit. After eight years in Orange County, every closet was full and every bedroom doubled up. When an opening came through at Eaton Leonard in Carlsbad for a designer drafter, Bill saw both a step forward in his trade and breathing room for the family.",
+          "They packed up the furniture, loaded Wesley, Malcolm, and Justin into the car, and pointed south toward San Diego North County—returning to the same coastal air where Bill and Lydia had walked along the harbor nine summers earlier.",
+          "On paper, the move looked like pure expansion: a bigger career step, a growing family of five, and a fresh set of coordinates near the ocean. Only Bill knew how carefully he was still shoring up the interior walls, hoping that if he kept building forward fast enough, the hairline cracks from 1972 would never have a reason to widen."
+        ]
+      },
+      {
+        monthIndex: 6,
+        name: "July",
+        img: BASE_URL + "cal7.jpg",
+        kicker: "BED 219 · Part 7 of 12",
+        title: "Ch. 4 — The Layoff & Palomar",
+        footer: "Continued next month →",
+        text: [
+          "For thirteen years—from 1984 until November 1997—San Diego North County was the longest continuous coordinate of Bill's adult life. Settling into an upstairs apartment on Escondido Avenue in Vista, he commuted to Eaton Leonard in Carlsbad. Fifteen months later, a market downturn dropped the floor out in a single afternoon, leaving him with a summary layoff notice and three young sons at home.",
+          "He refused to drift. Driving north to Utility Trailers on the morning of January 28, 1986—the day the shuttle Challenger broke apart on office lobby screens—he kept pushing until he secured a tax-map drafting post at the San Diego County Assessor's Office, inking legal boundary lines to the hundredth of a foot, supplemented by shop detailing and side plans.",
+          "At night, he drove into San Marcos for classes at Palomar College: Calculus 3, three semesters of Land Surveying, and—in 1992—Jon Mehnert's CAD Architecture class, where the physical drafting board gave way to pure programmatic geometry."
+        ]
+      },
+      {
+        monthIndex: 7,
+        name: "August",
+        img: BASE_URL + "cal8.png",
+        kicker: "BED 219 · Part 8 of 12",
+        title: "Ch. 4 — Plane to Plane",
+        footer: "Continued next month →",
+        text: [
+          "On the first night of CAD Architecture, a student asked Jon Mehnert whether AutoCAD could extend one 3DFACE plane cleanly to another. Jon knew of no command that did it. Bill went straight to work—pulling DXF group codes 10, 11, 12, and 13 from first principles, computing normal vectors with cross products in AutoLISP, finding the exact line of intersection, and rewriting the corner coordinates on the spot.",
+          "One routine became more than a hundred and fifty custom scripts written late at night. At the keyboard, nothing depended on belief or keeping up appearances. A plane intersected another plane along a single, provable line in space.",
+          "Inside the house, that same insistence on first principles left nowhere for the old compromise to hide. By November 1997, the boys were grown or nearly grown, and the scaffolding had nothing left to hold up. At an RV park in Escondido, Bill packed what belonged to one man and pulled north toward Cajon Pass—back to measuring space for one."
+        ]
+      },
+      {
+        monthIndex: 8,
+        name: "September",
+        img: BASE_URL + "8.png",
+        kicker: "BED 219 · Part 9 of 12",
+        title: "Ch. 5 — Mojave to Fallon",
+        footer: "Continued next month →",
+        text: [
+          "Climbing Cajon Pass in late 1997 felt like crossing a state line. Bill lived spare in Victorville, spending quiet hours at the Hesperia library refining AutoLISP routines. In 1998, Highway 395 pulled him north to Mammoth Lakes and Triad Holmes Associates, working mountain topography and snow-load framing at eight thousand feet.",
+          "In 1999, he dropped east into Carson City, Nevada—taking labor work at Western Engineering and Surveying before a six-month CAD run at Southwest Gas. There he met Lorraine, who brought easy warmth to quiet evenings and drove with him sixty miles east along Highway 50 toward an interview at SMI-Joist in Fallon.",
+          "Setting up his RV at Silver Sage RV Park, Bill stepped into a winning streak under Steve and Tony Ray—laying out steel joists in CAD and training staff in Bend, Oregon. Even after Lorraine left and a 2001 layoff closed the first stint, the traverse swung back to Fallon again and again over eight years."
+        ]
+      },
+      {
+        monthIndex: 9,
+        name: "October",
+        img: BASE_URL + "9.jpg",
+        kicker: "BED 219 · Part 10 of 12",
+        title: "Ch. 5 — The Pendulum & Portland",
+        footer: "Continued next month →",
+        text: [
+          "Between Fallon runs, the pendulum swung south through Adelanto and Colton—staying at Mom's house on B Street while dating Ruthann in Apple Valley—and later to Rob Scherer Associates in Sparks, where a curved aluminum stair ended in a sudden shop blowup. Back on B Street coding the stair in Mom's room, a seventy-two-hour lockdown led reluctantly to Social Security Disability, unhooking survival from any plant floor.",
+          "By 2014, the road reached Las Vegas—pool rooms, a Greyhound run to Salt Lake City to close a compromised KeyBank account, and then a favorite upstairs studio at the Aztec Hotel and Casino off Sahara. In late 2017 he traded it for a senior apartment in Hayfork, realized the rural isolation was an error in calculation, and left within months.",
+          "North through Redding and across Siskiyou Pass, Portland became his anchor: Room 113 at The Metropolitan on NW Everett, structural drafting at Complete Fusion Welding, airport shuttles, county computer labs, libraries, and TriMet buses—until civic decay crept close enough to pack out in June 2026."
+        ]
+      },
+      {
+        monthIndex: 10,
+        name: "November",
+        img: BASE_URL + "11.png",
+        kicker: "BED 219 · Part 11 of 12",
+        title: "Ch. 5 — Klamath Falls & Barstow",
+        footer: "Continued next month →",
+        text: [
+          "Boarding the Coast Starlight south to Klamath Falls in June 2026, Bill treated the Basin like a remote field station: nights in his modified 1/4-Dome tent and 15-degree NEMO bag, mornings at Snap Fitness and A Leap of Taste, and long writing and coding blocks at the Klamath Falls Library. He proved he no longer needed four walls to hold his center of gravity.",
+          "On August 9, 2026, he rode west to Medford and flew Allegiant Flight 59 south toward Las Vegas, linking back through Barstow—the central Mojave switchyard of rail yards, libraries, Route 66 motels, and senior center tables that gave him the pen name Barstow Bill.",
+          "Across those miles, oak drafting tables gave way to a compact laptop, custom zero-dependency web utilities, and notebooks carried in a pack without an automobile. By autumn 2026, the road turned toward Downtown Las Vegas and the second-floor footprint of Room 219."
+        ]
+      },
+      {
+        monthIndex: 11,
+        name: "December",
+        img: BASE_URL + "12.jpg",
+        kicker: "BED 219 · Part 12 of 12",
+        title: "Ch. 6 — Closure",
+        footer: "End of Series",
+        text: [
+          "At Carson View Suites in October 2026, Room 219 sat at the top of the exterior stairs, first door on the right. Bill paid Bernice, stepped inside, and immediately pulled out his tape measure—checking the perimeter wall to wall (9' × 16', 108\" × 192\"), door swings, and offsets, then drafting ROOM 219 CARSON SUITES LV directly into WallyCAD.",
+          "On a quiet Sunday afternoon with light across the desk, the geometry of fifty-four years finally closed. In surveying, every traverse is judged by closure—whether the final coordinate ties back to its origin within tolerance.",
+          "For half a century, the cot at Camarillo had felt like an open error. Yet crossing from El Monte to Highgrove, North County to Fallon, Sparks, Salt Lake, Barstow, Portland, Klamath Falls, and back to Downtown Las Vegas had not led to a dead end. Both doors swung free, the center lane stayed open, and one bed held the exact footprint one man needed. Bed 219, the Camarillo extension. Suitable to be single."
+        ]
+      }
+    ];
+
+    const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    const root = document.getElementById("calendar-root");
+
+    MONTHS.forEach((m) => {
+      const year = 2027;
+      const firstDay = new Date(year, m.monthIndex, 1).getDay();
+      const daysInMonth = new Date(year, m.monthIndex + 1, 0).getDate();
+      const daysInPrev = new Date(year, m.monthIndex, 0).getDate();
+
+      let rowsHtml = "";
+      let dayNum = 1;
+      let nextMonthDay = 1;
+
+      // Always render 6 rows if needed, or 5 rows when it fits cleanly
+      const totalCells = firstDay + daysInMonth;
+      const numRows = totalCells > 35 ? 6 : 5;
+
+      for (let r = 0; r < numRows; r++) {
+        rowsHtml += "<tr>";
+        for (let c = 0; c < 7; c++) {
+          const cellIndex = r * 7 + c;
+          if (cellIndex < firstDay) {
+            const d = daysInPrev - firstDay + cellIndex + 1;
+            rowsHtml += `<td class="other-month">${d}</td>`;
+          } else if (dayNum <= daysInMonth) {
+            rowsHtml += `<td>${dayNum}</td>`;
+            dayNum++;
+          } else {
+            rowsHtml += `<td class="other-month">${nextMonthDay}</td>`;
+            nextMonthDay++;
+          }
+        }
+        rowsHtml += "</tr>";
+      }
+
+      const paragraphsHtml = m.text.map((p) => `<p>${p}</p>`).join("");
+
+      const page = document.createElement("section");
+      page.className = "page";
+      page.innerHTML = `
+        <div class="photo-panel">
+          <img src="${m.img}" alt="${m.name} 2027 photo" />
+        </div>
+        <div class="bottom-panel">
+          <div class="cal-col">
+            <div class="cal-header">
+              <h2 class="cal-month">${m.name}</h2>
+              <span class="cal-year">2027</span>
+            </div>
+            <table class="cal-grid">
+              <thead>
+                <tr>${DAY_NAMES.map((d) => `<th>${d}</th>`).join("")}</tr>
+              </thead>
+              <tbody>
+                ${rowsHtml}
+              </tbody>
+            </table>
+          </div>
+          <div class="story-col">
+            <div class="story-header">
+              <div class="story-kicker">${m.kicker}</div>
+              <div class="story-title">${m.title}</div>
+            </div>
+            <div class="story-body">
+              ${paragraphsHtml}
+            </div>
+            <div class="story-footer">${m.footer}</div>
+          </div>
+        </div>
+      `;
+      root.appendChild(page);
+    });
+  </script>
+</body>
+</html>
