@@ -61,25 +61,48 @@
       overflow: hidden;
     }
 
-    /* Top Panel: 8.5" x 5.5" Photo */
+    /* Top Panel: 8.5" x 5.5" Photo + Caption */
     .photo-panel {
       width: 8.5in;
       height: 5.5in;
-      padding: 0.3in 0.35in 0.25in;
+      padding: 0.28in 0.35in 0.18in;
       display: flex;
-      align-items: center;
-      justify-content: center;
+      flex-direction: column;
       border-bottom: 1px dashed var(--rule);
       position: relative;
       background: #fafafa;
+      overflow: hidden;
     }
 
-    .photo-panel img {
+    .photo-frame {
+      flex: 1;
+      min-height: 0;
+      border: 1px solid #dedcd6;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .photo-frame img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
-      border: 1px solid #dedcd6;
+    }
+
+    .photo-caption {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 9pt;
+      color: var(--muted);
+      margin-top: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      letter-spacing: 0.01em;
+    }
+
+    .photo-caption strong {
+      color: var(--ink);
+      font-weight: 600;
     }
 
     /* Bottom Panel: 8.5" x 5.5" Calendar Grid + Bed 219 Column */
@@ -256,6 +279,7 @@
         monthIndex: 0,
         name: "January",
         img: BASE_URL + "cal1.jpg",
+        caption: "Mary's cabin gets a drawing",
         kicker: "BED 219 · Part 1 of 12",
         title: "Ch. 1 — Bed 219 & El Monte",
         footer: "Continued next month →",
@@ -270,6 +294,7 @@
         monthIndex: 1,
         name: "February",
         img: BASE_URL + "cal2.jpg",
+        caption: "Desert Valley patient recovery",
         kicker: "BED 219 · Part 2 of 12",
         title: "Ch. 1 — Camarillo & The Jacksons'",
         footer: "Continued next month →",
@@ -284,6 +309,7 @@
         monthIndex: 2,
         name: "March",
         img: BASE_URL + "cal3.jpg",
+        caption: "The Red Line MAX crosses the Willamette",
         kicker: "BED 219 · Part 3 of 12",
         title: "Ch. 2 — Two Shifts",
         footer: "Continued next month →",
@@ -297,6 +323,7 @@
         monthIndex: 3,
         name: "April",
         img: BASE_URL + "cal4.jpg",
+        caption: "Sacred Heart pond park peace",
         kicker: "BED 219 · Part 4 of 12",
         title: "Ch. 2 — Highgrove, July 1975",
         footer: "Continued next month →",
@@ -310,6 +337,7 @@
         monthIndex: 4,
         name: "May",
         img: BASE_URL + "cal5.jpg",
+        caption: "Room 113 Metropolitan tech center",
         kicker: "BED 219 · Part 5 of 12",
         title: "Ch. 3 — Flower Street",
         footer: "Continued next month →",
@@ -323,6 +351,7 @@
         monthIndex: 5,
         name: "June",
         img: BASE_URL + "cal6.jpg",
+        caption: "Foggy Eugene bridge from Autzen stadium to downtown",
         kicker: "BED 219 · Part 6 of 12",
         title: "Ch. 3 — North County",
         footer: "Continued next month →",
@@ -336,6 +365,7 @@
         monthIndex: 6,
         name: "July",
         img: BASE_URL + "cal7.jpg",
+        caption: "PtP extends a 3DFACE",
         kicker: "BED 219 · Part 7 of 12",
         title: "Ch. 4 — The Layoff & Palomar",
         footer: "Continued next month →",
@@ -349,6 +379,7 @@
         monthIndex: 7,
         name: "August",
         img: BASE_URL + "cal8.png",
+        caption: "WallyCAD polar array",
         kicker: "BED 219 · Part 8 of 12",
         title: "Ch. 4 — Plane to Plane",
         footer: "Continued next month →",
@@ -362,6 +393,7 @@
         monthIndex: 8,
         name: "September",
         img: BASE_URL + "cal8.jpg",
+        caption: "Klamath Falls tracks disappear northward",
         kicker: "BED 219 · Part 9 of 12",
         title: "Ch. 5 — Mojave to Fallon",
         footer: "Continued next month →",
@@ -375,6 +407,7 @@
         monthIndex: 9,
         name: "October",
         img: BASE_URL + "cal9.jpg",
+        caption: "The Metro on Everett PDX NW",
         kicker: "BED 219 · Part 10 of 12",
         title: "Ch. 5 — The Pendulum & Portland",
         footer: "Continued next month →",
@@ -388,6 +421,7 @@
         monthIndex: 10,
         name: "November",
         img: BASE_URL + "bike11.jpg",
+        caption: "Bill bikes the canal, Klamath Falls",
         kicker: "BED 219 · Part 11 of 12",
         title: "Ch. 5 — Klamath Falls & Barstow",
         footer: "Continued next month →",
@@ -401,6 +435,7 @@
         monthIndex: 11,
         name: "December",
         img: BASE_URL + "cal12.jpg",
+        caption: "Room 219 in October",
         kicker: "BED 219 · Part 12 of 12",
         title: "Ch. 6 — Closure",
         footer: "End of Series",
@@ -452,7 +487,13 @@
       page.className = "page";
       page.innerHTML = `
         <div class="photo-panel">
-          <img src="${m.img}" alt="${m.name} 2027 photo" />
+          <div class="photo-frame">
+            <img src="${m.img}" alt="${m.caption}" />
+          </div>
+          <div class="photo-caption">
+            <strong>${m.caption}</strong>
+            <span>${m.name} 2027</span>
+          </div>
         </div>
         <div class="bottom-panel">
           <div class="cal-col">
