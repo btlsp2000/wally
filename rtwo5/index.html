@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Route 2 — Dispatches by Barstow Bill</title>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --paper: #fffdf9;
+      --ink: #1e1e1c;
+      --muted: #5c5b55;
+      --accent: #8b3a2b;
+      --border: #d8d3c8;
+      --badge-pub: #2d5a3c;
+      --badge-plan: #9a6b25;
+      --max-w: 860px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+      padding: 1.5rem 1rem 4rem;
+    }
+
+    .rtwo-shell {
+      max-width: var(--max-w);
+      margin: 0 auto;
+    }
+
+    /* Masthead */
+    .rtwo-masthead {
+      border-top: 4px solid var(--ink);
+      border-bottom: 2px solid var(--ink);
+      padding: 1rem 0 0.85rem;
+      margin-bottom: 1.25rem;
+      text-align: center;
+    }
+
+    .rtwo-masthead h1 {
+      margin: 0;
+      font-size: clamp(1.9rem, 4vw, 2.75rem);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .rtwo-subtitle {
+      margin: 0.25rem 0 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 0.85rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* View Toggle Bar */
+    .rtwo-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding-bottom: 1rem;
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .rtwo-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .rtwo-btn {
+      appearance: none;
+      border: 1px solid var(--ink);
+      background: var(--paper);
+      color: var(--ink);
+      padding: 0.45rem 0.9rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      border-radius: 3px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .rtwo-btn:hover {
+      background: #eae6dc;
+    }
+
+    .rtwo-btn.active {
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    .rtwo-count {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    /* Dispatch Feed & Print Safety */
+    #rtwo-feed {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+
+    .rtwo-dispatch {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      padding: 1.35rem 1.5rem;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .rtwo-dispatch[data-status="planned"] {
+      border-left-color: var(--badge-plan);
+      border-style: dashed;
+      border-left-style: solid;
+    }
+
+    .rtwo-dispatch header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.6rem;
+      margin-bottom: 0.95rem;
+    }
+
+    .rtwo-meta-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 0.3rem;
+    }
+
+    .rtwo-status {
+      font-weight: 700;
+      padding: 0.12rem 0.45rem;
+      border-radius: 2px;
+      color: #fff;
+      font-size: 0.7rem;
+    }
+
+    .rtwo-status.published {
+      background: var(--badge-pub);
+    }
+
+    .rtwo-status.planned {
+      background: var(--badge-plan);
+    }
+
+    .rtwo-dispatch h2 {
+      margin: 0;
+      font-size: 1.45rem;
+      line-height: 1.25;
+    }
+
+    .rtwo-dispatch h2 a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .rtwo-dispatch h2 a:hover {
+      text-decoration: underline;
+    }
+
+    .rtwo-body p {
+      margin: 0 0 0.9rem;
+    }
+
+    .rtwo-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    .rtwo-dispatch footer {
+      margin-top: 1rem;
+      padding-top: 0.6rem;
+      border-top: 1px dotted var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .rtwo-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .rtwo-tag {
+      background: #ece8df;
+      color: var(--ink);
+      padding: 0.15rem 0.45rem;
+      border-radius: 2px;
+    }
+
+    .is-hidden {
+      display: none !important;
+    }
+
+    /* Two-column print-friendly layout on wider screens for Live Feed */
+    @media (min-width: 780px) {
+      #rtwo-feed.two-col {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      #rtwo-feed.two-col .rtwo-dispatch:first-child {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media print {
+      body {
+        background: #fff;
+        padding: 0;
+      }
+      .rtwo-controls {
+        display: none;
+      }
+      .rtwo-dispatch {
+        border: 1px solid #bbb;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="rtwo-shell">
+    <header class="rtwo-masthead">
+      <h1>Route 2</h1>
+      <p class="rtwo-subtitle">Dispatches &amp; Memoir Archive &bull; Barstow Bill &bull; wallycad.com/routetwo</p>
+    </header>
+
+    <nav class="rtwo-controls" aria-label="Dispatch view controls">
+      <div class="rtwo-tabs">
+        <button type="button" class="rtwo-btn active" data-view="live">Live Feed</button>
+        <button type="button" class="rtwo-btn" data-view="timeline">Timeline (1967–2027)</button>
+        <button type="button" class="rtwo-btn" data-view="queue">Queue / Future</button>
+      </div>
+      <span class="rtwo-count" id="rtwo-count">Showing 0 dispatches</span>
+    </nav>
+
+    <main id="rtwo-feed" class="two-col">
+
+      <!-- 1. PUBLISHED: 1976 Etiwanda to La Habra -->
+      <article class="rtwo-dispatch"
+               id="rtwo-1976-la-habra"
+               data-status="published"
+               data-date="2027-01-01"
+               data-era="1976"
+               data-location="Etiwanda / La Habra / San Diego">
+        <header>
+          <div class="rtwo-meta-top">
+            <span>Era: 1976 &bull; Etiwanda &rarr; La Habra &rarr; San Diego</span>
+            <span class="rtwo-status published">Published</span>
+          </div>
+          <h2><a href="#rtwo-1976-la-habra">1976: Etiwanda to La Habra</a></h2>
+        </header>
+        <div class="rtwo-body">
+          <p>In 1976, I married Lydia and quit Hal Kelly’s for the third and final time—a move that left Irene less worried than deeply concerned. All through February and into March, we hunted Orange County for steady work. To keep us moving in the meantime, I took piecework out in Etiwanda, spending my days nailing mobile home rafters together with Opa’s Skilsaw and a nail gun. A month later, Beanie called, and the turn came just like that: four months after that, Lydia and I were settled into an apartment in La Habra. Eight years on, we packed up and headed south to San Diego County—the very place where it’s raining today.</p>
+        </div>
+        <footer>
+          <time datetime="2027-01-01">Logged: Jan 1, 2027</time>
+          <div class="rtwo-tags">
+            <span class="rtwo-tag">Memoir</span>
+            <span class="rtwo-tag">Career</span>
+            <span class="rtwo-tag">Family</span>
+          </div>
+        </footer>
+      </article>
+
+      <!-- 2. PUBLISHED: Red Line on the Clock -->
+      <article class="rtwo-dispatch"
+               id="rtwo-2026-red-line"
+               data-status="published"
+               data-date="2026-12-29"
+               data-era="2026"
+               data-location="Las Vegas, NV">
+        <header>
+          <div class="rtwo-meta-top">
+            <span>Era: 2026 &bull; Las Vegas, NV</span>
+            <span class="rtwo-status published">Published</span>
+          </div>
+          <h2><a href="#rtwo-2026-red-line">Red Line on the Clock</a></h2>
+        </header>
+        <div class="rtwo-body">
+          <p><em>Field notes transcribed from clipboard — December 29, 2026.</em> Paste your full Maryland Red Line dispatch paragraphs here to keep the complete text archived right inside the single-file hub.</p>
+        </div>
+        <footer>
+          <time datetime="2026-12-29">Logged: Dec 29, 2026</time>
+          <div class="rtwo-tags">
+            <span class="rtwo-tag">Transit</span>
+            <span class="rtwo-tag">Dispatch</span>
+          </div>
+        </footer>
+      </article>
+
+      <!-- 3. PLANNED: Eugene Friday / McKenzie Cabin -->
+      <article class="rtwo-dispatch"
+               id="rtwo-2025-mckenzie-cabin"
+               data-status="planned"
+               data-date="2027-01-05"
+               data-era="2025"
+               data-location="Eugene / Thurston, OR">
+        <header>
+          <div class="rtwo-meta-top">
+            <span>Era: 2025–2026 &bull; Eugene / McKenzie River, OR</span>
+            <span class="rtwo-status planned">Planned</span>
+          </div>
+          <h2><a href="#rtwo-2025-mckenzie-cabin">Eugene Friday: The McKenzie Cabin</a></h2>
+        </header>
+        <div class="rtwo-body">
+          <p><strong>Draft Stub:</strong> Haircut from Mary on a Friday before the LaborWorks Autzen Stadium shift; offer to draft remodel and loft staircase documentation for her cabin east of Eugene near Thurston, linking Wrightwood notes and Oregon 126.</p>
+        </div>
+        <footer>
+          <time datetime="2027-01-05">Target: Jan 5, 2027</time>
+          <div class="rtwo-tags">
+            <span class="rtwo-tag">Drafting</span>
+            <span class="rtwo-tag">Oregon</span>
+          </div>
+        </footer>
+      </article>
+
+      <!-- 4. PLANNED: Bermuda Street Baseline -->
+      <article class="rtwo-dispatch"
+               id="rtwo-1967-bermuda-st"
+               data-status="planned"
+               data-date="2027-01-12"
+               data-era="1967"
+               data-location="Long Beach, CA">
+        <header>
+          <div class="rtwo-meta-top">
+            <span>Era: 1967–1968 &bull; Long Beach, CA</span>
+            <span class="rtwo-status planned">Planned</span>
+          </div>
+          <h2><a href="#rtwo-1967-bermuda-st">Bermuda Street Baseline</a></h2>
+        </header>
+        <div class="rtwo-body">
+          <p><strong>Draft Stub:</strong> Living with Grandma Pearl on Bermuda Street between Cherry and Orange, 3rd Street Library afternoons, Poly High drafting class, and the first copy of <em>Machinery's Handbook</em>.</p>
+        </div>
+        <footer>
+          <time datetime="2027-01-12">Target: Jan 12, 2027</time>
+          <div class="rtwo-tags">
+            <span class="rtwo-tag">Memoir</span>
+            <span class="rtwo-tag">Drafting</span>
+          </div>
+        </footer>
+      </article>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const feed = document.getElementById("rtwo-feed");
+      const countEl = document.getElementById("rtwo-count");
+      const buttons = Array.from(document.querySelectorAll(".rtwo-btn"));
+      const articles = Array.from(feed.querySelectorAll(".rtwo-dispatch"));
+
+      function renderView(mode) {
+        buttons.forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.view === mode);
+        });
+
+        let visible = [];
+
+        if (mode === "live") {
+          feed.classList.add("two-col");
+          visible = articles
+            .filter((el) => el.dataset.status === "published")
+            .sort((a, b) => (b.dataset.date || "").localeCompare(a.dataset.date || ""));
+        } else if (mode === "timeline") {
+          feed.classList.remove("two-col");
+          visible = articles
+            .filter((el) => el.dataset.status === "published")
+            .sort((a, b) => parseInt(a.dataset.era || "9999", 10) - parseInt(b.dataset.era || "9999", 10));
+        } else if (mode === "queue") {
+          feed.classList.remove("two-col");
+          visible = articles
+            .filter((el) => el.dataset.status === "planned")
+            .sort((a, b) => (a.dataset.date || "").localeCompare(b.dataset.date || ""));
+        }
+
+        // Hide all, then append visible in sorted order
+        articles.forEach((el) => el.classList.add("is-hidden"));
+        visible.forEach((el) => {
+          el.classList.remove("is-hidden");
+          feed.appendChild(el);
+        });
+
+        const label = visible.length === 1 ? "dispatch" : "dispatches";
+        countEl.textContent = `Showing ${visible.length} ${label}`;
+      }
+
+      buttons.forEach((btn) => {
+        btn.addEventListener("click", () => renderView(btn.dataset.view));
+      });
+
+      // Default view on load
+      renderView("live");
+    })();
+  </script>
+</body>
+</html>
