@@ -35,6 +35,30 @@
       margin: 0 auto;
     }
 
+    /* Top Navigation Bar */
+    .rtwo-topnav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 0.65rem;
+    }
+
+    .rtwo-topnav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 600;
+      padding: 0.2rem 0;
+    }
+
+    .rtwo-topnav a:hover {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+
     /* Masthead */
     .rtwo-masthead {
       border-top: 4px solid var(--ink);
@@ -188,6 +212,12 @@
       margin-bottom: 0;
     }
 
+    .rtwo-dispatch .standout {
+      font-weight: 700;
+      color: var(--accent);
+      margin-top: 0.75rem;
+    }
+
     .rtwo-dispatch blockquote {
       margin: 0.9rem 0;
       padding: 0.55rem 0.95rem;
@@ -243,6 +273,7 @@
         background: #fff;
         padding: 0;
       }
+      .rtwo-topnav,
       .rtwo-controls {
         display: none;
       }
@@ -254,6 +285,11 @@
 </head>
 <body>
   <div class="rtwo-shell">
+    <nav class="rtwo-topnav" aria-label="Site navigation">
+      <a href="https://wallycad.com">&larr; WallyCAD</a>
+      <a href="ops-manual.html">Ops Manual &rarr;</a>
+    </nav>
+
     <header class="rtwo-masthead">
       <h1>Route 2</h1>
       <p class="rtwo-subtitle">Dispatches &amp; Memoir Archive &bull; Barstow Bill &bull; wallycad.com/routetwo</p>
@@ -325,7 +361,91 @@
         </footer>
       </article>
 
-      <!-- 3. PUBLISHED: The Motels on Fremont -->
+      <!-- 3. PUBLISHED: 03. Escondido Avenue in Vista: The Birth of Family Times -->
+      <article class="rtwo-dispatch"
+               id="rtwo-vista-family-times"
+               data-status="published"
+               data-date="2027-01-01"
+               data-era="1997"
+               data-location="Vista, CA">
+        <header>
+          <div class="rtwo-meta-top">
+            <span>Era: Vista, CA &bull; Family Times Origin</span>
+            <span class="rtwo-status published">Published</span>
+          </div>
+          <h2><a href="#rtwo-vista-family-times">03. Escondido Avenue in Vista: The Birth of Family Times</a></h2>
+        </header>
+        <div class="rtwo-body">
+          <p>The pressure was horrendous. We were living in the upstairs two-bedroom apartment on Escondido Avenue in Vista, and I wasn't working. I was sweating out the three-year wait for disability, knowing all along that when it finally came through, the lawyer would take his cut. Every week I walked or rode the bus over to North County Psychiatric Services for weekly therapy and meds, and at home there was hell.</p>
+          <p>Out of that pressure, I wrote to Mom. Irene objected—so I gave birth to <em>Family Times</em>.</p>
+          <p class="standout">The family objected. I still write.</p>
+        </div>
+        <footer>
+          <time datetime="2027-01-01">Logged: Jan 1, 2027</time>
+          <div class="rtwo-tags">
+            <span class="rtwo-tag">Memoir</span>
+            <span class="rtwo-tag">Family Times</span>
+            <span class="rtwo-tag">Dispatch</span>
+          </div>
+        </footer>
+      </article>
+
+      <!-- 4. PUBLISHED: 04. Bench Log: Mon / 28 -->
+      <article class="rtwo-dispatch"
+               id="rtwo-2026-bench-log-28"
+               data-status="published"
+               data-date="2026-12-28"
+               data-era="2026"
+               data-location="High Desert / Las Vegas">
+        <header>
+          <div class="rtwo-meta-top">
+            <span>Era: 2026 &bull; Active Roster</span>
+            <span class="rtwo-status published">Published</span>
+          </div>
+          <h2><a href="#rtwo-2026-bench-log-28">04. Bench Log: Mon / 28</a></h2>
+        </header>
+        <div class="rtwo-body">
+          <p>Active roster on the clipboard today: <strong>ARMIKE, COFP, ROUTETWO, WIB (20-Node Regional Map), WALLY v.14,</strong> and <strong>TRAILER</strong> (arch baseline angle: <em>A = sin<sup>-1</sup>(18/60) = 17.46&deg;</em>).</p>
+        </div>
+        <footer>
+          <time datetime="2026-12-28">Logged: Dec 28, 2026</time>
+          <div class="rtwo-tags">
+            <span class="rtwo-tag">Bench Log</span>
+            <span class="rtwo-tag">WallyCAD</span>
+            <span class="rtwo-tag">WIB</span>
+          </div>
+        </footer>
+      </article>
+
+      <!-- 5. PUBLISHED: 05. The Bridge North: Clearance, Payday & The Open Road -->
+      <article class="rtwo-dispatch"
+               id="rtwo-2026-bridge-north"
+               data-status="published"
+               data-date="2026-12-28"
+               data-era="2026"
+               data-location="High Desert / Wrightwood / Las Vegas / Klamath">
+        <header>
+          <div class="rtwo-meta-top">
+            <span>Era: 2026 &bull; High Desert &rarr; Klamath</span>
+            <span class="rtwo-status published">Published</span>
+          </div>
+          <h2><a href="#rtwo-2026-bridge-north">05. The Bridge North: Clearance, Payday &amp; The Open Road</a></h2>
+        </header>
+        <div class="rtwo-body">
+          <p>Forty-eight hours out from Wednesday's deposit, the next chapters are already staged in sequence. First comes the physical maintenance right here in the High Desert: handling after-surgery care while there is a steady roof overhead at 18793, getting the staples out cleanly, and clearing the cardiologist follow-up.</p>
+          <p>Once the medical clearance is squared away and the Social Security payday hits the account, the map opens back up—first up into the pines at Wrightwood, then northeast across the state line into Las Vegas, and finally pushing north up the corridor into Klamath. First you heal, then you fund, then you roll.</p>
+        </div>
+        <footer>
+          <time datetime="2026-12-28">Logged: Dec 28, 2026</time>
+          <div class="rtwo-tags">
+            <span class="rtwo-tag">Transit</span>
+            <span class="rtwo-tag">Memoir</span>
+            <span class="rtwo-tag">Dispatch</span>
+          </div>
+        </footer>
+      </article>
+
+      <!-- 6. PUBLISHED: The Motels on Fremont -->
       <article class="rtwo-dispatch"
                id="rtwo-1998-motels-on-fremont"
                data-status="published"
@@ -353,7 +473,7 @@
         </footer>
       </article>
 
-      <!-- 4. PUBLISHED: 1976 Etiwanda to La Habra -->
+      <!-- 7. PUBLISHED: 1976 Etiwanda to La Habra -->
       <article class="rtwo-dispatch"
                id="rtwo-1976-la-habra"
                data-status="published"
@@ -380,7 +500,7 @@
         </footer>
       </article>
 
-      <!-- 5. PUBLISHED: Red Line on the Clock -->
+      <!-- 8. PUBLISHED: Red Line on the Clock -->
       <article class="rtwo-dispatch"
                id="rtwo-2026-red-line"
                data-status="published"
@@ -406,7 +526,7 @@
         </footer>
       </article>
 
-      <!-- 6. PUBLISHED: Eugene Friday / McKenzie Cabin -->
+      <!-- 9. PUBLISHED: Eugene Friday / McKenzie Cabin -->
       <article class="rtwo-dispatch"
                id="rtwo-2025-mckenzie-cabin"
                data-status="published"
@@ -433,7 +553,7 @@
         </footer>
       </article>
 
-      <!-- 7. PLANNED: Bermuda Street Baseline -->
+      <!-- 10. PLANNED: Bermuda Street Baseline -->
       <article class="rtwo-dispatch"
                id="rtwo-1967-bermuda-st"
                data-status="planned"
