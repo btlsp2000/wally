@@ -14,7 +14,7 @@
       --border: #d8d3c8;
       --badge-pub: #2d5a3c;
       --badge-plan: #9a6b25;
-      --max-w: 860px;
+      --max-w: 760px;
     }
 
     * {
@@ -131,7 +131,7 @@
       color: var(--muted);
     }
 
-    /* Dispatch Feed & Print Safety */
+    /* Single-Column Dispatch Feed & Print Safety */
     #rtwo-feed {
       display: grid;
       grid-template-columns: 1fr;
@@ -258,16 +258,6 @@
       display: none !important;
     }
 
-    /* Two-column print-friendly layout on wider screens for Live Feed */
-    @media (min-width: 780px) {
-      #rtwo-feed.two-col {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-      #rtwo-feed.two-col .rtwo-dispatch:first-child {
-        grid-column: 1 / -1;
-      }
-    }
-
     @media print {
       body {
         background: #fff;
@@ -304,7 +294,7 @@
       <span class="rtwo-count" id="rtwo-count">Showing 0 dispatches</span>
     </nav>
 
-    <main id="rtwo-feed" class="two-col">
+    <main id="rtwo-feed">
 
       <!-- 1. PUBLISHED: 01. The 48-Hour Coast -->
       <article class="rtwo-dispatch"
@@ -597,17 +587,14 @@
         let visible = [];
 
         if (mode === "live") {
-          feed.classList.add("two-col");
           visible = articles
             .filter((el) => el.dataset.status === "published")
             .sort((a, b) => (b.dataset.date || "").localeCompare(a.dataset.date || ""));
         } else if (mode === "timeline") {
-          feed.classList.remove("two-col");
           visible = articles
             .filter((el) => el.dataset.status === "published")
             .sort((a, b) => parseInt(a.dataset.era || "9999", 10) - parseInt(b.dataset.era || "9999", 10));
         } else if (mode === "queue") {
-          feed.classList.remove("two-col");
           visible = articles
             .filter((el) => el.dataset.status === "planned")
             .sort((a, b) => (a.dataset.date || "").localeCompare(b.dataset.date || ""));
