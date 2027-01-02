@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Route 2 — Operations Manual (Half-Letter Spread)</title>
+  <style>
+    :root {
+      --ink: #1e1e1c;
+      --muted: #5a5852;
+      --accent: #8b3a2b;
+      --bg-screen: #e6e3dc;
+      --paper: #fffdf9;
+      --border: #c9c3b8;
+      --code-bg: #f3f0e8;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    @page {
+      size: letter landscape;
+      margin: 0;
+    }
+
+    body {
+      margin: 0;
+      padding: 1.5rem;
+      background: var(--bg-screen);
+      color: var(--ink);
+      font-family: Georgia, "Times New Roman", serif;
+      line-height: 1.42;
+    }
+
+    /* 11" x 8.5" Landscape Sheet */
+    .spread {
+      width: 11in;
+      height: 8.5in;
+      margin: 0 auto;
+      background: var(--paper);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.14);
+      position: relative;
+    }
+
+    /* Subtle center fold guide */
+    .spread::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      border-left: 1px dashed #b5afa4;
+      pointer-events: none;
+    }
+
+    /* Each 5.5" x 8.5" Half-Letter Page */
+    .page {
+      padding: 0.48in 0.5in 0.42in;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .page-header {
+      border-top: 3px solid var(--ink);
+      border-bottom: 1.5px solid var(--ink);
+      padding: 0.35rem 0 0.25rem;
+      margin-bottom: 0.7rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .page-header h1,
+    .page-header h2 {
+      margin: 0;
+      font-size: 1.2rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .page-kicker {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    h3 {
+      margin: 0.65rem 0 0.25rem;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.12rem;
+    }
+
+    p {
+      margin: 0 0 0.42rem;
+      font-size: 0.82rem;
+    }
+
+    ul, ol {
+      margin: 0.2rem 0 0.5rem;
+      padding-left: 1.15rem;
+      font-size: 0.8rem;
+    }
+
+    li {
+      margin-bottom: 0.22rem;
+    }
+
+    pre {
+      margin: 0.3rem 0 0.55rem;
+      padding: 0.45rem 0.55rem;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--ink);
+      font-family: "Courier New", Courier, monospace;
+      font-size: 0.69rem;
+      line-height: 1.32;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    code {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 0.74rem;
+      background: var(--code-bg);
+      padding: 0.05rem 0.2rem;
+      border-radius: 2px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.3rem 0 0.55rem;
+      font-size: 0.73rem;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.24rem 0.35rem;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #eae6dc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .callout {
+      background: #f9f6ef;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      padding: 0.4rem 0.55rem;
+      margin-top: 0.45rem;
+      font-size: 0.76rem;
+    }
+
+    .page-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 0.22rem;
+      margin-top: 0.5rem;
+      display: flex;
+      justify-content: space-between;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 0.67rem;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .print-bar {
+      width: 11in;
+      margin: 0 auto 0.75rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 0.82rem;
+      color: #333;
+    }
+
+    .print-bar button {
+      background: var(--ink);
+      color: #fff;
+      border: none;
+      padding: 0.4rem 0.85rem;
+      font-size: 0.8rem;
+      cursor: pointer;
+      border-radius: 3px;
+    }
+
+    @media print {
+      body {
+        padding: 0;
+        background: #fff;
+      }
+      .print-bar {
+        display: none;
+      }
+      .spread {
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="print-bar">
+    <span><strong>Print Setup:</strong> Letter Landscape &bull; Scale 100% &bull; Margins: None</span>
+    <button type="button" onclick="window.print()">Print Spread</button>
+  </div>
+
+  <div class="spread">
+
+    <!-- PAGE 1: FOLDER SETUP & ARCHITECTURE -->
+    <section class="page">
+      <div>
+        <header class="page-header">
+          <h1>Route 2 Ops Manual</h1>
+          <span class="page-kicker">Folder &amp; Architecture</span>
+        </header>
+
+        <p>Keep <strong>Route 2</strong> self-contained inside a single folder on your Dell Inspiron 14 laptop and mirror it directly to your GitHub Pages repository so links stay intact at <code>wallycad.com/routetwo</code>.</p>
+
+        <h3>1. Directory Structure</h3>
+        <pre>/routetwo/
+├── index.html        &lt;-- Master hub (Live, Timeline, Queue)
+├── ops-manual.html   &lt;-- Printable half-letter spread
+└── assets/
+    ├── 1976-la-habra.jpg
+    └── 2026-red-line.jpg</pre>
+        <ul>
+          <li><strong>Local mirror:</strong> Edit inside your local <code>/routetwo/</code> folder, preview in your browser, then commit &amp; push.</li>
+          <li><strong>Image naming:</strong> Lowercase with hyphens, prefixed by year (<code>YYYY-slug.jpg</code>) so assets stay sorted chronologically.</li>
+        </ul>
+
+        <h3>2. The &lt;article&gt; Capsule Spec</h3>
+        <p>Every dispatch—past, present, or planned—is wrapped inside a single <code>&lt;article class="rtwo-dispatch"&gt;</code> element using four predictable attributes:</p>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Attribute</th>
+              <th>Format</th>
+              <th>Purpose</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>id</code></td>
+              <td><code>rtwo-YYYY-slug</code></td>
+              <td>Direct anchor link (<code>#rtwo-1976-la-habra</code>)</td>
+            </tr>
+            <tr>
+              <td><code>data-status</code></td>
+              <td><code>published</code> | <code>planned</code></td>
+              <td>Routes entry to Live/Timeline or Queue</td>
+            </tr>
+            <tr>
+              <td><code>data-date</code></td>
+              <td><code>YYYY-MM-DD</code></td>
+              <td>Sorts Live Feed (newest) &amp; Queue (target)</td>
+            </tr>
+            <tr>
+              <td><code>data-era</code></td>
+              <td><code>YYYY</code></td>
+              <td>Sorts Timeline chronologically (1967 → 2027)</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>3. Why Single-File Encapsulation?</h3>
+        <ul>
+          <li><strong>Zero backend:</strong> Runs anywhere—locally, offline, or on GitHub Pages.</li>
+          <li><strong>Print safe:</strong> Each capsule uses <code>break-inside: avoid;</code> so entries never split across folded pages or pocket cards.</li>
+          <li><strong>Clean scoping:</strong> Typography and borders stay locked to <code>.rtwo-dispatch</code>.</li>
+        </ul>
+      </div>
+
+      <footer class="page-footer">
+        <span>wallycad.com/routetwo</span>
+        <span>Page 1 of 2</span>
+      </footer>
+    </section>
+
+    <!-- PAGE 2: DAILY OPERATIONS & WORKFLOW -->
+    <section class="page">
+      <div>
+        <header class="page-header">
+          <h2>Daily Workflow</h2>
+          <span class="page-kicker">Stubs, Publish &amp; Check</span>
+        </header>
+
+        <h3>1. Adding a Future Dispatch (Stub)</h3>
+        <p>Paste this block inside <code>&lt;main id="rtwo-feed"&gt;</code> in <code>index.html</code>. It stays tucked inside the <strong>Queue / Future</strong> view until ready:</p>
+        <pre>&lt;article class="rtwo-dispatch"
+         id="rtwo-YYYY-slug"
+         data-status="planned"
+         data-date="2027-01-XX"
+         data-era="YYYY"
+         data-location="City, ST"&gt;
+  &lt;header&gt;
+    &lt;div class="rtwo-meta-top"&gt;
+      &lt;span&gt;Era: YYYY &amp;bull; City, ST&lt;/span&gt;
+      &lt;span class="rtwo-status planned"&gt;Planned&lt;/span&gt;
+    &lt;/div&gt;
+    &lt;h2&gt;&lt;a href="#rtwo-YYYY-slug"&gt;Title Here&lt;/a&gt;&lt;/h2&gt;
+  &lt;/header&gt;
+  &lt;div class="rtwo-body"&gt;
+    &lt;p&gt;&lt;strong&gt;Draft Stub:&lt;/strong&gt; One-line note.&lt;/p&gt;
+  &lt;/div&gt;
+  &lt;footer&gt;
+    &lt;time datetime="2027-01-XX"&gt;Target: Jan XX, 2027&lt;/time&gt;
+    &lt;div class="rtwo-tags"&gt;&lt;span class="rtwo-tag"&gt;Memoir&lt;/span&gt;&lt;/div&gt;
+  &lt;/footer&gt;
+&lt;/article&gt;</pre>
+
+        <h3>2. Promoting a Draft to Live</h3>
+        <ol>
+          <li>Replace the <code>Draft Stub:</code> paragraph with finished prose (and add <code>&lt;img src="assets/..."&gt;</code> if including a photo).</li>
+          <li>Switch <code>data-status="planned"</code> &rarr; <code>data-status="published"</code>.</li>
+          <li>Switch <code>class="rtwo-status planned"</code> &rarr; <code>class="rtwo-status published"</code> and text to <strong>Published</strong>.</li>
+          <li>Update <code>data-date</code> and the footer <code>&lt;time&gt;</code> to today’s date.</li>
+          <li>Commit and push <code>index.html</code> (and any new images) to GitHub.</li>
+        </ol>
+
+        <h3>3. The 3-View Control Check</h3>
+        <ul>
+          <li><strong>Live Feed:</strong> Newest <code>published</code> dispatches at top in 2-column broadsheet layout.</li>
+          <li><strong>Timeline:</strong> All <code>published</code> entries ordered strictly by <code>data-era</code>.</li>
+          <li><strong>Queue / Future:</strong> Only <code>planned</code> stubs, sorted by target date.</li>
+        </ul>
+
+        <div class="callout">
+          <strong>Print / Pocket-Card Tip:</strong> Press <strong>Ctrl+P</strong> on <code>index.html</code> anytime. The built-in <code>@media print</code> rules automatically hide the control bar, switch to a white background, and keep every dispatch intact.
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span>Barstow Bill &bull; LKA / BTLSP</span>
+        <span>Page 2 of 2</span>
+      </footer>
+    </section>
+
+  </div>
+
+</body>
+</html>
